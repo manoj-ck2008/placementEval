@@ -18,8 +18,14 @@ import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import java.util.Objects;
 import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
@@ -120,7 +126,6 @@ public class MainApp extends Application {
 
         String[] rawArgs = getParameters().getRaw().toArray(String[]::new);
         CliArguments cliArgs = CliArguments.parse(rawArgs);
-        this.runtime = bootstrapRuntime(cliArgs);
 
         primaryStage.setTitle("Meridian Placement Eval - Obsidian Copper Atelier");
         primaryStage.setMinWidth(1140);
@@ -130,6 +135,19 @@ public class MainApp extends Application {
             primaryStage.getIcons().add(new Image(iconStream));
         }
 
+        try {
+            launchWithRuntime(primaryStage, bootstrapRuntime(cliArgs));
+        } catch (RuntimeException ex) {
+            Launcher.writeCrashLog(ex);
+            showStartupRecoveryView(primaryStage, cliArgs, ex);
+        }
+
+        primaryStage.setOnCloseRequest(event -> stop());
+        primaryStage.show();
+    }
+
+    private void launchWithRuntime(Stage primaryStage, AppRuntime activeRuntime) {
+        this.runtime = activeRuntime;
         if (runtime.sessionContext().isSignedIn()) {
             UserProfile activeUser = runtime.sessionContext().requireSignedIn();
             this.appShell = createAppShell();
@@ -143,10 +161,62 @@ public class MainApp extends Application {
             applyStylesheet(scene);
             loginView.startVisuals();
         }
-
         primaryStage.setScene(scene);
-        primaryStage.setOnCloseRequest(event -> stop());
-        primaryStage.show();
+    }
+
+    private void showStartupRecoveryView(Stage primaryStage, CliArguments cliArgs, RuntimeException error) {
+        Label headline = new Label("Database Connection Unavailable");
+        headline.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: "
+                + ObsidianCopperTokens.TEXT_IVORY + ";");
+
+        String detailText = error.getMessage() != null && !error.getMessage().isBlank()
+                ? error.getMessage()
+                : error.getClass().getSimpleName();
+        Label details = new Label("Meridian could not initialize persistence: " + detailText);
+        details.setWrapText(true);
+        details.setMaxWidth(620);
+        details.setStyle("-fx-font-size: 14px; -fx-text-fill: " + ObsidianCopperTokens.TEXT_STONE + ";");
+
+        Button offlineBtn = new Button("Launch in Offline H2 Mode");
+        offlineBtn.getStyleClass().add("copper-primary-btn");
+        offlineBtn.setOnAction(e -> {
+            CliArguments offlineArgs = new CliArguments(
+                    cliArgs.mode(), true, cliArgs.seedDemo(), false, cliArgs.batchFilter());
+            try {
+                launchWithRuntime(primaryStage, bootstrapRuntime(offlineArgs));
+            } catch (RuntimeException retryEx) {
+                Launcher.writeCrashLog(retryEx);
+                details.setText("Offline fallback failed: " + retryEx.getMessage());
+            }
+        });
+
+        Button retryBtn = new Button("Retry Connection");
+        retryBtn.getStyleClass().add("copper-ghost-btn");
+        retryBtn.setOnAction(e -> {
+            try {
+                launchWithRuntime(primaryStage, bootstrapRuntime(cliArgs));
+            } catch (RuntimeException retryEx) {
+                Launcher.writeCrashLog(retryEx);
+                details.setText("Retry failed: " + retryEx.getMessage());
+            }
+        });
+
+        HBox actions = new HBox(12, offlineBtn, retryBtn);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox(16, headline, details, actions);
+        card.setMaxWidth(680);
+        card.setPadding(new Insets(32));
+        card.setStyle("-fx-background-color: " + ObsidianCopperTokens.SURFACE_CARD
+                + "; -fx-background-radius: 18; -fx-border-color: " + ObsidianCopperTokens.COPPER_PRIMARY
+                + "; -fx-border-radius: 18; -fx-border-width: 1;");
+
+        VBox root = new VBox(card);
+        root.setAlignment(Pos.CENTER);
+        root.setStyle("-fx-background-color: " + ObsidianCopperTokens.BG_VOID + ";");
+        this.scene = new Scene(root, 1380, 880, Color.web(ObsidianCopperTokens.BG_VOID));
+        applyStylesheet(scene);
+        primaryStage.setScene(scene);
     }
 
     @Override

@@ -118,7 +118,7 @@ public record DatabaseConfig(
         Objects.requireNonNull(dbFilePath, "dbFilePath must not be null");
         String normalizedPath = dbFilePath.toAbsolutePath().toString().replace('\\', '/');
         String url = "jdbc:h2:file:" + normalizedPath
-                + ";MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH";
+                + ";MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;AUTO_SERVER=TRUE";
         return new DatabaseConfig(AdapterMode.H2, url, "sa", "", maxPoolSize);
     }
 
@@ -167,6 +167,9 @@ public record DatabaseConfig(
         }
         if (!upper.contains("DEFAULT_NULL_ORDERING=HIGH")) {
             sb.append(";DEFAULT_NULL_ORDERING=HIGH");
+        }
+        if (upper.startsWith("JDBC:H2:FILE:") && !upper.contains("AUTO_SERVER=")) {
+            sb.append(";AUTO_SERVER=TRUE");
         }
         return sb.toString();
     }
