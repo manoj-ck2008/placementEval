@@ -1,0 +1,34 @@
+package com.agrelius.placementeval.domain;
+
+/**
+ * User roles recognized by Meridian Placement Eval.
+ */
+public enum UserRole implements CodedEnum {
+    CANDIDATE("CANDIDATE", "Candidate"),
+    EVALUATOR("EVALUATOR", "Evaluator");
+
+    private final String code;
+    private final String displayName;
+
+    UserRole(String code, String displayName) {
+        this.code = code;
+        this.displayName = displayName;
+    }
+
+    @Override
+    public String code() {
+        return code;
+    }
+
+    public String displayName() {
+        return displayName;
+    }
+
+    public boolean isEvaluator() {
+        return this == EVALUATOR;
+    }
+
+    public static UserRole fromCode(String rawCode) {
+        return CodedEnum.fromCode(UserRole.class, rawCode);
+    }
+}

@@ -1,6 +1,6 @@
 # Ticket 02: Weighted Scoring Engine, Topic Weakness Analyzer & Composite PRI
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `domain-core`
 - **Blocked by**: `01`
 

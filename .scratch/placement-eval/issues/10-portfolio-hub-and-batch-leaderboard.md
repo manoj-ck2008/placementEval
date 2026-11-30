@@ -1,6 +1,6 @@
 # Ticket 10: Portfolio Proof-of-Work Hub & Batch Leaderboard
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `ui-craft`
 - **Blocked by**: `02, 03, 06`
 

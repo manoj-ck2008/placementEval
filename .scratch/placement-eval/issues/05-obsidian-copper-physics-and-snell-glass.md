@@ -1,6 +1,6 @@
 # Ticket 05: Obsidian Copper Theme, RK4 Spring Physics & Snell Refractive Glass
 
-- **Status**: `ready-for-agent`
+- **Status**: `done`
 - **Triage Label**: `ui-craft`
 - **Blocked by**: `Phase 0`
 

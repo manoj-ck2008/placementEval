@@ -1,6 +1,6 @@
 # Ticket 08: Instant Scorecard, Topic Metrics & Solution Review Mode
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `ui-craft`
 - **Blocked by**: `02, 07`
 

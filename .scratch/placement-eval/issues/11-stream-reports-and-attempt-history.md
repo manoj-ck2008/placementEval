@@ -1,6 +1,6 @@
 # Ticket 11: Downloadable PDF & HTML/CSV Reports, Stream I/O & Attempt History
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `concurrency-io`
 - **Blocked by**: `08, 09, 10`
 

@@ -1,6 +1,6 @@
 # Ticket 04: Authentication, Role Access Control & CLI Bootstrapper
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `domain-core`
 - **Blocked by**: `03`
 

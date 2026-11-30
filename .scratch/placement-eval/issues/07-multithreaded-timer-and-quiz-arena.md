@@ -1,6 +1,6 @@
 # Ticket 07: Multithreaded Countdown Engine & Live Assessment Arena
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `concurrency-io`
 - **Blocked by**: `01, 02, 03, 06`
 

@@ -1,6 +1,6 @@
 # Ticket 06: Gooey Liquid Navigation Rail, App Shell & Auth Views
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `ui-craft`
 - **Blocked by**: `04, 05`
 

@@ -1,6 +1,6 @@
 # Ticket 03: JDBC Persistence Seam, SQL Migrations & Dual Adapters
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `persistence-jdbc`
 - **Blocked by**: `01`
 

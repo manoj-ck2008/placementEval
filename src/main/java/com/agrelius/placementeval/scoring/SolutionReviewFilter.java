@@ -1,0 +1,55 @@
+package com.agrelius.placementeval.scoring;
+
+import com.agrelius.placementeval.domain.MasteryStatus;
+import com.agrelius.placementeval.domain.TopicDomain;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Filters Solution Review entries using an explicit Iterator over a LinkedList buffer.
+ */
+public final class SolutionReviewFilter {
+
+    /**
+     * Filters entries by the active ReviewFilterMode using an explicit Iterator.
+     */
+    public List<ReviewEntry> filter(
+            List<ReviewEntry> entries,
+            ReviewFilterMode mode,
+            Set<TopicDomain> weakTopics
+    ) {
+        Objects.requireNonNull(entries, "entries must not be null");
+        ReviewFilterMode effectiveMode = mode != null ? mode : ReviewFilterMode.ALL;
+        Set<TopicDomain> effectiveWeakTopics = weakTopics != null ? weakTopics : Set.of();
+
+        LinkedList<ReviewEntry> buffer = new LinkedList<>(entries);
+        Iterator<ReviewEntry> iterator = buffer.iterator();
+        while (iterator.hasNext()) {
+            ReviewEntry entry = iterator.next();
+            if (!matches(entry, effectiveMode, effectiveWeakTopics)) {
+                iterator.remove();
+            }
+        }
+        return List.copyOf(buffer);
+    }
+
+    /**
+     * Overloaded convenience method inferring weak topics from each entry's resolved MasteryStatus.
+     */
+    public List<ReviewEntry> filter(List<ReviewEntry> entries, ReviewFilterMode mode) {
+        return filter(entries, mode, Set.of());
+    }
+
+    private static boolean matches(ReviewEntry entry, ReviewFilterMode mode, Set<TopicDomain> weakTopics) {
+        return switch (mode) {
+            case ALL -> true;
+            case INCORRECT -> !entry.correct();
+            case FLAGGED -> entry.flagged();
+            case WEAK_TOPICS -> weakTopics.contains(entry.topicDomain())
+                    || entry.topicMasteryStatus() == MasteryStatus.WEAKNESS;
+        };
+    }
+}

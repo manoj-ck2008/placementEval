@@ -1,6 +1,6 @@
 # Ticket 09: Placement Cutoffs, Data-Driven Company Matcher & Improvement Roadmap
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `persistence-jdbc`
 - **Blocked by**: `02, 03, 06`
 

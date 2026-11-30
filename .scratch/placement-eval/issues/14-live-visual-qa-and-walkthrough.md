@@ -1,6 +1,6 @@
 # Ticket 14: Live Visual Verification, Anti-Slop Polish & Final Walkthrough
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `verification-qa`
 - **Blocked by**: `13`
 

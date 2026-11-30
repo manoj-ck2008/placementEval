@@ -1,6 +1,6 @@
 # Ticket 01: Core Domain Model, Polymorphic Question Hierarchy & Custom Exceptions
 
-- **Status**: `ready-for-agent`
+- **Status**: `done`
 - **Triage Label**: `domain-core`
 - **Blocked by**: `Phase 0`
 

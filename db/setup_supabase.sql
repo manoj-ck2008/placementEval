@@ -273,6 +273,13 @@ GROUP BY
     r.id, r.role_title, r.min_pri, r.min_cgpa,
     r.preferred_project_type, r.required_stack, r.ctc_band;
 
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version VARCHAR(32) PRIMARY KEY,
+    description VARCHAR(160) NOT NULL,
+    checksum VARCHAR(64) NOT NULL,
+    applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ============================================================================
 -- Meridian Placement Eval - Rich Realistic Seed Catalog (V002)
 -- Compatible with Supabase PostgreSQL 15+ and H2 MODE=PostgreSQL
@@ -292,7 +299,8 @@ INSERT INTO users (id, email, roll_number, full_name, role, batch_code, departme
 ('10000000-0000-4000-8000-000000000009', 'sanya.rao@meridian.edu', 'CS2026-008', 'Sanya Rao', 'CANDIDATE', 'CS-2026', 'Computer Science', 8.15, 'AuknErkp7X4NKS5vnvq9v5X6L/KXsX/25iSEH7vOUsU=', 'bWVyaWRpYW5TdHVkZW50U2E='),
 ('10000000-0000-4000-8000-000000000010', 'aditya.bose@meridian.edu', 'CS2026-009', 'Aditya Bose', 'CANDIDATE', 'CS-2026', 'Computer Science', 7.40, 'AuknErkp7X4NKS5vnvq9v5X6L/KXsX/25iSEH7vOUsU=', 'bWVyaWRpYW5TdHVkZW50U2E='),
 ('10000000-0000-4000-8000-000000000011', 'neha.patel@meridian.edu', 'CS2026-010', 'Neha Patel', 'CANDIDATE', 'CS-2026', 'Information Science', 8.48, 'AuknErkp7X4NKS5vnvq9v5X6L/KXsX/25iSEH7vOUsU=', 'bWVyaWRpYW5TdHVkZW50U2E='),
-('10000000-0000-4000-8000-000000000012', 'arjun.reddy@meridian.edu', 'CS2026-011', 'Arjun Reddy', 'CANDIDATE', 'CS-2026', 'Computer Science', 6.95, 'AuknErkp7X4NKS5vnvq9v5X6L/KXsX/25iSEH7vOUsU=', 'bWVyaWRpYW5TdHVkZW50U2E=');
+('10000000-0000-4000-8000-000000000012', 'arjun.reddy@meridian.edu', 'CS2026-011', 'Arjun Reddy', 'CANDIDATE', 'CS-2026', 'Computer Science', 6.95, 'AuknErkp7X4NKS5vnvq9v5X6L/KXsX/25iSEH7vOUsU=', 'bWVyaWRpYW5TdHVkZW50U2E=')
+ON CONFLICT DO NOTHING;
 
 -- 2. QUESTIONS (36 questions across all 7 QuestionTypes and 7 TopicDomains)
 -- MULTIPLE_CHOICE (Q01 - Q08)
@@ -344,7 +352,8 @@ INSERT INTO questions (id, question_type, topic_domain, tech_stack, difficulty_t
 ('20000000-0000-4000-8000-000000000033', 'TECH_STACK_CASE', 'WEB_BACKEND', 'Spring Boot, JDBC, HikariCP', 'MEDIUM', 4.50, 0.00, 'Tech Case: Your Java backend latency spikes from 18ms to 2,400ms during peak traffic while CPU stays below 25%. Connection pool metrics show 100% active connections. What is the highest-leverage diagnosis?', NULL, 'Pool exhaustion under low CPU signals long-held database connections due to slow unindexed queries, N+1 loops, or external HTTP calls inside DB transactions.', TRUE),
 ('20000000-0000-4000-8000-000000000034', 'TECH_STACK_CASE', 'SYSTEM_DESIGN', 'Docker, Kubernetes, Postgres', 'HARD', 5.00, 0.00, 'Architecture Case: You are migrating a desktop Java assessment engine to support both offline campus labs and cloud Supabase PostgreSQL without duplicating business logic. Which seam is optimal?', NULL, 'Defining a narrow PlacementRepository JDBC interface seam with shared ANSI/PostgreSQL SQL and dual adapters isolates storage completely from domain & UI.', TRUE),
 ('20000000-0000-4000-8000-000000000035', 'TECH_STACK_CASE', 'CORE_JAVA', 'JavaFX, Multithreading', 'MEDIUM', 4.50, 0.00, 'Tech Case: Updating a JavaFX countdown Label directly from a background Timer thread throws IllegalStateException. What is the canonical fix?', NULL, 'Keep timer arithmetic synchronized on the background thread, and marshal UI property updates onto the JavaFX Application Thread using Platform.runLater().', TRUE),
-('20000000-0000-4000-8000-000000000036', 'TECH_STACK_CASE', 'DBMS', 'PostgreSQL, Indexing', 'MEDIUM', 4.50, 0.00, 'Tech Case: Generating a live batch leaderboard across 50,000 attempts takes 4.2 seconds using correlated subqueries. How should you refactor the query?', NULL, 'Replace correlated subqueries with a single window-function CTE (ROW_NUMBER / DENSE_RANK) supported by a composite index on (user_id, composite_pri DESC).', TRUE);
+('20000000-0000-4000-8000-000000000036', 'TECH_STACK_CASE', 'DBMS', 'PostgreSQL, Indexing', 'MEDIUM', 4.50, 0.00, 'Tech Case: Generating a live batch leaderboard across 50,000 attempts takes 4.2 seconds using correlated subqueries. How should you refactor the query?', NULL, 'Replace correlated subqueries with a single window-function CTE (ROW_NUMBER / DENSE_RANK) supported by a composite index on (user_id, composite_pri DESC).', TRUE)
+ON CONFLICT DO NOTHING;
 
 -- 3. QUESTION OPTIONS
 -- Q01 Options
@@ -497,12 +506,14 @@ INSERT INTO question_options (id, question_id, option_label, option_text, option
 ('30000000-0000-4000-8000-000000000115', '20000000-0000-4000-8000-000000000036', 'A', 'Replace correlated subqueries with a window-function CTE (ROW_NUMBER / DENSE_RANK) and a covering composite index', 1.0000, 'SYSTEMS_THINKING', TRUE, 1),
 ('30000000-0000-4000-8000-000000000116', '20000000-0000-4000-8000-000000000036', 'B', 'Fetch all 50,000 rows into Java and sort with bubble sort', 0.0500, 'SYSTEMS_THINKING', FALSE, 2),
 ('30000000-0000-4000-8000-000000000117', '20000000-0000-4000-8000-000000000036', 'C', 'Drop all foreign key constraints to speed up SELECTs', 0.1000, 'SYSTEMS_THINKING', FALSE, 3),
-('30000000-0000-4000-8000-000000000118', '20000000-0000-4000-8000-000000000036', 'D', 'Run SELECT * in a loop per student', 0.0500, 'SYSTEMS_THINKING', FALSE, 4);
+('30000000-0000-4000-8000-000000000118', '20000000-0000-4000-8000-000000000036', 'D', 'Run SELECT * in a loop per student', 0.0500, 'SYSTEMS_THINKING', FALSE, 4)
+ON CONFLICT DO NOTHING;
 
 -- 4. ASSESSMENT BLUEPRINTS (2 Blueprints)
 INSERT INTO assessment_blueprints (id, title, description, duration_seconds, test_weight_pct, portfolio_weight_pct, passing_pri, published) VALUES
 ('40000000-0000-4000-8000-000000000001', 'Meridian Full-Stack Placement Readiness Assessment', 'Comprehensive 30-item weighted evaluation spanning DSA, Core Java 21, PostgreSQL DBMS, Operating Systems, System Design, Web Backend, and Behavioral readiness.', 2700, 70.00, 30.00, 65.00, TRUE),
-('40000000-0000-4000-8000-000000000002', 'Core Systems & Behavioral Sprint', 'Focused 14-item rapid readiness diagnostic covering core systems, concurrency, SQL transactions, and architectural judgment.', 1200, 75.00, 25.00, 60.00, TRUE);
+('40000000-0000-4000-8000-000000000002', 'Core Systems & Behavioral Sprint', 'Focused 14-item rapid readiness diagnostic covering core systems, concurrency, SQL transactions, and architectural judgment.', 1200, 75.00, 25.00, 60.00, TRUE)
+ON CONFLICT DO NOTHING;
 
 -- Blueprint 1 Mappings (30 questions across all 7 types)
 INSERT INTO blueprint_questions (blueprint_id, question_id, display_order) VALUES
@@ -535,7 +546,8 @@ INSERT INTO blueprint_questions (blueprint_id, question_id, display_order) VALUE
 ('40000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000033', 27),
 ('40000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000034', 28),
 ('40000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000035', 29),
-('40000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000036', 30);
+('40000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000036', 30)
+ON CONFLICT DO NOTHING;
 
 -- Blueprint 2 Mappings (14 questions)
 INSERT INTO blueprint_questions (blueprint_id, question_id, display_order) VALUES
@@ -552,7 +564,8 @@ INSERT INTO blueprint_questions (blueprint_id, question_id, display_order) VALUE
 ('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000026', 11),
 ('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000029', 12),
 ('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000031', 13),
-('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000034', 14);
+('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000034', 14)
+ON CONFLICT DO NOTHING;
 
 -- 5. COMPANIES (10 Companies) & ROLES (18 Roles)
 INSERT INTO companies (id, name, tier, industry, hiring_cycle, overview) VALUES
@@ -565,7 +578,8 @@ INSERT INTO companies (id, name, tier, industry, hiring_cycle, overview) VALUES
 ('50000000-0000-4000-8000-000000000007', 'Zerodha', 'FINTECH_SCALE', 'Capital Markets', '2026 Off-Campus', 'Low-latency brokerage systems built by lean, high-ownership engineering teams.'),
 ('50000000-0000-4000-8000-000000000008', 'Postman', 'TIER_1_PRODUCT', 'API Platform', '2026 Campus', 'Collaborative API design, testing, and observability workspace for developers.'),
 ('50000000-0000-4000-8000-000000000009', 'Accenture Technology', 'ENTERPRISE_CONSULTING', 'Cloud & Digital', '2026 Campus', 'Enterprise backend modernization, Java microservices, and cloud migrations.'),
-('50000000-0000-4000-8000-000000000010', 'Infosys Specialist', 'ENTERPRISE_CORE', 'Digital Engineering', '2026 Campus', 'Specialist Programmer track focused on algorithms, Java, and relational systems.');
+('50000000-0000-4000-8000-000000000010', 'Infosys Specialist', 'ENTERPRISE_CORE', 'Digital Engineering', '2026 Campus', 'Specialist Programmer track focused on algorithms, Java, and relational systems.')
+ON CONFLICT DO NOTHING;
 
 INSERT INTO company_roles (id, company_id, role_title, min_pri, min_cgpa, preferred_project_type, required_stack, ctc_band, recommended_courses) VALUES
 ('60000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'SDE-1 Backend', 80.00, 7.50, 'BACKEND_API', 'Java, PostgreSQL, Microservices', '28 - 34 LPA', 'Distributed Transactions Lab; Graph & Tree Mastery'),
@@ -585,7 +599,8 @@ INSERT INTO company_roles (id, company_id, role_title, min_pri, min_cgpa, prefer
 ('60000000-0000-4000-8000-000000000015', '50000000-0000-4000-8000-000000000008', 'Developer Advocate Intern', 66.00, 6.80, 'OPEN_SOURCE_CONTRIBUTION', 'REST, OpenAPI, Java', '85k / mo', 'Technical Writing & Sample App Engineering'),
 ('60000000-0000-4000-8000-000000000016', '50000000-0000-4000-8000-000000000009', 'Advanced App Engineering Analyst', 58.00, 6.50, 'FULL_STACK_SYSTEM', 'Java, SQL, REST', '6.5 - 9 LPA', 'Core Java OOP & Relational CRUD'),
 ('60000000-0000-4000-8000-000000000017', '50000000-0000-4000-8000-000000000010', 'Specialist Programmer', 64.00, 6.50, 'BACKEND_API', 'DSA, Java, DBMS', '9.5 - 12 LPA', 'Problem Solving in Graphs & Dynamic Programming'),
-('60000000-0000-4000-8000-000000000018', '50000000-0000-4000-8000-000000000010', 'Digital Specialist Engineer', 55.00, 6.00, 'FULL_STACK_SYSTEM', 'Java, Web Backend, SQL', '6.25 - 8 LPA', 'Java Foundations & Database Normalization');
+('60000000-0000-4000-8000-000000000018', '50000000-0000-4000-8000-000000000010', 'Digital Specialist Engineer', 55.00, 6.00, 'FULL_STACK_SYSTEM', 'Java, Web Backend, SQL', '6.25 - 8 LPA', 'Java Foundations & Database Normalization')
+ON CONFLICT DO NOTHING;
 
 -- Role Topic Cutoffs
 INSERT INTO role_topic_cutoffs (id, role_id, topic_domain, min_topic_pct) VALUES
@@ -627,7 +642,8 @@ INSERT INTO role_topic_cutoffs (id, role_id, topic_domain, min_topic_pct) VALUES
 ('70000000-0000-4000-8000-000000000036', '60000000-0000-4000-8000-000000000017', 'DSA', 64.00),
 ('70000000-0000-4000-8000-000000000037', '60000000-0000-4000-8000-000000000017', 'CORE_JAVA', 60.00),
 ('70000000-0000-4000-8000-000000000038', '60000000-0000-4000-8000-000000000018', 'WEB_BACKEND', 50.00),
-('70000000-0000-4000-8000-000000000039', '60000000-0000-4000-8000-000000000018', 'DBMS', 50.00);
+('70000000-0000-4000-8000-000000000039', '60000000-0000-4000-8000-000000000018', 'DBMS', 50.00)
+ON CONFLICT DO NOTHING;
 
 -- 6. PORTFOLIO PROJECTS (15 Proof-of-Work Artifacts across Demo Student and Batch Peers)
 INSERT INTO portfolio_projects (id, user_id, title, project_type, tech_stack, summary, repo_url, live_demo_url, proof_evidence, complexity_score, verified_by_admin, computed_score) VALUES
@@ -645,7 +661,8 @@ INSERT INTO portfolio_projects (id, user_id, title, project_type, tech_stack, su
 ('80000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000011', 'Observability Trace Collector', 'SYSTEMS_INFRA', 'Java 21, OpenTelemetry, Postgres', 'Lightweight OpenTelemetry span collector batching traces to PostgreSQL.', 'https://github.com/neha-p/otel-collector', 'https://otel.nehap.dev', 'Processes 4,000 spans/sec with bounded ring buffer.', 8, TRUE, 83.00),
 ('80000000-0000-4000-8000-000000000013', '10000000-0000-4000-8000-000000000012', 'Console Library Manager', 'DESKTOP_NATIVE', 'Java, File I/O', 'Command-line book borrowing ledger stored in local text files.', 'https://github.com/arjun-r/lib-cli', NULL, 'Manual test run screenshot.', 3, FALSE, 35.00),
 ('80000000-0000-4000-8000-000000000014', '10000000-0000-4000-8000-000000000004', 'K8s Manifest Linter', 'OPEN_SOURCE_CONTRIBUTION', 'Go, YAML, CLI', 'Validates resource limits and readiness probes across deployment YAML files.', 'https://github.com/rohan-k/k8s-lint', NULL, 'Runs as GitHub Action on sample microservices.', 7, FALSE, 68.00),
-('80000000-0000-4000-8000-000000000015', '10000000-0000-4000-8000-000000000005', 'SQL Query Visualizer', 'DESKTOP_NATIVE', 'JavaFX, PostgreSQL', 'Visualizes relational join trees and cardinality estimates.', 'https://github.com/ananya-iyer/sql-viz', NULL, 'Verified during database systems coursework.', 8, TRUE, 80.00);
+('80000000-0000-4000-8000-000000000015', '10000000-0000-4000-8000-000000000005', 'SQL Query Visualizer', 'DESKTOP_NATIVE', 'JavaFX, PostgreSQL', 'Visualizes relational join trees and cardinality estimates.', 'https://github.com/ananya-iyer/sql-viz', NULL, 'Verified during database systems coursework.', 8, TRUE, 80.00)
+ON CONFLICT DO NOTHING;
 
 -- 7. ATTEMPTS (11 Candidates with realistic scores across CS-2026)
 INSERT INTO attempts (id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds, auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band) VALUES
@@ -661,7 +678,8 @@ INSERT INTO attempts (id, user_id, blueprint_id, started_at, submitted_at, elaps
 ('90000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000011', '40000000-0000-4000-8000-000000000001', '2026-11-20 09:30:00', '2026-11-20 10:10:15', 2415, FALSE, 75.40, 83.00, 77.68, 'PLACEMENT_READY'),
 ('90000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000012', '40000000-0000-4000-8000-000000000001', '2026-11-20 09:30:00', '2026-11-20 10:15:00', 2700, TRUE, 45.00, 35.00, 42.00, 'NEEDS_INTERVENTION'),
 -- Earlier historical attempt for Demo Candidate Aarav (enables multi-attempt TreeMap timeline!)
-('90000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000002', '2026-11-12 14:00:00', '2026-11-12 14:18:20', 1100, FALSE, 64.00, 71.00, 65.75, 'DEVELOPING');
+('90000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000002', '2026-11-12 14:00:00', '2026-11-12 14:18:20', 1100, FALSE, 64.00, 71.00, 65.75, 'DEVELOPING')
+ON CONFLICT DO NOTHING;
 
 -- 8. ATTEMPT TOPIC METRICS (Strengths >= 75, Developing 50-74.99, Weaknesses < 50)
 INSERT INTO attempt_topic_metrics (id, attempt_id, topic_domain, earned_points, max_points, accuracy_pct, mastery_status) VALUES
@@ -694,7 +712,8 @@ INSERT INTO attempt_topic_metrics (id, attempt_id, topic_domain, earned_points, 
 ('a0000000-0000-4000-8000-000000000022', '90000000-0000-4000-8000-000000000009', 'SYSTEM_DESIGN', 5.320, 14.000, 38.00, 'WEAKNESS'),
 ('a0000000-0000-4000-8000-000000000023', '90000000-0000-4000-8000-000000000011', 'CORE_JAVA', 8.640, 18.000, 48.00, 'WEAKNESS'),
 ('a0000000-0000-4000-8000-000000000024', '90000000-0000-4000-8000-000000000011', 'DBMS', 7.400, 18.500, 40.00, 'WEAKNESS'),
-('a0000000-0000-4000-8000-000000000025', '90000000-0000-4000-8000-000000000011', 'OPERATING_SYSTEMS', 4.560, 12.000, 38.00, 'WEAKNESS');
+('a0000000-0000-4000-8000-000000000025', '90000000-0000-4000-8000-000000000011', 'OPERATING_SYSTEMS', 4.560, 12.000, 38.00, 'WEAKNESS')
+ON CONFLICT DO NOTHING;
 
 -- Sample attempt_responses for Demo Candidate Aarav (enables immediate Solution Review out-of-the-box!)
 INSERT INTO attempt_responses (id, attempt_id, question_id, selected_option_id, raw_text_answer, earned_weight, max_weight, time_spent_seconds, flagged) VALUES
@@ -704,4 +723,11 @@ INSERT INTO attempt_responses (id, attempt_id, question_id, selected_option_id, 
 ('b0000000-0000-4000-8000-000000000004', '90000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000007', '30000000-0000-4000-8000-000000000026', NULL, -1.250, 5.000, 55, TRUE),
 ('b0000000-0000-4000-8000-000000000005', '90000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000014', NULL, 'stack', 3.000, 3.000, 29, FALSE),
 ('b0000000-0000-4000-8000-000000000006', '90000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000015', NULL, 'PreparedStatement', 5.000, 5.000, 33, FALSE),
-('b0000000-0000-4000-8000-000000000007', '90000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000032', '30000000-0000-4000-8000-000000000102', NULL, 2.625, 7.500, 95, TRUE);
+('b0000000-0000-4000-8000-000000000007', '90000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000032', '30000000-0000-4000-8000-000000000102', NULL, 2.625, 7.500, 95, TRUE)
+ON CONFLICT DO NOTHING;
+
+-- 9. RECORD MIGRATION MARKERS FOR SCHEMA MIGRATION RUNNER PARITY
+INSERT INTO schema_migrations (version, description, checksum) VALUES
+('V001', 'Initial normalized schema and analytical views', 'supabase-setup-sql'),
+('V002', 'Seed catalog for users, questions, companies, and attempts', 'supabase-setup-sql')
+ON CONFLICT DO NOTHING;

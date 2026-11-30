@@ -1,6 +1,6 @@
 # Ticket 12: Admin Studio: Question Bank, Blueprints, Cutoffs & Cohort Analytics
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `ui-craft`
 - **Blocked by**: `06, 09, 10`
 

@@ -1,0 +1,135 @@
+package com.agrelius.placementeval.scoring;
+
+import com.agrelius.placementeval.domain.AssessmentQuestion;
+import com.agrelius.placementeval.domain.AttemptResponse;
+import com.agrelius.placementeval.domain.MasteryStatus;
+import com.agrelius.placementeval.domain.TopicDomain;
+import com.agrelius.placementeval.domain.TopicMetric;
+import com.agrelius.placementeval.domain.WeightedGradable;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.PriorityQueue;
+import java.util.UUID;
+
+/**
+ * Classifies candidate attempt performance per TopicDomain into Strengths (>= 75%),
+ * Developing (50..74.99%), and Weaknesses (< 50%), and builds a PriorityQueue remediation plan.
+ */
+public final class TopicWeaknessAnalyzer {
+
+    private static final double STRENGTH_TARGET_PCT = 75.0;
+
+    /**
+     * Analyzes topic mastery against the canonical 75% Strength target.
+     */
+    public TopicAnalysisResult analyze(
+            UUID attemptId,
+            List<AssessmentQuestion> questions,
+            List<AttemptResponse> evaluatedResponses
+    ) {
+        return analyze(attemptId, questions, evaluatedResponses, Map.of());
+    }
+
+    /**
+     * Overloaded analysis allowing custom per-topic target accuracy thresholds (e.g., company cutoffs).
+     */
+    public TopicAnalysisResult analyze(
+            UUID attemptId,
+            List<AssessmentQuestion> questions,
+            List<AttemptResponse> evaluatedResponses,
+            Map<TopicDomain, Double> customTargetByTopic
+    ) {
+        Objects.requireNonNull(attemptId, "attemptId must not be null");
+        Objects.requireNonNull(questions, "questions must not be null");
+        Objects.requireNonNull(evaluatedResponses, "evaluatedResponses must not be null");
+
+        Map<UUID, AssessmentQuestion> questionById = new HashMap<>(questions.size() * 2);
+        for (AssessmentQuestion question : questions) {
+            questionById.put(question.id(), question);
+        }
+
+        EnumMap<TopicDomain, Double> earnedByTopic = new EnumMap<>(TopicDomain.class);
+        EnumMap<TopicDomain, Double> maxByTopic = new EnumMap<>(TopicDomain.class);
+
+        for (AttemptResponse response : evaluatedResponses) {
+            AssessmentQuestion question = questionById.get(response.questionId());
+            if (question == null) {
+                continue;
+            }
+            TopicDomain topic = question.topicDomain();
+            double max = response.maxWeight() > 0.0 ? response.maxWeight() : question.maxWeightedScore();
+            earnedByTopic.merge(topic, response.earnedWeight(), Double::sum);
+            maxByTopic.merge(topic, max, Double::sum);
+        }
+
+        HashMap<TopicDomain, TopicMetric> metricsByTopic = new HashMap<>();
+        List<TopicMetric> strengths = new ArrayList<>();
+        List<TopicMetric> developing = new ArrayList<>();
+        List<TopicMetric> weaknesses = new ArrayList<>();
+        PriorityQueue<RemediationAction> queue = new PriorityQueue<>();
+
+        for (TopicDomain topic : TopicDomain.values()) {
+            double maxPoints = maxByTopic.getOrDefault(topic, 0.0);
+            if (maxPoints <= 0.0) {
+                continue;
+            }
+            double earnedPoints = earnedByTopic.getOrDefault(topic, 0.0);
+            double accuracyPct = WeightedScoringEngine.clampPercentage((earnedPoints / maxPoints) * 100.0);
+            MasteryStatus status = MasteryStatus.fromAccuracy(accuracyPct);
+
+            TopicMetric metric = new TopicMetric(
+                    UUID.randomUUID(),
+                    attemptId,
+                    topic,
+                    WeightedGradable.roundScore(earnedPoints),
+                    WeightedGradable.roundScore(maxPoints),
+                    accuracyPct,
+                    status
+            );
+            metricsByTopic.put(topic, metric);
+
+            switch (status) {
+                case STRENGTH -> strengths.add(metric);
+                case DEVELOPING -> developing.add(metric);
+                case WEAKNESS -> weaknesses.add(metric);
+            }
+
+            double targetPct = customTargetByTopic != null
+                    ? customTargetByTopic.getOrDefault(topic, STRENGTH_TARGET_PCT)
+                    : STRENGTH_TARGET_PCT;
+            if (accuracyPct < targetPct) {
+                queue.add(new RemediationAction(
+                        topic,
+                        accuracyPct,
+                        targetPct,
+                        WeightedScoringEngine.clampPercentage(targetPct - accuracyPct),
+                        status,
+                        recommendedStudyFocus(topic)
+                ));
+            }
+        }
+
+        List<RemediationAction> ordered = new ArrayList<>(queue.size());
+        while (!queue.isEmpty()) {
+            ordered.add(queue.poll());
+        }
+
+        return new TopicAnalysisResult(metricsByTopic, strengths, developing, weaknesses, ordered);
+    }
+
+    private static String recommendedStudyFocus(TopicDomain topic) {
+        return switch (topic) {
+            case DSA -> "Practice graph shortest paths, trees/LCA, and complexity edge cases.";
+            case CORE_JAVA -> "Drill Java 21 virtual threads, collections internals, and JDBC safety.";
+            case DBMS -> "Focus on composite B-Tree index prefixes, MVCC isolation, and window SQL.";
+            case OPERATING_SYSTEMS -> "Review Coffman deadlock conditions, virtual memory paging, and synchronization.";
+            case SYSTEM_DESIGN -> "Study write-ahead buffering, connection pool sizing, and consistent hashing.";
+            case WEB_BACKEND -> "Reinforce HTTP idempotency semantics, HikariCP diagnostics, and PBKDF2 hashing.";
+            case BEHAVIORAL -> "Apply ownership, reproducible root-cause debugging, and collaborative trade-offs.";
+        };
+    }
+}

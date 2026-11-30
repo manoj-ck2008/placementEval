@@ -1,0 +1,82 @@
+package com.agrelius.placementeval.io;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Narrow export seam implemented by PDF, HTML, and CSV report generators.
+ * Demonstrates Java default, static, and private interface methods.
+ */
+public interface ReportExporter {
+
+    String formatName();
+
+    String fileExtension();
+
+    void export(ReportExportBundle bundle, Path outputPath) throws IOException;
+
+    default String suggestFileName(ReportExportBundle bundle) {
+        Objects.requireNonNull(bundle, "bundle must not be null");
+        String rollSlug = sanitizeSlug(bundle.candidate().rollNumber());
+        return "meridian-" + rollSlug + "-readiness-report." + fileExtension();
+    }
+
+    default void validateExportRequest(ReportExportBundle bundle, Path outputPath) throws IOException {
+        Objects.requireNonNull(bundle, "bundle must not be null");
+        Objects.requireNonNull(outputPath, "outputPath must not be null");
+        Path parent = outputPath.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+    }
+
+    static String formatScore(double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    static String escapeCsvField(String raw) {
+        if (raw == null) {
+            return "\"\"";
+        }
+        String escaped = raw.replace("\"", "\"\"");
+        return "\"" + escaped + "\"";
+    }
+
+    static String escapeHtml(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(raw.length() + 16);
+        for (int i = 0; i < raw.length(); i++) {
+            char ch = raw.charAt(i);
+            switch (ch) {
+                case '&' -> sb.append("&amp;");
+                case '<' -> sb.append("&lt;");
+                case '>' -> sb.append("&gt;");
+                case '"' -> sb.append("&quot;");
+                case '\'' -> sb.append("&#39;");
+                default -> sb.append(ch);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String sanitizeSlug(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "candidate";
+        }
+        StringBuilder sb = new StringBuilder(raw.length());
+        for (int i = 0; i < raw.length(); i++) {
+            char ch = Character.toLowerCase(raw.charAt(i));
+            if (Character.isLetterOrDigit(ch)) {
+                sb.append(ch);
+            } else if (ch == '-' || ch == '_' || ch == ' ') {
+                sb.append('-');
+            }
+        }
+        return sb.isEmpty() ? "candidate" : sb.toString();
+    }
+}

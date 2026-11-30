@@ -1,6 +1,6 @@
 # Ticket 13: End-to-End Integration, Academic Rubric Proof & Packaging
 
-- **Status**: `blocked`
+- **Status**: `done`
 - **Triage Label**: `verification-qa`
 - **Blocked by**: `07, 11, 12`
 
