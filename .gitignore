@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Environment & Local Secrets
+.env
+.env.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+hs_err_pid*.log
+
+# Runtime exports & local snapshots
+exports/
+reports/
+*.h2.db
+*.mv.db
+*.trace.db
