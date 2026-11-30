@@ -23,7 +23,11 @@ public record DatabaseConfig(
 ) {
     public static final int DEFAULT_MAX_POOL_SIZE = 8;
     public static final Path DEFAULT_ENV_PATH = Path.of(".env");
-    public static final Path DEFAULT_H2_FILE = Path.of("data", "meridian-placement-eval");
+    public static final Path USER_HOME_APP_DIR = Path.of(
+            System.getProperty("user.home", "."),
+            ".meridian-placement-eval"
+    );
+    public static final Path DEFAULT_H2_FILE = USER_HOME_APP_DIR.resolve("data").resolve("meridian-placement-eval");
 
     /**
      * Supported relational persistence backends.
@@ -54,7 +58,10 @@ public record DatabaseConfig(
         if (forceOffline) {
             overrides.put("PLACEMENTEVAL_MODE", "h2");
         }
-        return load(DEFAULT_ENV_PATH, overrides);
+        Path envPath = Files.isRegularFile(DEFAULT_ENV_PATH)
+                ? DEFAULT_ENV_PATH
+                : USER_HOME_APP_DIR.resolve(".env");
+        return load(envPath, overrides);
     }
 
     public static DatabaseConfig load(Path envFile, Map<String, String> envOverrides) {

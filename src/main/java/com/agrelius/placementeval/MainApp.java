@@ -19,6 +19,7 @@ import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import java.util.Objects;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
@@ -124,6 +125,10 @@ public class MainApp extends Application {
         primaryStage.setTitle("Meridian Placement Eval - Obsidian Copper Atelier");
         primaryStage.setMinWidth(1140);
         primaryStage.setMinHeight(740);
+        var iconStream = MainApp.class.getResourceAsStream("/icons/meridian-icon.png");
+        if (iconStream != null) {
+            primaryStage.getIcons().add(new Image(iconStream));
+        }
 
         if (runtime.sessionContext().isSignedIn()) {
             UserProfile activeUser = runtime.sessionContext().requireSignedIn();

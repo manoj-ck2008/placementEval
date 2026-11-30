@@ -42,7 +42,13 @@ dependencies {
 }
 
 application {
-    mainClass = "com.agrelius.placementeval.MainApp"
+    mainClass = "com.agrelius.placementeval.Launcher"
+}
+
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "com.agrelius.placementeval.Launcher"
+    }
 }
 
 fun javafxModuleJars(files: FileCollection): String {
