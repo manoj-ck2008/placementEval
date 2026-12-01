@@ -31,7 +31,7 @@ It unifies a timed 7-format polymorphic technical and behavioral assessment engi
 - **Documents**: OpenPDF (`com.github.librepdf:openpdf:2.0.3`)
 - **Testing**: JUnit 5 (`org.junit.jupiter:junit-jupiter:5.11.3`), 81 tests across 22 suites verified passing
 
-See [docs/ARCHITECTURE_DIAGRAMS.md](docs/ARCHITECTURE_DIAGRAMS.md) and [docs/VIVA_AND_RUBRIC_MAP.md](docs/VIVA_AND_RUBRIC_MAP.md) for system diagrams, ER schema, and architectural mapping.
+See [docs/ARCHITECTURE_DIAGRAMS.md](docs/ARCHITECTURE_DIAGRAMS.md) for system diagrams and the relational ER schema.
 
 ---
 
