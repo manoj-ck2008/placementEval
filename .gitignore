@@ -27,3 +27,7 @@ reports/
 *.h2.db
 *.mv.db
 *.trace.db
+
+# Local agent scratch
+.scratch/
+SCRATCHPAD.md

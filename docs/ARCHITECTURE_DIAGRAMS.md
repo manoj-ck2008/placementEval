@@ -62,7 +62,7 @@ flowchart TB
 
 ## 2. Normalized 12-Table PostgreSQL Entity-Relationship Diagram
 
-Defined in [V001__initial_schema.sql](file:///c:/Users/manoj/AgreliusLabs/placementEval/src/main/resources/db/migrations/V001__initial_schema.sql) and [setup_supabase.sql](file:///c:/Users/manoj/AgreliusLabs/placementEval/db/setup_supabase.sql), alongside migration tracking in `schema_migrations` (`SchemaMigrationRunner`) and three analytical SQL views (`v_batch_leaderboard`, `v_cohort_topic_weakness`, `v_company_role_catalog`).
+Defined in [V001__initial_schema.sql](../src/main/resources/db/migrations/V001__initial_schema.sql) and [setup_supabase.sql](../db/setup_supabase.sql), alongside migration tracking in `schema_migrations` (`SchemaMigrationRunner`) and three analytical SQL views (`v_batch_leaderboard`, `v_cohort_topic_weakness`, `v_company_role_catalog`).
 
 ```mermaid
 erDiagram
