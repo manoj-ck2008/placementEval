@@ -1,12 +1,13 @@
 package com.agrelius.placementeval.persistence;
 
 import com.agrelius.placementeval.domain.DatabaseConnectionException;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -17,12 +18,15 @@ import java.util.Objects;
 public final class DatabaseConfig {
 
     public static final int DEFAULT_MAX_POOL_SIZE = 8;
-    public static final Path DEFAULT_ENV_PATH = Path.of(".env");
-    public static final Path USER_HOME_APP_DIR = Path.of(
+    public static final File DEFAULT_ENV_PATH = new File(".env");
+    public static final File USER_HOME_APP_DIR = new File(
             System.getProperty("user.home", "."),
             ".meridian-placement-eval"
     );
-    public static final Path DEFAULT_H2_FILE = USER_HOME_APP_DIR.resolve("data").resolve("meridian-placement-eval");
+    public static final File DEFAULT_H2_FILE = new File(
+            new File(USER_HOME_APP_DIR, "data"),
+            "meridian-placement-eval"
+    );
 
     /**
      * Supported relational persistence backends.
@@ -87,15 +91,15 @@ public final class DatabaseConfig {
         if (forceOffline) {
             overrides.put("PLACEMENTEVAL_MODE", "h2");
         }
-        Path envPath = Files.isRegularFile(DEFAULT_ENV_PATH)
+        File envPath = DEFAULT_ENV_PATH.isFile()
                 ? DEFAULT_ENV_PATH
-                : USER_HOME_APP_DIR.resolve(".env");
+                : new File(USER_HOME_APP_DIR, ".env");
         return load(envPath, overrides);
     }
 
-    public static DatabaseConfig load(Path envFile, Map<String, String> envOverrides) {
+    public static DatabaseConfig load(File envFile, Map<String, String> envOverrides) {
         Map<String, String> merged = new HashMap<>();
-        if (envFile != null && Files.isRegularFile(envFile)) {
+        if (envFile != null && envFile.isFile()) {
             merged.putAll(parseDotEnv(envFile));
         }
         if (envOverrides != null) {
@@ -155,19 +159,20 @@ public final class DatabaseConfig {
         return new DatabaseConfig(AdapterMode.H2, url, "sa", "", maxPoolSize);
     }
 
-    public static DatabaseConfig h2File(Path dbFilePath, int maxPoolSize) {
+    public static DatabaseConfig h2File(File dbFilePath, int maxPoolSize) {
         Objects.requireNonNull(dbFilePath, "dbFilePath must not be null");
-        String normalizedPath = dbFilePath.toAbsolutePath().toString().replace('\\', '/');
+        String normalizedPath = dbFilePath.getAbsolutePath().replace('\\', '/');
         String url = "jdbc:h2:file:" + normalizedPath
                 + ";MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;AUTO_SERVER=TRUE";
         return new DatabaseConfig(AdapterMode.H2, url, "sa", "", maxPoolSize);
     }
 
-    private static Map<String, String> parseDotEnv(Path envFile) {
-        try {
-            List<String> lines = Files.readAllLines(envFile, StandardCharsets.UTF_8);
+    private static Map<String, String> parseDotEnv(File envFile) {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(envFile), StandardCharsets.UTF_8))) {
             Map<String, String> values = new HashMap<>();
-            for (String rawLine : lines) {
+            String rawLine;
+            while ((rawLine = reader.readLine()) != null) {
                 String line = rawLine.trim();
                 if (line.isEmpty() || line.startsWith("#")) {
                     continue;

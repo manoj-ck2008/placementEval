@@ -1,8 +1,7 @@
 package com.agrelius.placementeval.io;
 
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -16,7 +15,7 @@ public interface ReportExporter {
 
     String fileExtension();
 
-    void export(ReportExportBundle bundle, Path outputPath) throws IOException;
+    void export(ReportExportBundle bundle, File outputFile) throws IOException;
 
     default String suggestFileName(ReportExportBundle bundle) {
         Objects.requireNonNull(bundle, "bundle must not be null");
@@ -24,12 +23,12 @@ public interface ReportExporter {
         return "meridian-" + rollSlug + "-readiness-report." + fileExtension();
     }
 
-    default void validateExportRequest(ReportExportBundle bundle, Path outputPath) throws IOException {
+    default void validateExportRequest(ReportExportBundle bundle, File outputFile) throws IOException {
         Objects.requireNonNull(bundle, "bundle must not be null");
-        Objects.requireNonNull(outputPath, "outputPath must not be null");
-        Path parent = outputPath.getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
+        Objects.requireNonNull(outputFile, "outputFile must not be null");
+        File parent = outputFile.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs() && !parent.isDirectory()) {
+            throw new IOException("Unable to create export directory: " + parent);
         }
     }
 

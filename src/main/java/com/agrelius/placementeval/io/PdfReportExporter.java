@@ -22,9 +22,9 @@ import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import java.awt.Color;
 import java.io.BufferedOutputStream;
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -65,10 +65,10 @@ public final class PdfReportExporter implements ReportExporter {
     }
 
     @Override
-    public void export(ReportExportBundle bundle, Path outputPath) throws IOException {
-        validateExportRequest(bundle, outputPath);
+    public void export(ReportExportBundle bundle, File outputFile) throws IOException {
+        validateExportRequest(bundle, outputFile);
 
-        try (FileOutputStream fos = new FileOutputStream(outputPath.toFile());
+        try (FileOutputStream fos = new FileOutputStream(outputFile);
              BufferedOutputStream bos = new BufferedOutputStream(fos)) {
             Document document = new Document(PageSize.A4, 36, 36, 40, 36);
             try {

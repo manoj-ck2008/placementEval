@@ -51,11 +51,13 @@ import com.agrelius.placementeval.service.AdminStudioService;
 import com.agrelius.placementeval.service.AssessmentExecutionService;
 import com.agrelius.placementeval.service.CareerAndPortfolioService;
 import com.agrelius.placementeval.ui.arena.ArenaSessionModel;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -111,7 +113,7 @@ class EndToEndPlacementJourneyTest {
     }
 
     @Test
-    void fullCandidateAndEvaluatorJourneyEndToEnd(@TempDir Path tempDir) throws Exception {
+    void fullCandidateAndEvaluatorJourneyEndToEnd(@TempDir File tempDir) throws Exception {
         // 1. Verify Demo Student sign-in & RBAC guard blocking Candidate from Admin Studio
         UserProfile demoStudent = authService.signInDemoCandidate();
         assertEquals(UserRole.CANDIDATE, demoStudent.role());
@@ -140,7 +142,7 @@ class EndToEndPlacementJourneyTest {
 
         ArenaSessionModel arenaModel = new ArenaSessionModel(blueprint, questions);
         OfflineSnapshotStore snapshotStore = new OfflineSnapshotStore();
-        Path snapshotFile = tempDir.resolve("live_autosave.bin");
+        File snapshotFile = new File(tempDir, "live_autosave.bin");
 
         CountDownLatch autosaveLatch = new CountDownLatch(1);
         AutosaveSyncThread autosaveThread = new AutosaveSyncThread(
@@ -198,7 +200,7 @@ class EndToEndPlacementJourneyTest {
         assertTrue(autosaveLatch.await(3, TimeUnit.SECONDS));
         autosaveThread.stopAndJoin();
         assertFalse(autosaveThread.isAlive());
-        assertTrue(Files.exists(snapshotFile));
+        assertTrue(snapshotFile.exists());
 
         AutosaveSnapshot restoredSnapshot = snapshotStore.readSnapshot(snapshotFile);
         assertEquals(30, restoredSnapshot.responses().size());
@@ -303,25 +305,25 @@ class EndToEndPlacementJourneyTest {
         );
 
         PdfReportExporter pdfExporter = new PdfReportExporter();
-        Path pdfOut = tempDir.resolve(pdfExporter.suggestFileName(bundle));
+        File pdfOut = new File(tempDir, pdfExporter.suggestFileName(bundle));
         pdfExporter.export(bundle, pdfOut);
-        byte[] pdfBytes = Files.readAllBytes(pdfOut);
+        byte[] pdfBytes = readBytes(pdfOut);
         assertTrue(pdfBytes.length > 1500);
         assertArrayEquals("%PDF-".getBytes(StandardCharsets.US_ASCII), new byte[]{
                 pdfBytes[0], pdfBytes[1], pdfBytes[2], pdfBytes[3], pdfBytes[4]
         });
 
         HtmlCsvReportExporter htmlExporter = new HtmlCsvReportExporter(HtmlCsvReportExporter.OutputFormat.HTML);
-        Path htmlOut = tempDir.resolve(htmlExporter.suggestFileName(bundle));
+        File htmlOut = new File(tempDir, htmlExporter.suggestFileName(bundle));
         htmlExporter.export(bundle, htmlOut);
-        String html = Files.readString(htmlOut, StandardCharsets.UTF_8);
+        String html = new String(readBytes(htmlOut), StandardCharsets.UTF_8);
         assertTrue(html.contains("Priya Sen"));
         assertTrue(html.contains("Distributed Rate Limiter"));
 
         HtmlCsvReportExporter csvExporter = new HtmlCsvReportExporter(HtmlCsvReportExporter.OutputFormat.CSV);
-        Path csvOut = tempDir.resolve(csvExporter.suggestFileName(bundle));
+        File csvOut = new File(tempDir, csvExporter.suggestFileName(bundle));
         csvExporter.export(bundle, csvOut);
-        String csv = Files.readString(csvOut, StandardCharsets.UTF_8);
+        String csv = new String(readBytes(csvOut), StandardCharsets.UTF_8);
         assertTrue(csv.contains("CS2026-099"));
         assertTrue(csv.contains("REMEDIATION_ROADMAP"));
 
@@ -376,5 +378,17 @@ class EndToEndPlacementJourneyTest {
         AdminStudioService.CohortAnalyticsSummary analytics = adminService.getCohortAnalyticsSummary("CS-2026");
         assertTrue(analytics.candidateCount() >= 12);
         assertFalse(analytics.topicHeatmap().isEmpty());
+    }
+
+    private static byte[] readBytes(File file) throws IOException {
+        try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(file));
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = bis.read(buf)) != -1) {
+                baos.write(buf, 0, n);
+            }
+            return baos.toByteArray();
+        }
     }
 }

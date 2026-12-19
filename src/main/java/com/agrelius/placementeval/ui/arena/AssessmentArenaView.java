@@ -23,8 +23,8 @@ import com.agrelius.placementeval.ui.theme.ConcentricRadius;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -68,7 +68,7 @@ public class AssessmentArenaView extends StackPane {
     private final AssessmentExecutionService executionService;
     private final UserIdProvider activeUserIdSupplier;
     private final OfflineSnapshotStore snapshotStore;
-    private final Path autosaveSnapshotPath;
+    private final File autosaveSnapshotFile;
     private final AmbientObsidianBackdrop backdrop;
 
     private final FiveStatePane statePane = new FiveStatePane();
@@ -99,7 +99,7 @@ public class AssessmentArenaView extends StackPane {
             UserIdProvider activeUserIdSupplier
     ) {
         this(executionService, activeUserIdSupplier, null,
-                new OfflineSnapshotStore(), Path.of("exports", "active_attempt_snapshot.bin"));
+                new OfflineSnapshotStore(), new File("exports", "active_attempt_snapshot.bin"));
     }
 
     public AssessmentArenaView(
@@ -107,15 +107,15 @@ public class AssessmentArenaView extends StackPane {
             UserIdProvider activeUserIdSupplier,
             AmbientObsidianBackdrop backdrop,
             OfflineSnapshotStore snapshotStore,
-            Path autosaveSnapshotPath
+            File autosaveSnapshotFile
     ) {
         this.executionService = Objects.requireNonNull(executionService, "executionService must not be null");
         this.activeUserIdSupplier = Objects.requireNonNull(activeUserIdSupplier, "activeUserIdSupplier must not be null");
         this.backdrop = backdrop;
         this.snapshotStore = snapshotStore != null ? snapshotStore : new OfflineSnapshotStore();
-        this.autosaveSnapshotPath = autosaveSnapshotPath != null
-                ? autosaveSnapshotPath
-                : Path.of("exports", "active_attempt_snapshot.bin");
+        this.autosaveSnapshotFile = autosaveSnapshotFile != null
+                ? autosaveSnapshotFile
+                : new File("exports", "active_attempt_snapshot.bin");
         this.countdownHeader = new DynamicCountdownHeader(backdrop);
 
         StackPane.setAlignment(toastBanner, Pos.BOTTOM_RIGHT);
@@ -619,7 +619,7 @@ public class AssessmentArenaView extends StackPane {
                 "arena-autosave",
                 snapshot -> {
                     try {
-                        snapshotStore.writeSnapshot(autosaveSnapshotPath, snapshot);
+                        snapshotStore.writeSnapshot(autosaveSnapshotFile, snapshot);
                         countdownHeader.updateAutosaveStatus("Synced " + TIME_FMT.format(LocalTime.now()));
                     } catch (IOException ex) {
                         countdownHeader.updateAutosaveStatus("Snapshot Pending");

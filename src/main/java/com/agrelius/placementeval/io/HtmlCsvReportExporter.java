@@ -9,10 +9,10 @@ import com.agrelius.placementeval.persistence.LeaderboardEntry;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
 import com.agrelius.placementeval.scoring.RemediationAction;
 import java.io.BufferedOutputStream;
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
 
@@ -55,29 +55,29 @@ public final class HtmlCsvReportExporter implements ReportExporter {
     }
 
     @Override
-    public void export(ReportExportBundle bundle, Path outputPath) throws IOException {
+    public void export(ReportExportBundle bundle, File outputFile) throws IOException {
         if (outputFormat == OutputFormat.HTML) {
-            exportHtml(bundle, outputPath);
+            exportHtml(bundle, outputFile);
         } else {
-            exportCsv(bundle, outputPath);
+            exportCsv(bundle, outputFile);
         }
     }
 
-    public void exportHtml(ReportExportBundle bundle, Path outputPath) throws IOException {
-        validateExportRequest(bundle, outputPath);
+    public void exportHtml(ReportExportBundle bundle, File outputFile) throws IOException {
+        validateExportRequest(bundle, outputFile);
         String html = buildHtml(bundle);
-        writeUtf8Buffered(html, outputPath);
+        writeUtf8Buffered(html, outputFile);
     }
 
-    public void exportCsv(ReportExportBundle bundle, Path outputPath) throws IOException {
-        validateExportRequest(bundle, outputPath);
+    public void exportCsv(ReportExportBundle bundle, File outputFile) throws IOException {
+        validateExportRequest(bundle, outputFile);
         String csv = buildCsv(bundle);
-        writeUtf8Buffered(csv, outputPath);
+        writeUtf8Buffered(csv, outputFile);
     }
 
-    private static void writeUtf8Buffered(String content, Path outputPath) throws IOException {
+    private static void writeUtf8Buffered(String content, File outputFile) throws IOException {
         byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-        try (FileOutputStream fos = new FileOutputStream(outputPath.toFile());
+        try (FileOutputStream fos = new FileOutputStream(outputFile);
              BufferedOutputStream bos = new BufferedOutputStream(fos)) {
             bos.write(bytes);
             bos.flush();

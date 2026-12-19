@@ -6,12 +6,11 @@ import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,15 +26,15 @@ public final class OfflineSnapshotStore {
     private static final byte[] MAGIC_HEADER = "MPE1".getBytes(StandardCharsets.US_ASCII);
     private static final int FORMAT_VERSION = 1;
 
-    public void writeSnapshot(Path targetPath, AutosaveSnapshot snapshot) throws IOException {
-        Objects.requireNonNull(targetPath, "targetPath must not be null");
+    public void writeSnapshot(File targetFile, AutosaveSnapshot snapshot) throws IOException {
+        Objects.requireNonNull(targetFile, "targetFile must not be null");
         Objects.requireNonNull(snapshot, "snapshot must not be null");
-        Path parent = targetPath.getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
+        File parent = targetFile.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs() && !parent.isDirectory()) {
+            throw new IOException("Unable to create snapshot directory: " + parent);
         }
 
-        try (FileOutputStream fos = new FileOutputStream(targetPath.toFile());
+        try (FileOutputStream fos = new FileOutputStream(targetFile);
              BufferedOutputStream bos = new BufferedOutputStream(fos);
              DataOutputStream out = new DataOutputStream(bos)) {
             out.write(MAGIC_HEADER);
@@ -68,13 +67,13 @@ public final class OfflineSnapshotStore {
         }
     }
 
-    public AutosaveSnapshot readSnapshot(Path sourcePath) throws IOException {
-        Objects.requireNonNull(sourcePath, "sourcePath must not be null");
-        if (!Files.exists(sourcePath)) {
-            throw new IOException("Snapshot file does not exist: " + sourcePath);
+    public AutosaveSnapshot readSnapshot(File sourceFile) throws IOException {
+        Objects.requireNonNull(sourceFile, "sourceFile must not be null");
+        if (!sourceFile.exists()) {
+            throw new IOException("Snapshot file does not exist: " + sourceFile);
         }
 
-        try (FileInputStream fis = new FileInputStream(sourcePath.toFile());
+        try (FileInputStream fis = new FileInputStream(sourceFile);
              BufferedInputStream bis = new BufferedInputStream(fis);
              DataInputStream in = new DataInputStream(bis)) {
             byte[] magic = in.readNBytes(MAGIC_HEADER.length);

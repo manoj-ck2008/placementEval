@@ -8,8 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.agrelius.placementeval.domain.DatabaseConnectionException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
@@ -30,12 +34,12 @@ import org.junit.jupiter.api.io.TempDir;
 class DatabaseConfigAndMigrationTest {
 
     @TempDir
-    Path tempDir;
+    File tempDir;
 
     @Test
     void loadsH2ConfigFromDotEnvWithPostgresModeFlags() throws Exception {
-        Path envFile = tempDir.resolve(".env");
-        Files.writeString(envFile, 
+        File envFile = new File(tempDir, ".env");
+        writeUtf8(envFile,
                 "# Comment line\n" +
                 "PLACEMENTEVAL_MODE=h2\n" +
                 "H2_DB_URL=jdbc:h2:mem:cfg_test_db");
@@ -50,8 +54,8 @@ class DatabaseConfigAndMigrationTest {
 
     @Test
     void enforcesSslModeRequireAndEnvOverrideForPostgres() throws Exception {
-        Path envFile = tempDir.resolve(".env");
-        Files.writeString(envFile, 
+        File envFile = new File(tempDir, ".env");
+        writeUtf8(envFile,
                 "PLACEMENTEVAL_MODE=h2\n" +
                 "SUPABASE_DB_URL=\"jdbc:postgresql://db.example.supabase.co:5432/postgres\"\n" +
                 "SUPABASE_DB_USER=postgres\n" +
@@ -70,8 +74,8 @@ class DatabaseConfigAndMigrationTest {
 
     @Test
     void rejectsInsecureSslModeOrMissingCredentialsInPostgresMode() throws Exception {
-        Path envFile = tempDir.resolve(".env");
-        Files.writeString(envFile, 
+        File envFile = new File(tempDir, ".env");
+        writeUtf8(envFile,
                 "PLACEMENTEVAL_MODE=postgres\n" +
                 "SUPABASE_DB_URL=jdbc:postgresql://db.example.supabase.co:5432/postgres?sslmode=disable\n" +
                 "SUPABASE_DB_USER=postgres\n" +
@@ -79,7 +83,7 @@ class DatabaseConfigAndMigrationTest {
 
         assertThrows(DatabaseConnectionException.class, () -> DatabaseConfig.load(envFile, Map.of()));
 
-        Files.writeString(envFile, 
+        writeUtf8(envFile,
                 "PLACEMENTEVAL_MODE=postgres\n" +
                 "SUPABASE_DB_URL=jdbc:postgresql://db.example.supabase.co:5432/postgres\n" +
                 "SUPABASE_DB_USER=postgres");
@@ -131,7 +135,7 @@ class DatabaseConfigAndMigrationTest {
 
     @Test
     void schemaMigrationRunnerAppliesV001AndV002IdempotentlyAndUsesDatabaseMetaData() throws Exception {
-        Path dbFile = tempDir.resolve("meridian-file-test");
+        File dbFile = new File(tempDir, "meridian-file-test");
         DatabaseConfig config = DatabaseConfig.h2File(dbFile, 4);
 
         try (JdbcConnectionPool pool = new JdbcConnectionPool(config)) {
@@ -177,6 +181,13 @@ class DatabaseConfigAndMigrationTest {
         try (ResultSet rs = st.executeQuery(sql)) {
             assertTrue(rs.next());
             return rs.getInt(1);
+        }
+    }
+
+    private static void writeUtf8(File file, String content) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
+            writer.write(content);
         }
     }
 }

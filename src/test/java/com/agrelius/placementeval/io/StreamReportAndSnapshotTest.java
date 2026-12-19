@@ -26,10 +26,15 @@ import com.agrelius.placementeval.persistence.TopicCutoffGap;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
 import com.agrelius.placementeval.scoring.RemediationAction;
 import com.agrelius.placementeval.scoring.ReviewEntry;
+import java.io.BufferedInputStream;
+import java.io.BufferedWriter;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +46,7 @@ import org.junit.jupiter.api.io.TempDir;
 class StreamReportAndSnapshotTest {
 
     @TempDir
-    Path tempDir;
+    File tempDir;
 
     @Test
     void pdfReportExporterWritesValidMultiPagePdfWithMagicHeader() throws Exception {
@@ -52,11 +57,11 @@ class StreamReportAndSnapshotTest {
         assertEquals("pdf", exporter.fileExtension());
         assertTrue(exporter.suggestFileName(bundle).endsWith(".pdf"));
 
-        Path pdfPath = tempDir.resolve(exporter.suggestFileName(bundle));
+        File pdfPath = new File(tempDir, exporter.suggestFileName(bundle));
         exporter.export(bundle, pdfPath);
 
-        assertTrue(Files.exists(pdfPath));
-        byte[] bytes = Files.readAllBytes(pdfPath);
+        assertTrue(pdfPath.exists());
+        byte[] bytes = readBytes(pdfPath);
         assertTrue(bytes.length > 1500, "Multi-page PDF should be non-trivial in size");
 
         byte[] header = new byte[5];
@@ -70,20 +75,20 @@ class StreamReportAndSnapshotTest {
         HtmlCsvReportExporter htmlExporter = new HtmlCsvReportExporter(HtmlCsvReportExporter.OutputFormat.HTML);
         HtmlCsvReportExporter csvExporter = new HtmlCsvReportExporter(HtmlCsvReportExporter.OutputFormat.CSV);
 
-        Path htmlPath = tempDir.resolve(htmlExporter.suggestFileName(bundle));
-        Path csvPath = tempDir.resolve(csvExporter.suggestFileName(bundle));
+        File htmlPath = new File(tempDir, htmlExporter.suggestFileName(bundle));
+        File csvPath = new File(tempDir, csvExporter.suggestFileName(bundle));
 
         htmlExporter.export(bundle, htmlPath);
         csvExporter.export(bundle, csvPath);
 
-        String html = Files.readString(htmlPath, StandardCharsets.UTF_8);
+        String html = readUtf8(htmlPath);
         assertTrue(html.contains("Aarav Sharma"));
         assertTrue(html.contains("Placement Readiness Index"));
         assertTrue(html.contains("Stripe"));
         assertTrue(html.contains("Distributed Ledger"));
         assertTrue(html.contains("Operating Systems"));
 
-        String csv = Files.readString(csvPath, StandardCharsets.UTF_8);
+        String csv = readUtf8(csvPath);
         assertTrue(csv.contains("CANDIDATE_SUMMARY"));
         assertTrue(csv.contains("TOPIC_METRICS"));
         assertTrue(csv.contains("PORTFOLIO_ARTIFACTS"));
@@ -111,9 +116,9 @@ class StreamReportAndSnapshotTest {
                 attemptId, userId, blueprintId, 1245, List.of(r1, r2), Instant.parse("2026-11-30T10:15:30Z")
         );
 
-        Path snapshotPath = tempDir.resolve("attempt_snapshot.bin");
+        File snapshotPath = new File(tempDir, "attempt_snapshot.bin");
         store.writeSnapshot(snapshotPath, original);
-        assertTrue(Files.size(snapshotPath) > 64);
+        assertTrue(snapshotPath.length() > 64);
 
         AutosaveSnapshot restored = store.readSnapshot(snapshotPath);
         assertEquals(original.attemptId(), restored.attemptId());
@@ -126,9 +131,32 @@ class StreamReportAndSnapshotTest {
         assertEquals("PreparedStatement", restored.responses().get(1).rawTextAnswer());
         assertTrue(restored.responses().get(1).flagged());
 
-        Path corruptPath = tempDir.resolve("corrupt.bin");
-        Files.writeString(corruptPath, "NOT_A_SNAPSHOT");
+        File corruptPath = new File(tempDir, "corrupt.bin");
+        writeUtf8(corruptPath, "NOT_A_SNAPSHOT");
         assertThrows(IOException.class, () -> store.readSnapshot(corruptPath));
+    }
+
+    private static byte[] readBytes(File file) throws IOException {
+        try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(file));
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = bis.read(buf)) != -1) {
+                baos.write(buf, 0, n);
+            }
+            return baos.toByteArray();
+        }
+    }
+
+    private static String readUtf8(File file) throws IOException {
+        return new String(readBytes(file), StandardCharsets.UTF_8);
+    }
+
+    private static void writeUtf8(File file, String content) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
+            writer.write(content);
+        }
     }
 
     private static ReportExportBundle sampleBundle() {

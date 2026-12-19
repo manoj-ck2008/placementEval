@@ -26,8 +26,6 @@ import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -62,7 +60,7 @@ public final class AttemptHistoryView extends VBox {
 
     private static final DateTimeFormatter DATE_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
-    private static final Path DEFAULT_EXPORTS_DIR = Path.of("exports");
+    private static final File DEFAULT_EXPORTS_DIR = new File("exports");
 
     private final AssessmentExecutionService executionService;
     private final CareerAndPortfolioService careerService;
@@ -160,23 +158,23 @@ public final class AttemptHistoryView extends VBox {
         return toastBanner.isShowing() ? toastBanner.titleText() : "";
     }
 
-    public Path exportSelectedAttempt(ReportExporter exporter, Path explicitTarget) throws IOException {
+    public File exportSelectedAttempt(ReportExporter exporter, File explicitTarget) throws IOException {
         Objects.requireNonNull(exporter, "exporter must not be null");
         if (activeCandidate == null || selectedAttempt == null) {
             throw new IllegalStateException("Select an attempt before exporting.");
         }
         ReportExportBundle bundle = buildExportBundle(selectedAttempt);
-        Path target = explicitTarget != null ? explicitTarget : DEFAULT_EXPORTS_DIR.resolve(exporter.suggestFileName(bundle));
+        File target = explicitTarget != null ? explicitTarget : new File(DEFAULT_EXPORTS_DIR, exporter.suggestFileName(bundle));
         exporter.export(bundle, target);
         toastBanner.show(
                 ToastBanner.Tone.SUCCESS_EMERALD,
                 exporter.formatName() + " Export Complete",
-                "Saved report to " + target.toAbsolutePath()
+                "Saved report to " + target.getAbsolutePath()
         );
         return target;
     }
 
-    public Path saveSelectedSnapshot(Path explicitTarget) throws IOException {
+    public File saveSelectedSnapshot(File explicitTarget) throws IOException {
         if (activeCandidate == null || selectedAttempt == null) {
             throw new IllegalStateException("Select an attempt before saving snapshot.");
         }
@@ -206,18 +204,18 @@ public final class AttemptHistoryView extends VBox {
                 responses,
                 Instant.now()
         );
-        Path target = explicitTarget != null
+        File target = explicitTarget != null
                 ? explicitTarget
-                : DEFAULT_EXPORTS_DIR.resolve("snapshot-" + selectedAttempt.id().toString().substring(0, 8) + ".mpe");
+                : new File(DEFAULT_EXPORTS_DIR, "snapshot-" + selectedAttempt.id().toString().substring(0, 8) + ".mpe");
         snapshotStore.writeSnapshot(target, snapshot);
-        snapshotStatusLabel.setText("Saved binary snapshot: " + target.getFileName() + " (" + responses.size() + " items)");
-        toastBanner.show(ToastBanner.Tone.INFO_COPPER, "Offline Snapshot Saved", target.toAbsolutePath().toString());
+        snapshotStatusLabel.setText("Saved binary snapshot: " + target.getName() + " (" + responses.size() + " items)");
+        toastBanner.show(ToastBanner.Tone.INFO_COPPER, "Offline Snapshot Saved", target.getAbsolutePath());
         return target;
     }
 
-    public AutosaveSnapshot loadSnapshot(Path sourcePath) throws IOException {
-        Objects.requireNonNull(sourcePath, "sourcePath must not be null");
-        AutosaveSnapshot snapshot = snapshotStore.readSnapshot(sourcePath);
+    public AutosaveSnapshot loadSnapshot(File sourceFile) throws IOException {
+        Objects.requireNonNull(sourceFile, "sourceFile must not be null");
+        AutosaveSnapshot snapshot = snapshotStore.readSnapshot(sourceFile);
         snapshotStatusLabel.setText(String.format(
                 Locale.ROOT,
                 "Loaded snapshot for attempt %s (%d responses, elapsed %ds)",
@@ -226,7 +224,7 @@ public final class AttemptHistoryView extends VBox {
                 snapshot.elapsedSeconds()
         ));
         toastBanner.show(ToastBanner.Tone.SUCCESS_EMERALD, "Snapshot Loaded",
-                snapshot.responses().size() + " responses restored from " + sourcePath.getFileName());
+                snapshot.responses().size() + " responses restored from " + sourceFile.getName());
         return snapshot;
     }
 
@@ -382,7 +380,7 @@ public final class AttemptHistoryView extends VBox {
         }
         try {
             ReportExportBundle bundle = buildExportBundle(selectedAttempt);
-            Path target = chooseSavePath(
+            File target = chooseSaveFile(
                     "Export " + exporter.formatName() + " Readiness Report",
                     exporter.suggestFileName(bundle),
                     "*." + exporter.fileExtension()
@@ -403,7 +401,7 @@ public final class AttemptHistoryView extends VBox {
             return;
         }
         try {
-            Path target = chooseSavePath(
+            File target = chooseSaveFile(
                     "Save Offline Attempt Snapshot",
                     "snapshot-" + selectedAttempt.id().toString().substring(0, 8) + ".mpe",
                     "*.mpe"
@@ -420,18 +418,15 @@ public final class AttemptHistoryView extends VBox {
 
     private void handleLoadSnapshotWithChooser() {
         try {
-            Path source = null;
+            File source = null;
             if (getScene() != null && getScene().getWindow() != null) {
                 FileChooser chooser = new FileChooser();
                 chooser.setTitle("Load Offline Attempt Snapshot");
                 chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Meridian Snapshot (*.mpe)", "*.mpe"));
-                if (Files.isDirectory(DEFAULT_EXPORTS_DIR)) {
-                    chooser.setInitialDirectory(DEFAULT_EXPORTS_DIR.toFile());
+                if (DEFAULT_EXPORTS_DIR.isDirectory()) {
+                    chooser.setInitialDirectory(DEFAULT_EXPORTS_DIR);
                 }
-                File file = chooser.showOpenDialog(getScene().getWindow());
-                if (file != null) {
-                    source = file.toPath();
-                }
+                source = chooser.showOpenDialog(getScene().getWindow());
             }
             if (source != null) {
                 loadSnapshot(source);
@@ -443,16 +438,15 @@ public final class AttemptHistoryView extends VBox {
         }
     }
 
-    private Path chooseSavePath(String title, String defaultFileName, String extensionGlob) {
+    private File chooseSaveFile(String title, String defaultFileName, String extensionGlob) {
         if (getScene() != null && getScene().getWindow() != null) {
             FileChooser chooser = new FileChooser();
             chooser.setTitle(title);
             chooser.setInitialFileName(defaultFileName);
             chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(extensionGlob, extensionGlob));
-            File selected = chooser.showSaveDialog(getScene().getWindow());
-            return selected != null ? selected.toPath() : null;
+            return chooser.showSaveDialog(getScene().getWindow());
         }
-        return DEFAULT_EXPORTS_DIR.resolve(defaultFileName);
+        return new File(DEFAULT_EXPORTS_DIR, defaultFileName);
     }
 
     private ReportExportBundle buildExportBundle(Attempt attempt) {

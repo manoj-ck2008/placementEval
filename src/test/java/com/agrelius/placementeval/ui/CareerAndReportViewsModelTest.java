@@ -26,9 +26,12 @@ import com.agrelius.placementeval.ui.companies.CompanyMatcherView;
 import com.agrelius.placementeval.ui.history.AttemptHistoryView;
 import com.agrelius.placementeval.ui.leaderboard.BatchLeaderboardView;
 import com.agrelius.placementeval.ui.portfolio.PortfolioHubView;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -49,7 +52,7 @@ class CareerAndReportViewsModelTest {
     private static final UUID AARAV_LATEST_ATTEMPT_ID = UUID.fromString("90000000-0000-4000-8000-000000000001");
 
     @TempDir
-    Path tempDir;
+    File tempDir;
 
     private JdbcConnectionPool pool;
     private JdbcPlacementRepository repository;
@@ -174,23 +177,23 @@ class CareerAndReportViewsModelTest {
         assertEquals(2, timeline.size());
         assertNotNull(view.selectedAttempt());
 
-        Path pdfPath = view.exportSelectedAttempt(new PdfReportExporter(), tempDir.resolve("report.pdf"));
-        byte[] pdfBytes = Files.readAllBytes(pdfPath);
+        File pdfPath = view.exportSelectedAttempt(new PdfReportExporter(), new File(tempDir, "report.pdf"));
+        byte[] pdfBytes = readBytes(pdfPath);
         assertTrue(new String(pdfBytes, 0, 5, StandardCharsets.US_ASCII).startsWith("%PDF-"));
 
-        Path htmlPath = view.exportSelectedAttempt(
+        File htmlPath = view.exportSelectedAttempt(
                 new HtmlCsvReportExporter(HtmlCsvReportExporter.OutputFormat.HTML),
-                tempDir.resolve("report.html"));
-        String html = Files.readString(htmlPath, StandardCharsets.UTF_8);
+                new File(tempDir, "report.html"));
+        String html = new String(readBytes(htmlPath), StandardCharsets.UTF_8);
         assertTrue(html.contains("Aarav Sharma"));
 
-        Path csvPath = view.exportSelectedAttempt(
+        File csvPath = view.exportSelectedAttempt(
                 new HtmlCsvReportExporter(HtmlCsvReportExporter.OutputFormat.CSV),
-                tempDir.resolve("report.csv"));
-        String csv = Files.readString(csvPath, StandardCharsets.UTF_8);
+                new File(tempDir, "report.csv"));
+        String csv = new String(readBytes(csvPath), StandardCharsets.UTF_8);
         assertTrue(csv.contains("CS2026-001"));
 
-        Path snapPath = view.saveSelectedSnapshot(tempDir.resolve("attempt.mpe"));
+        File snapPath = view.saveSelectedSnapshot(new File(tempDir, "attempt.mpe"));
         AutosaveSnapshot loaded = view.loadSnapshot(snapPath);
         assertEquals(view.selectedAttempt().id(), loaded.attemptId());
         assertFalse(view.toastMessage().isBlank());
@@ -198,5 +201,17 @@ class CareerAndReportViewsModelTest {
         PlacementReadinessReport report = executionService.reconstructReport(view.selectedAttempt().id());
         assertNotNull(report);
         view.dispose();
+    }
+
+    private static byte[] readBytes(File file) throws IOException {
+        try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(file));
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = bis.read(buf)) != -1) {
+                baos.write(buf, 0, n);
+            }
+            return baos.toByteArray();
+        }
     }
 }
