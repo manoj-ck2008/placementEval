@@ -178,12 +178,10 @@ class AdminStudioAndAuthViewsTest {
                 )
         );
         adminView.saveQuestion(createdQ, true);
-        assertTrue(adminService.listQuestions(QuestionType.MULTIPLE_CHOICE, TopicDomain.CORE_JAVA, null)
-                .stream().anyMatch(q -> q.id().equals(qId)));
+        assertTrue(containsQuestion(adminService.listQuestions(QuestionType.MULTIPLE_CHOICE, TopicDomain.CORE_JAVA, null), qId));
 
         adminView.toggleQuestionActive(qId, false);
-        assertFalse(adminService.listQuestions(QuestionType.MULTIPLE_CHOICE, TopicDomain.CORE_JAVA, true)
-                .stream().anyMatch(q -> q.id().equals(qId)));
+        assertFalse(containsQuestion(adminService.listQuestions(QuestionType.MULTIPLE_CHOICE, TopicDomain.CORE_JAVA, true), qId));
 
         // 2. Blueprint 100% weight split invariant + persistence
         assertFalse(adminView.validateWeightSplit(60.0, 30.0));
@@ -203,7 +201,14 @@ class AdminStudioAndAuthViewsTest {
                 List.of(qId)
         );
         adminView.saveBlueprint(bp, true);
-        assertTrue(adminService.listAllBlueprints().stream().anyMatch(b -> b.id().equals(bpId)));
+        boolean blueprintFound = false;
+        for (AssessmentBlueprint existing : adminService.listAllBlueprints()) {
+            if (existing.id().equals(bpId)) {
+                blueprintFound = true;
+                break;
+            }
+        }
+        assertTrue(blueprintFound);
 
         // 3. Company + Role + Cutoff creation
         UUID compId = UUID.randomUUID();
@@ -224,16 +229,27 @@ class AdminStudioAndAuthViewsTest {
                 List.of(new RoleTopicCutoff(UUID.randomUUID(), roleId, TopicDomain.CORE_JAVA, 70.0))
         );
         adminView.saveCompanyRole(role, true);
-        assertTrue(adminService.listAllRoles().stream().anyMatch(r -> r.id().equals(roleId)));
+        boolean roleFound = false;
+        for (CompanyRole existing : adminService.listAllRoles()) {
+            if (existing.id().equals(roleId)) {
+                roleFound = true;
+                break;
+            }
+        }
+        assertTrue(roleFound);
 
         // 4. Portfolio verification toggle
         PortfolioArtifact sampleArtifact = adminService.listAllPortfolioArtifacts().get(0);
         boolean nextVerified = !sampleArtifact.verifiedByEvaluator();
         adminView.togglePortfolioVerification(sampleArtifact.id(), nextVerified);
-        PortfolioArtifact updatedArtifact = adminService.listAllPortfolioArtifacts().stream()
-                .filter(p -> p.id().equals(sampleArtifact.id()))
-                .findFirst()
-                .orElseThrow();
+        PortfolioArtifact updatedArtifact = null;
+        for (PortfolioArtifact p : adminService.listAllPortfolioArtifacts()) {
+            if (p.id().equals(sampleArtifact.id())) {
+                updatedArtifact = p;
+                break;
+            }
+        }
+        assertNotNull(updatedArtifact);
         assertEquals(nextVerified, updatedArtifact.verifiedByEvaluator());
 
         // 5. Batch filter & direct-tab refresh sync
@@ -248,5 +264,14 @@ class AdminStudioAndAuthViewsTest {
         assertTrue(adminView.deleteCompany(compId));
 
         adminView.dispose();
+    }
+
+    private static boolean containsQuestion(List<AssessmentQuestion> questions, UUID qId) {
+        for (AssessmentQuestion q : questions) {
+            if (q.id().equals(qId)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

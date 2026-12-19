@@ -292,7 +292,14 @@ class EndToEndPlacementJourneyTest {
         assertTrue(matcher.eligibleNow().size() + matcher.withinReach().size() + matcher.targetRoadmap().size() >= 18);
 
         TreeSet<LeaderboardEntry> leaderboard = careerService.getBatchLeaderboard("CS-2026");
-        assertTrue(leaderboard.stream().anyMatch(e -> e.rollNumber().equals("CS2026-099")));
+        boolean foundPriya = false;
+        for (LeaderboardEntry entry : leaderboard) {
+            if ("CS2026-099".equals(entry.rollNumber())) {
+                foundPriya = true;
+                break;
+            }
+        }
+        assertTrue(foundPriya);
 
         // 6. Export multi-page PDF (%PDF-), HTML, and CSV via buffered streams
         List<CompanyRoleMatch> allMatches = repository.evaluateCompanyCutoffsForUser(signedIn.id(), afterPortfolioAdd.id());

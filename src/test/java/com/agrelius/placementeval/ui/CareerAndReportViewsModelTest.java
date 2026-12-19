@@ -143,10 +143,14 @@ class CareerAndReportViewsModelTest {
         assertTrue(changeEvents.get() >= 2);
         assertEquals(3, latestSummary.get().totalProjects());
 
-        PortfolioArtifact created = view.currentArtifacts().stream()
-                .filter(a -> a.title().equals("Telemetry Streamer"))
-                .findFirst()
-                .orElseThrow();
+        PortfolioArtifact created = null;
+        for (PortfolioArtifact a : view.currentArtifacts()) {
+            if ("Telemetry Streamer".equals(a.title())) {
+                created = a;
+                break;
+            }
+        }
+        assertNotNull(created);
         view.deleteArtifact(created.id());
         assertEquals(2, view.currentArtifacts().size());
         view.dispose();

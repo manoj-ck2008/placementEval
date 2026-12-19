@@ -423,10 +423,14 @@ class JdbcPlacementRepositoryTest {
         List<CompanyRoleMatch> matches = repository.evaluateCompanyCutoffsForUser(AARAV_ID, AARAV_LATEST_ATTEMPT_ID);
         assertEquals(19, matches.size());
 
-        CompanyRoleMatch databricksMatch = matches.stream()
-                .filter(m -> m.role().id().equals(roleId))
-                .findFirst()
-                .orElseThrow();
+        CompanyRoleMatch databricksMatch = null;
+        for (CompanyRoleMatch m : matches) {
+            if (m.role().id().equals(roleId)) {
+                databricksMatch = m;
+                break;
+            }
+        }
+        assertNotNull(databricksMatch);
         assertEquals(0.0, databricksMatch.priGap(), 0.01);
         assertEquals(0.0, databricksMatch.cgpaGap(), 0.01);
         assertEquals(5.0, databricksMatch.maxTopicDeficitPct(), 0.01);
@@ -434,10 +438,14 @@ class JdbcPlacementRepositoryTest {
 
         // Infosys Digital Specialist Engineer (min_pri=55, min_cgpa=6.0, WEB_BACKEND=50, DBMS=50) should be Eligible Now!
         UUID infosysDseId = UUID.fromString("60000000-0000-4000-8000-000000000018");
-        CompanyRoleMatch infosysMatch = matches.stream()
-                .filter(m -> m.role().id().equals(infosysDseId))
-                .findFirst()
-                .orElseThrow();
+        CompanyRoleMatch infosysMatch = null;
+        for (CompanyRoleMatch m : matches) {
+            if (m.role().id().equals(infosysDseId)) {
+                infosysMatch = m;
+                break;
+            }
+        }
+        assertNotNull(infosysMatch);
         assertTrue(infosysMatch.eligibleNow());
         assertEquals(0.0, infosysMatch.maxTopicDeficitPct(), 0.01);
 
@@ -478,10 +486,14 @@ class JdbcPlacementRepositoryTest {
 
         List<CohortTopicWeakness> heatmap = repository.findCohortTopicWeakness("CS-2026");
         assertFalse(heatmap.isEmpty());
-        CohortTopicWeakness sysDesign = heatmap.stream()
-                .filter(w -> w.topicDomain() == TopicDomain.SYSTEM_DESIGN)
-                .findFirst()
-                .orElseThrow();
+        CohortTopicWeakness sysDesign = null;
+        for (CohortTopicWeakness w : heatmap) {
+            if (w.topicDomain() == TopicDomain.SYSTEM_DESIGN) {
+                sysDesign = w;
+                break;
+            }
+        }
+        assertNotNull(sysDesign);
         assertTrue(sysDesign.weaknessCount() >= 3);
         assertTrue(sysDesign.avgAccuracyPct() > 0.0);
     }

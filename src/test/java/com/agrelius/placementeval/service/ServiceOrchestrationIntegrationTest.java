@@ -16,18 +16,23 @@ import com.agrelius.placementeval.domain.AttemptResponse;
 import com.agrelius.placementeval.domain.PortfolioArtifact;
 import com.agrelius.placementeval.domain.PortfolioValidationException;
 import com.agrelius.placementeval.domain.ProjectType;
+import com.agrelius.placementeval.domain.QuestionType;
 import com.agrelius.placementeval.domain.ReadinessBand;
 import com.agrelius.placementeval.domain.TopicDomain;
 import com.agrelius.placementeval.domain.UserProfile;
+import com.agrelius.placementeval.persistence.CohortTopicWeakness;
 import com.agrelius.placementeval.persistence.DatabaseConfig;
 import com.agrelius.placementeval.persistence.JdbcConnectionPool;
 import com.agrelius.placementeval.persistence.JdbcPlacementRepository;
 import com.agrelius.placementeval.persistence.LeaderboardEntry;
 import com.agrelius.placementeval.persistence.SchemaMigrationRunner;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
+import com.agrelius.placementeval.scoring.ReviewEntry;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -164,7 +169,14 @@ class ServiceOrchestrationIntegrationTest {
         assertFalse(dashboard.eligibleNow().isEmpty());
 
         TreeSet<LeaderboardEntry> leaderboard = careerService.getBatchLeaderboard("CS-2026");
-        assertTrue(leaderboard.stream().anyMatch(e -> e.userId().equals(candidate.id())));
+        boolean candidateOnBoard = false;
+        for (LeaderboardEntry entry : leaderboard) {
+            if (entry.userId().equals(candidate.id())) {
+                candidateOnBoard = true;
+                break;
+            }
+        }
+        assertTrue(candidateOnBoard);
 
         // 6. Evaluator signs in, verifies portfolio artifact -> candidate's PRI increases!
         double priBeforeVerify = repository.findAttemptById(outcome.attempt().id()).compositePri();
@@ -178,7 +190,14 @@ class ServiceOrchestrationIntegrationTest {
         AdminStudioService.CohortAnalyticsSummary analytics = adminService.getCohortAnalyticsSummary("CS-2026");
         assertTrue(analytics.candidateCount() >= 12);
         assertFalse(analytics.topicHeatmap().isEmpty());
-        assertTrue(analytics.topicHeatmap().stream().anyMatch(w -> w.topicDomain() == TopicDomain.SYSTEM_DESIGN));
+        boolean hasSysDesign = false;
+        for (CohortTopicWeakness w : analytics.topicHeatmap()) {
+            if (w.topicDomain() == TopicDomain.SYSTEM_DESIGN) {
+                hasSysDesign = true;
+                break;
+            }
+        }
+        assertTrue(hasSysDesign);
     }
 
     @Test
@@ -192,7 +211,11 @@ class ServiceOrchestrationIntegrationTest {
         assertFalse(report.strengths().isEmpty());
         assertFalse(report.weaknesses().isEmpty());
         assertEquals(15, report.reviewEntries().size());
-        assertEquals(7, report.reviewEntries().stream().map(r -> r.questionType()).distinct().count());
+        Set<QuestionType> seenTypes = new HashSet<>();
+        for (ReviewEntry entry : report.reviewEntries()) {
+            seenTypes.add(entry.questionType());
+        }
+        assertEquals(7, seenTypes.size());
         assertTrue(report.traitProfile().size() >= 4);
 
         UUID earlierAttemptId = UUID.fromString("90000000-0000-4000-8000-000000000012");
@@ -213,7 +236,12 @@ class ServiceOrchestrationIntegrationTest {
         assertEquals(25, questions.size());
         for (int unit = 1; unit <= 5; unit++) {
             String prefix = "Unit " + unit + ":";
-            long count = questions.stream().filter(q -> q.techStack().startsWith(prefix)).count();
+            int count = 0;
+            for (AssessmentQuestion q : questions) {
+                if (q.techStack().startsWith(prefix)) {
+                    count++;
+                }
+            }
             assertEquals(5, count, "Expected 5 questions for " + prefix);
         }
 

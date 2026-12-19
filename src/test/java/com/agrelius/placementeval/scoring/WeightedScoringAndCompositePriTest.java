@@ -28,6 +28,7 @@ import com.agrelius.placementeval.domain.TraitAxis;
 import com.agrelius.placementeval.domain.TrueFalseQuestion;
 import java.lang.reflect.Modifier;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Set;
@@ -184,10 +185,14 @@ class WeightedScoringAndCompositePriTest {
         );
         assertThrows(PortfolioValidationException.class, () -> portfolioEvaluator.evaluate(List.of(invalidArtifact)));
 
+        List<UUID> blueprintQuestionIds = new ArrayList<>(questions.size());
+        for (AssessmentQuestion q : questions) {
+            blueprintQuestionIds.add(q.id());
+        }
         AssessmentBlueprint blueprint = new AssessmentBlueprint(
                 UUID.randomUUID(), "Meridian Full-Stack Readiness", "30-item blueprint",
                 2700, 70.0, 30.0, 65.0, true, Instant.now(),
-                questions.stream().map(AssessmentQuestion::id).toList()
+                blueprintQuestionIds
         );
 
         CompositePriCalculator calculator = new CompositePriCalculator();
@@ -209,7 +214,9 @@ class WeightedScoringAndCompositePriTest {
         assertEquals(2, flagged.size());
         assertEquals(3, incorrect.size()); // Q2 wrong, Q6 0.40, Q7 0.35
         assertEquals(2, weakTopics.size()); // Q2 (OS) and Q7 (SYSTEM_DESIGN)
-        assertFalse(weakTopics.stream().anyMatch(e -> e.topicDomain() == TopicDomain.DSA));
+        for (ReviewEntry entry : weakTopics) {
+            assertFalse(entry.topicDomain() == TopicDomain.DSA);
+        }
     }
 
     private static AttemptResponse response(

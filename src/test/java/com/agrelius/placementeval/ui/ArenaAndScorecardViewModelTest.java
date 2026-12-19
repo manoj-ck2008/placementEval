@@ -34,6 +34,7 @@ import com.agrelius.placementeval.ui.scorecard.ScorecardView;
 import com.agrelius.placementeval.ui.scorecard.TopicMetricsView;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -54,10 +55,14 @@ class ArenaAndScorecardViewModelTest {
     @Test
     void arenaSessionModelTracksSevenQuestionFormatsNavigationStackAndAutosaveSnapshots() throws Exception {
         List<AssessmentQuestion> questions = sampleSevenQuestions();
+        List<UUID> questionIds = new ArrayList<>(questions.size());
+        for (AssessmentQuestion q : questions) {
+            questionIds.add(q.id());
+        }
         AssessmentBlueprint blueprint = new AssessmentBlueprint(
                 UUID.randomUUID(), "Meridian Full-Stack Readiness", "7-format test",
                 2700, 70.0, 30.0, 65.0, true, Instant.now(),
-                questions.stream().map(AssessmentQuestion::id).toList()
+                questionIds
         );
 
         ArenaSessionModel model = new ArenaSessionModel(blueprint, questions);
