@@ -3,6 +3,7 @@ package com.agrelius.placementeval.persistence;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,7 +30,6 @@ import com.agrelius.placementeval.domain.UserRole;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,13 +66,13 @@ class JdbcPlacementRepositoryTest {
 
     @Test
     void userCrudAndLookupByEmailOrRollNumber() {
-        Optional<UserProfile> demo = repository.findUserByEmailOrRollNumber("aarav.sharma@meridian.edu");
-        assertTrue(demo.isPresent());
-        assertEquals("CS2026-001", demo.get().rollNumber());
+        UserProfile demo = repository.findUserByEmailOrRollNumber("aarav.sharma@meridian.edu");
+        assertNotNull(demo);
+        assertEquals("CS2026-001", demo.rollNumber());
 
-        Optional<UserProfile> byRoll = repository.findUserByEmailOrRollNumber("ADMIN-001");
-        assertTrue(byRoll.isPresent());
-        assertEquals(UserRole.EVALUATOR, byRoll.get().role());
+        UserProfile byRoll = repository.findUserByEmailOrRollNumber("ADMIN-001");
+        assertNotNull(byRoll);
+        assertEquals(UserRole.EVALUATOR, byRoll.role());
 
         UUID newId = UUID.randomUUID();
         UserProfile created = new UserProfile(
@@ -90,7 +90,8 @@ class JdbcPlacementRepositoryTest {
         );
         repository.createUser(created);
 
-        UserProfile loaded = repository.findUserById(newId).orElseThrow();
+        UserProfile loaded = repository.findUserById(newId);
+        assertNotNull(loaded);
         assertEquals("Priya Menon", loaded.fullName());
         assertEquals(8.95, loaded.cgpa(), 0.01);
 
@@ -109,7 +110,8 @@ class JdbcPlacementRepositoryTest {
         );
         repository.updateUser(updated);
 
-        UserProfile afterUpdate = repository.findUserByRollNumber("CS2026-099").orElseThrow();
+        UserProfile afterUpdate = repository.findUserByRollNumber("CS2026-099");
+        assertNotNull(afterUpdate);
         assertEquals("Priya S. Menon", afterUpdate.fullName());
         assertEquals(9.12, afterUpdate.cgpa(), 0.01);
 
@@ -148,9 +150,10 @@ class JdbcPlacementRepositoryTest {
         );
         repository.createQuestion(newQuestion);
 
-        AssessmentQuestion loaded = repository.findQuestionById(qId).orElseThrow();
+        AssessmentQuestion loaded = repository.findQuestionById(qId);
+        assertNotNull(loaded);
         assertEquals(2, loaded.options().size());
-        assertEquals("Transactional Outbox", loaded.findOptimalOption().orElseThrow().optionText());
+        assertEquals("Transactional Outbox", loaded.findOptimalOption().optionText());
 
         AssessmentQuestion updatedQuestion = AssessmentQuestion.create(
                 qId,
@@ -173,13 +176,14 @@ class JdbcPlacementRepositoryTest {
         repository.updateQuestion(updatedQuestion);
         repository.setQuestionActive(qId, false);
 
-        AssessmentQuestion reloaded = repository.findQuestionById(qId).orElseThrow();
+        AssessmentQuestion reloaded = repository.findQuestionById(qId);
+        assertNotNull(reloaded);
         assertFalse(reloaded.active());
         assertEquals(6.0, reloaded.baseWeight(), 0.01);
         assertEquals("Transactional Outbox + CDC", reloaded.options().get(0).optionText());
 
         assertTrue(repository.deleteQuestion(qId));
-        assertTrue(repository.findQuestionById(qId).isEmpty());
+        assertNull(repository.findQuestionById(qId));
     }
 
     @Test
@@ -234,7 +238,8 @@ class JdbcPlacementRepositoryTest {
                 reordered
         ));
 
-        AssessmentBlueprint reloaded = repository.findBlueprintById(bpId).orElseThrow();
+        AssessmentBlueprint reloaded = repository.findBlueprintById(bpId);
+        assertNotNull(reloaded);
         assertFalse(reloaded.published());
         assertEquals(reordered, reloaded.questionIds());
         assertTrue(repository.deleteBlueprint(bpId));
@@ -287,7 +292,7 @@ class JdbcPlacementRepositoryTest {
         });
         assertThrows(DatabaseConnectionException.class,
                 () -> failingRepo.saveSubmittedAttempt(doomedAttempt, doomedResponses, doomedMetrics));
-        assertTrue(repository.findAttemptById(failedAttemptId).isEmpty());
+        assertNull(repository.findAttemptById(failedAttemptId));
         assertTrue(repository.findResponsesByAttempt(failedAttemptId).isEmpty());
         assertTrue(repository.findTopicMetricsByAttempt(failedAttemptId).isEmpty());
 
@@ -304,7 +309,7 @@ class JdbcPlacementRepositoryTest {
         );
         assertThrows(DuplicateAttemptException.class,
                 () -> repository.saveSubmittedAttempt(dupAttempt, dupResponses, List.of()));
-        assertTrue(repository.findAttemptById(dupAttemptId).isEmpty());
+        assertNull(repository.findAttemptById(dupAttemptId));
 
         // 3. Foreign-key integrity failure must wrap in DatabaseConnectionException and roll back
         UUID badFkAttemptId = UUID.randomUUID();
@@ -322,10 +327,11 @@ class JdbcPlacementRepositoryTest {
         assertEquals(2, repository.findResponsesByAttempt(attemptId).size());
         assertEquals(1, repository.findTopicMetricsByAttempt(attemptId).size());
         assertEquals(3, repository.findAttemptsByUser(AARAV_ID).size());
-        assertEquals(attemptId, repository.findLatestAttemptByUser(AARAV_ID).orElseThrow().id());
+        assertEquals(attemptId, repository.findLatestAttemptByUser(AARAV_ID).id());
 
         repository.updateAttemptPortfolioAndPri(attemptId, 92.0, 89.2, ReadinessBand.ELITE_READY);
-        Attempt updated = repository.findAttemptById(attemptId).orElseThrow();
+        Attempt updated = repository.findAttemptById(attemptId);
+        assertNotNull(updated);
         assertEquals(92.0, updated.portfolioScorePct(), 0.01);
         assertEquals(89.2, updated.compositePri(), 0.01);
     }
@@ -355,7 +361,8 @@ class JdbcPlacementRepositoryTest {
         assertEquals(3, repository.findPortfolioProjectsByUser(AARAV_ID).size());
 
         repository.setPortfolioProjectVerified(projectId, true);
-        PortfolioArtifact verified = repository.findPortfolioProjectById(projectId).orElseThrow();
+        PortfolioArtifact verified = repository.findPortfolioProjectById(projectId);
+        assertNotNull(verified);
         assertTrue(verified.verifiedByEvaluator());
 
         PortfolioArtifact edited = new PortfolioArtifact(
@@ -374,10 +381,10 @@ class JdbcPlacementRepositoryTest {
                 verified.createdAt()
         );
         repository.updatePortfolioProject(edited);
-        assertEquals("Distributed Raft Cache v2", repository.findPortfolioProjectById(projectId).orElseThrow().title());
+        assertEquals("Distributed Raft Cache v2", repository.findPortfolioProjectById(projectId).title());
 
         assertTrue(repository.deletePortfolioProject(projectId));
-        assertTrue(repository.findPortfolioProjectById(projectId).isEmpty());
+        assertNull(repository.findPortfolioProjectById(projectId));
     }
 
     @Test
@@ -408,7 +415,8 @@ class JdbcPlacementRepositoryTest {
         );
         repository.createCompanyRole(role);
 
-        CompanyRole loadedRole = repository.findCompanyRoleById(roleId).orElseThrow();
+        CompanyRole loadedRole = repository.findCompanyRoleById(roleId);
+        assertNotNull(loadedRole);
         assertEquals(2, loadedRole.topicCutoffs().size());
 
         // Evaluate seeded Aarav Sharma (latest attempt PRI 76.08, CGPA 8.75, DSA=70, DBMS=80, SYS_DESIGN=45, OS=45)
@@ -435,7 +443,7 @@ class JdbcPlacementRepositoryTest {
 
         // Cascade delete company removes role + cutoffs
         assertTrue(repository.deleteCompany(compId));
-        assertTrue(repository.findCompanyRoleById(roleId).isEmpty());
+        assertNull(repository.findCompanyRoleById(roleId));
     }
 
     @Test

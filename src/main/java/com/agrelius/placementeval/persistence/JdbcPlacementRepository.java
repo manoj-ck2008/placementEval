@@ -35,7 +35,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -86,13 +85,13 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     // -------------------------------------------------------------------------
 
     @Override
-    public Optional<UserProfile> findUserById(UUID userId) {
+    public UserProfile findUserById(UUID userId) {
         Objects.requireNonNull(userId, "userId must not be null");
         return querySingleUser("SELECT " + USER_COLUMNS + " FROM users WHERE id = ?", ps -> ps.setObject(1, userId));
     }
 
     @Override
-    public Optional<UserProfile> findUserByEmail(String email) {
+    public UserProfile findUserByEmail(String email) {
         Objects.requireNonNull(email, "email must not be null");
         return querySingleUser(
                 "SELECT " + USER_COLUMNS + " FROM users WHERE LOWER(email) = LOWER(?)",
@@ -101,7 +100,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     }
 
     @Override
-    public Optional<UserProfile> findUserByRollNumber(String rollNumber) {
+    public UserProfile findUserByRollNumber(String rollNumber) {
         Objects.requireNonNull(rollNumber, "rollNumber must not be null");
         return querySingleUser(
                 "SELECT " + USER_COLUMNS + " FROM users WHERE LOWER(roll_number) = LOWER(?)",
@@ -110,7 +109,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     }
 
     @Override
-    public Optional<UserProfile> findUserByEmailOrRollNumber(String identifier) {
+    public UserProfile findUserByEmailOrRollNumber(String identifier) {
         Objects.requireNonNull(identifier, "identifier must not be null");
         String trimmed = identifier.trim();
         return querySingleUser(
@@ -211,12 +210,12 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         });
     }
 
-    private Optional<UserProfile> querySingleUser(String sql, SqlBinder binder) {
+    private UserProfile querySingleUser(String sql, SqlBinder binder) {
         return withConnection(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 binder.bind(ps);
                 try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? Optional.of(mapUser(rs)) : Optional.empty();
+                    return rs.next() ? mapUser(rs) : null;
                 }
             }
         });
@@ -227,7 +226,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     // -------------------------------------------------------------------------
 
     @Override
-    public Optional<AssessmentQuestion> findQuestionById(UUID questionId) {
+    public AssessmentQuestion findQuestionById(UUID questionId) {
         Objects.requireNonNull(questionId, "questionId must not be null");
         return withConnection(conn -> {
             String sql = "SELECT " + QUESTION_COLUMNS + " FROM questions WHERE id = ?";
@@ -235,10 +234,10 @@ public final class JdbcPlacementRepository implements PlacementRepository {
                 ps.setObject(1, questionId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
-                        return Optional.empty();
+                        return null;
                     }
                     List<QuestionOption> options = fetchOptionsByQuestionId(conn, questionId);
-                    return Optional.of(mapQuestion(rs, options));
+                    return mapQuestion(rs, options);
                 }
             }
         });
@@ -404,7 +403,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     // -------------------------------------------------------------------------
 
     @Override
-    public Optional<AssessmentBlueprint> findBlueprintById(UUID blueprintId) {
+    public AssessmentBlueprint findBlueprintById(UUID blueprintId) {
         Objects.requireNonNull(blueprintId, "blueprintId must not be null");
         return withConnection(conn -> {
             String sql = 
@@ -416,10 +415,10 @@ public final class JdbcPlacementRepository implements PlacementRepository {
                 ps.setObject(1, blueprintId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
-                        return Optional.empty();
+                        return null;
                     }
                     List<UUID> qIds = fetchBlueprintQuestionIds(conn, blueprintId);
-                    return Optional.of(mapBlueprint(rs, qIds));
+                    return mapBlueprint(rs, qIds);
                 }
             }
         });
@@ -645,7 +644,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     }
 
     @Override
-    public Optional<Attempt> findAttemptById(UUID attemptId) {
+    public Attempt findAttemptById(UUID attemptId) {
         Objects.requireNonNull(attemptId, "attemptId must not be null");
         return withConnection(conn -> {
             String sql = 
@@ -656,7 +655,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, attemptId);
                 try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? Optional.of(mapAttempt(rs)) : Optional.empty();
+                    return rs.next() ? mapAttempt(rs) : null;
                 }
             }
         });
@@ -686,7 +685,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     }
 
     @Override
-    public Optional<Attempt> findLatestAttemptByUser(UUID userId) {
+    public Attempt findLatestAttemptByUser(UUID userId) {
         Objects.requireNonNull(userId, "userId must not be null");
         return withConnection(conn -> {
             String sql = 
@@ -699,7 +698,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, userId);
                 try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? Optional.of(mapAttempt(rs)) : Optional.empty();
+                    return rs.next() ? mapAttempt(rs) : null;
                 }
             }
         });
@@ -800,14 +799,14 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     // -------------------------------------------------------------------------
 
     @Override
-    public Optional<PortfolioArtifact> findPortfolioProjectById(UUID projectId) {
+    public PortfolioArtifact findPortfolioProjectById(UUID projectId) {
         Objects.requireNonNull(projectId, "projectId must not be null");
         return withConnection(conn -> {
             String sql = "SELECT " + PORTFOLIO_COLUMNS + " FROM portfolio_projects WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, projectId);
                 try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? Optional.of(mapPortfolio(rs)) : Optional.empty();
+                    return rs.next() ? mapPortfolio(rs) : null;
                 }
             }
         });
@@ -932,14 +931,14 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     // -------------------------------------------------------------------------
 
     @Override
-    public Optional<Company> findCompanyById(UUID companyId) {
+    public Company findCompanyById(UUID companyId) {
         Objects.requireNonNull(companyId, "companyId must not be null");
         return withConnection(conn -> {
             String sql = "SELECT id, name, tier, industry, hiring_cycle, overview FROM companies WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, companyId);
                 try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? Optional.of(mapCompany(rs)) : Optional.empty();
+                    return rs.next() ? mapCompany(rs) : null;
                 }
             }
         });
@@ -1005,7 +1004,7 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     }
 
     @Override
-    public Optional<CompanyRole> findCompanyRoleById(UUID roleId) {
+    public CompanyRole findCompanyRoleById(UUID roleId) {
         Objects.requireNonNull(roleId, "roleId must not be null");
         return withConnection(conn -> {
             String sql = 
@@ -1017,10 +1016,10 @@ public final class JdbcPlacementRepository implements PlacementRepository {
                 ps.setObject(1, roleId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
-                        return Optional.empty();
+                        return null;
                     }
                     List<RoleTopicCutoff> cutoffs = fetchCutoffsByRole(conn, roleId);
-                    return Optional.of(mapCompanyRole(rs, cutoffs));
+                    return mapCompanyRole(rs, cutoffs);
                 }
             }
         });
@@ -1160,12 +1159,14 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     @Override
     public List<CompanyRoleMatch> evaluateCompanyCutoffsForUser(UUID userId, UUID attemptId) {
         Objects.requireNonNull(userId, "userId must not be null");
-        UserProfile candidate = findUserById(userId)
-                .orElseThrow(() -> new DatabaseConnectionException("Candidate not found: " + userId));
+        UserProfile candidate = findUserById(userId);
+        if (candidate == null) {
+            throw new DatabaseConnectionException("Candidate not found: " + userId);
+        }
 
         Attempt targetAttempt = attemptId != null
-                ? findAttemptById(attemptId).orElse(null)
-                : findLatestAttemptByUser(userId).orElse(null);
+                ? findAttemptById(attemptId)
+                : findLatestAttemptByUser(userId);
 
         double candidatePri = targetAttempt != null ? targetAttempt.compositePri() : 0.0;
         UUID resolvedAttemptId = targetAttempt != null ? targetAttempt.id() : null;

@@ -195,7 +195,7 @@ class CareerAndReportViewsModelTest {
         assertEquals(view.selectedAttempt().id(), loaded.attemptId());
         assertFalse(view.toastMessage().isBlank());
 
-        PlacementReadinessReport report = executionService.reconstructReport(view.selectedAttempt().id()).orElseThrow();
+        PlacementReadinessReport report = executionService.reconstructReport(view.selectedAttempt().id());
         assertNotNull(report);
         view.dispose();
     }

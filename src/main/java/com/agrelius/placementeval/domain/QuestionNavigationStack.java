@@ -1,7 +1,6 @@
 package com.agrelius.placementeval.domain;
 
 import java.util.Arrays;
-import java.util.OptionalInt;
 
 /**
  * Explicit 1D array-backed LIFO stack tracking assessment question navigation history
@@ -46,22 +45,22 @@ public final class QuestionNavigationStack {
         push(questionIndex);
     }
 
-    public OptionalInt pop() {
+    public int pop() {
         if (isEmpty()) {
-            return OptionalInt.empty();
+            return -1;
         }
-        return OptionalInt.of(indices[--top]);
+        return indices[--top];
     }
 
     public int popOrDefault(int fallback) {
         return isEmpty() ? fallback : indices[--top];
     }
 
-    public OptionalInt peek() {
+    public int peek() {
         if (isEmpty()) {
-            return OptionalInt.empty();
+            return -1;
         }
-        return OptionalInt.of(indices[top - 1]);
+        return indices[top - 1];
     }
 
     public boolean isEmpty() {

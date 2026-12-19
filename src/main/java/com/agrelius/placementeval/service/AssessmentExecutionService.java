@@ -31,7 +31,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.TreeMap;
@@ -97,7 +96,7 @@ public final class AssessmentExecutionService {
         return repository.findAllBlueprints(true);
     }
 
-    public Optional<AssessmentBlueprint> findBlueprint(UUID blueprintId) {
+    public AssessmentBlueprint findBlueprint(UUID blueprintId) {
         Objects.requireNonNull(blueprintId, "blueprintId must not be null");
         return repository.findBlueprintById(blueprintId);
     }
@@ -121,8 +120,10 @@ public final class AssessmentExecutionService {
         Objects.requireNonNull(startedAt, "startedAt must not be null");
         Objects.requireNonNull(responses, "responses must not be null");
 
-        AssessmentBlueprint blueprint = repository.findBlueprintById(blueprintId)
-                .orElseThrow(() -> new DatabaseConnectionException("Blueprint not found: " + blueprintId));
+        AssessmentBlueprint blueprint = repository.findBlueprintById(blueprintId);
+        if (blueprint == null) {
+            throw new DatabaseConnectionException("Blueprint not found: " + blueprintId);
+        }
         List<AssessmentQuestion> questions = repository.findQuestionsForBlueprint(blueprintId);
         List<PortfolioArtifact> artifacts = repository.findPortfolioProjectsByUser(userId);
 
@@ -188,15 +189,16 @@ public final class AssessmentExecutionService {
     /**
      * Reconstructs a full PlacementReadinessReport from a persisted historical Attempt.
      */
-    public Optional<PlacementReadinessReport> reconstructReport(UUID attemptId) {
+    public PlacementReadinessReport reconstructReport(UUID attemptId) {
         Objects.requireNonNull(attemptId, "attemptId must not be null");
-        Optional<Attempt> attemptOpt = repository.findAttemptById(attemptId);
-        if (attemptOpt.isEmpty()) {
-            return Optional.empty();
+        Attempt attempt = repository.findAttemptById(attemptId);
+        if (attempt == null) {
+            return null;
         }
-        Attempt attempt = attemptOpt.get();
-        AssessmentBlueprint blueprint = repository.findBlueprintById(attempt.blueprintId())
-                .orElseThrow(() -> new DatabaseConnectionException("Blueprint not found for attempt: " + attempt.blueprintId()));
+        AssessmentBlueprint blueprint = repository.findBlueprintById(attempt.blueprintId());
+        if (blueprint == null) {
+            throw new DatabaseConnectionException("Blueprint not found for attempt: " + attempt.blueprintId());
+        }
 
         List<AssessmentQuestion> blueprintQuestions = repository.findQuestionsForBlueprint(blueprint.id());
         List<AttemptResponse> savedResponses = repository.findResponsesByAttempt(attemptId);
@@ -235,7 +237,7 @@ public final class AssessmentExecutionService {
         ReadinessBand band = attempt.readinessBand();
         Map<TraitAxis, Double> traitProfile = scoringResult.traitProfile();
 
-        return Optional.of(new PlacementReadinessReport(
+        return new PlacementReadinessReport(
                 attempt.id(),
                 attempt.userId(),
                 attempt.blueprintId(),
@@ -252,7 +254,7 @@ public final class AssessmentExecutionService {
                 traitProfile,
                 techStacks,
                 enrichedReviews
-        ));
+        );
     }
 
     private WeightedScoringResult evaluateReviewSubset(

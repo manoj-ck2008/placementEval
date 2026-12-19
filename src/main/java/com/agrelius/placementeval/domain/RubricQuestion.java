@@ -2,7 +2,6 @@ package com.agrelius.placementeval.domain;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -47,18 +46,19 @@ public abstract class RubricQuestion extends AssessmentQuestion {
         if (response == null || response.selectedOptionId() == null) {
             return 0.0;
         }
-        Optional<QuestionOption> chosen = findOption(response.selectedOptionId());
-        if (chosen.isEmpty()) {
+        QuestionOption chosen = findOption(response.selectedOptionId());
+        if (chosen == null) {
             return 0.0;
         }
-        double weighted = maxWeightedScore() * chosen.get().optionWeight();
+        double weighted = maxWeightedScore() * chosen.optionWeight();
         return clampWeightedScore(WeightedGradable.roundScore(weighted));
     }
 
     /**
-     * Resolves the TraitAxis associated with the selected rubric option, if configured.
+     * Resolves the TraitAxis associated with the selected rubric option, or null if not configured.
      */
-    public final Optional<TraitAxis> resolveTraitAxis(UUID selectedOptionId) {
-        return findOption(selectedOptionId).flatMap(QuestionOption::resolvedTraitAxis);
+    public final TraitAxis resolveTraitAxis(UUID selectedOptionId) {
+        QuestionOption chosen = findOption(selectedOptionId);
+        return chosen != null ? chosen.resolvedTraitAxis() : null;
     }
 }

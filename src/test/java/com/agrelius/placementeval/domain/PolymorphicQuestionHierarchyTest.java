@@ -2,6 +2,7 @@ package com.agrelius.placementeval.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -124,7 +125,7 @@ class PolymorphicQuestionHierarchyTest {
         TechStackCaseQuestion techCase = (TechStackCaseQuestion) rubricQuestions.get(3);
         assertEquals(2.625, techCase.score(optLow), 1e-6);
         assertEquals(7.5, techCase.score(optHigh), 1e-6);
-        assertEquals(TraitAxis.SYSTEMS_THINKING, techCase.resolveTraitAxis(optLow).orElseThrow());
+        assertEquals(TraitAxis.SYSTEMS_THINKING, techCase.resolveTraitAxis(optLow));
     }
 
     @Test
@@ -138,7 +139,7 @@ class PolymorphicQuestionHierarchyTest {
         assertEquals("https://github.com/aarav-sharma/ledger-settlement",
                 ProofUrlValidator.validateRepositoryUrl(" https://github.com/aarav-sharma/ledger-settlement "));
         assertTrue(ProofUrlValidator.isTrustedGitHost("https://github.com/aarav-sharma/ledger-settlement"));
-        assertTrue(ProofUrlValidator.validateOptionalLiveDemoUrl("   ").isEmpty());
+        assertNull(ProofUrlValidator.validateOptionalLiveDemoUrl("   "));
         assertThrows(PortfolioValidationException.class, () -> ProofUrlValidator.validateRepositoryUrl("ftp://invalid.com/repo"));
         assertThrows(PortfolioValidationException.class, () -> ProofUrlValidator.validateRepositoryUrl("https://bad host/repo"));
 

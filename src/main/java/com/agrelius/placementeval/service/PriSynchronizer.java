@@ -9,7 +9,6 @@ import com.agrelius.placementeval.persistence.PlacementRepository;
 import com.agrelius.placementeval.scoring.PortfolioEvaluationSummary;
 import com.agrelius.placementeval.scoring.PortfolioEvaluator;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -25,21 +24,19 @@ final class PriSynchronizer {
         return Math.round(clamped * 100.0) / 100.0;
     }
 
-    static Optional<Attempt> recalculateLatestAttemptPri(
+    static Attempt recalculateLatestAttemptPri(
             PlacementRepository repository,
             PortfolioEvaluator portfolioEvaluator,
             UUID userId
     ) throws PortfolioValidationException {
-        Optional<Attempt> latestOpt = repository.findLatestAttemptByUser(userId);
-        if (latestOpt.isEmpty()) {
-            return Optional.empty();
+        Attempt latest = repository.findLatestAttemptByUser(userId);
+        if (latest == null) {
+            return null;
         }
-        Attempt latest = latestOpt.get();
-        Optional<AssessmentBlueprint> blueprintOpt = repository.findBlueprintById(latest.blueprintId());
-        if (blueprintOpt.isEmpty()) {
-            return Optional.of(latest);
+        AssessmentBlueprint blueprint = repository.findBlueprintById(latest.blueprintId());
+        if (blueprint == null) {
+            return latest;
         }
-        AssessmentBlueprint blueprint = blueprintOpt.get();
         List<PortfolioArtifact> artifacts = repository.findPortfolioProjectsByUser(userId);
         PortfolioEvaluationSummary summary = portfolioEvaluator.evaluate(artifacts);
         double portfolioPct = summary.portfolioScorePct();

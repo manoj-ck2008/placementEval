@@ -76,9 +76,9 @@ class ArenaAndScorecardViewModelTest {
         assertEquals(2, model.answeredCount());
         assertEquals(1, model.flaggedCount());
 
-        assertEquals(0, model.goBack().orElseThrow());
+        assertEquals(0, model.goBack());
         assertEquals(0, model.currentIndex());
-        assertTrue(model.goBack().isEmpty());
+        assertEquals(-1, model.goBack());
 
         UUID attemptId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();

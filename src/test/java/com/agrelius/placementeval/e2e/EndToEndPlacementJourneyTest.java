@@ -133,7 +133,8 @@ class EndToEndPlacementJourneyTest {
         sessionContext.startSession(signedIn);
 
         // 2. Load 30-item blueprint spanning all 7 question formats
-        AssessmentBlueprint blueprint = assessmentService.findBlueprint(FULL_STACK_BLUEPRINT_ID).orElseThrow();
+        AssessmentBlueprint blueprint = assessmentService.findBlueprint(FULL_STACK_BLUEPRINT_ID);
+        assertNotNull(blueprint);
         List<AssessmentQuestion> questions = assessmentService.loadOrderedQuestions(blueprint.id());
         assertEquals(30, questions.size());
 
@@ -167,9 +168,20 @@ class EndToEndPlacementJourneyTest {
             } else if (!q.options().isEmpty()) {
                 boolean pickWrong = q.topicDomain() == TopicDomain.OPERATING_SYSTEMS
                         || q.topicDomain() == TopicDomain.SYSTEM_DESIGN;
-                QuestionOption chosen = pickWrong
-                        ? q.options().stream().filter(o -> !o.optimal()).findFirst().orElse(q.options().get(0))
-                        : q.findOptimalOption().orElse(q.options().get(0));
+                QuestionOption chosen = q.options().get(0);
+                if (pickWrong) {
+                    for (QuestionOption opt : q.options()) {
+                        if (!opt.optimal()) {
+                            chosen = opt;
+                            break;
+                        }
+                    }
+                } else {
+                    QuestionOption optimal = q.findOptimalOption();
+                    if (optimal != null) {
+                        chosen = optimal;
+                    }
+                }
                 arenaModel.recordOptionSelection(q.id(), chosen.id());
             }
             if (i % 5 == 0) {
@@ -179,7 +191,7 @@ class EndToEndPlacementJourneyTest {
 
         // Verify QuestionNavigationStack backtrack history
         assertFalse(arenaModel.navigationStack().isEmpty());
-        assertTrue(arenaModel.goBack().isPresent());
+        assertTrue(arenaModel.goBack() >= 0);
 
         UUID provisionalAttemptId = UUID.randomUUID();
         autosaveThread.enqueue(arenaModel.buildSnapshot(provisionalAttemptId, signedIn.id(), 45));
@@ -249,7 +261,8 @@ class EndToEndPlacementJourneyTest {
         // Chronological TreeMap history & report reconstruction
         TreeMap<Instant, Attempt> history = assessmentService.getChronologicalAttemptHistory(signedIn.id());
         assertEquals(1, history.size());
-        PlacementReadinessReport reconstructed = assessmentService.reconstructReport(outcome.attempt().id()).orElseThrow();
+        PlacementReadinessReport reconstructed = assessmentService.reconstructReport(outcome.attempt().id());
+        assertNotNull(reconstructed);
         assertEquals(report.compositePri(), reconstructed.compositePri(), 0.01);
 
         // 5. Add Candidate PortfolioArtifact, check CompanyRoleMatch & DENSE_RANK Leaderboard
@@ -267,7 +280,8 @@ class EndToEndPlacementJourneyTest {
         );
         assertFalse(artifact.verifiedByEvaluator());
 
-        Attempt afterPortfolioAdd = repository.findAttemptById(outcome.attempt().id()).orElseThrow();
+        Attempt afterPortfolioAdd = repository.findAttemptById(outcome.attempt().id());
+        assertNotNull(afterPortfolioAdd);
         assertTrue(afterPortfolioAdd.portfolioScorePct() > 70.0);
         assertTrue(afterPortfolioAdd.compositePri() > priBeforePortfolio);
 
@@ -317,10 +331,12 @@ class EndToEndPlacementJourneyTest {
         sessionContext.startSession(evaluator);
 
         adminService.setPortfolioVerified(artifact.id(), true);
-        PortfolioArtifact verifiedArtifact = repository.findPortfolioProjectById(artifact.id()).orElseThrow();
+        PortfolioArtifact verifiedArtifact = repository.findPortfolioProjectById(artifact.id());
+        assertNotNull(verifiedArtifact);
         assertTrue(verifiedArtifact.verifiedByEvaluator());
 
-        Attempt afterVerify = repository.findAttemptById(outcome.attempt().id()).orElseThrow();
+        Attempt afterVerify = repository.findAttemptById(outcome.attempt().id());
+        assertNotNull(afterVerify);
         assertTrue(afterVerify.portfolioScorePct() > afterPortfolioAdd.portfolioScorePct());
         assertTrue(afterVerify.compositePri() > afterPortfolioAdd.compositePri());
         assertEquals(ReadinessBand.fromPri(afterVerify.compositePri()), afterVerify.readinessBand());
@@ -339,7 +355,7 @@ class EndToEndPlacementJourneyTest {
                         new QuestionOption(UUID.randomUUID(), newQId, "B", "Ignore retries completely", 0.0, "SYSTEMS_THINKING", false, 2)
                 )
         ));
-        assertTrue(repository.findQuestionById(createdQ.id()).isPresent());
+        assertNotNull(repository.findQuestionById(createdQ.id()));
 
         Company firstCompany = adminService.listCompanies().get(0);
         UUID newRoleId = UUID.randomUUID();
@@ -355,7 +371,7 @@ class EndToEndPlacementJourneyTest {
                 "Outbox Pattern & SSI Lab",
                 List.of(new RoleTopicCutoff(UUID.randomUUID(), newRoleId, TopicDomain.SYSTEM_DESIGN, 75.0))
         ));
-        assertTrue(repository.findCompanyRoleById(createdRole.id()).isPresent());
+        assertNotNull(repository.findCompanyRoleById(createdRole.id()));
 
         AdminStudioService.CohortAnalyticsSummary analytics = adminService.getCohortAnalyticsSummary("CS-2026");
         assertTrue(analytics.candidateCount() >= 12);

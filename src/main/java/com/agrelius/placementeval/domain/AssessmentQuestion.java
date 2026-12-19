@@ -3,7 +3,6 @@ package com.agrelius.placementeval.domain;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -124,25 +123,25 @@ public abstract class AssessmentQuestion implements WeightedGradable {
         return evaluate(synthetic);
     }
 
-    public final Optional<QuestionOption> findOption(UUID optionId) {
+    public final QuestionOption findOption(UUID optionId) {
         if (optionId == null) {
-            return Optional.empty();
+            return null;
         }
         for (QuestionOption option : options) {
             if (option.id().equals(optionId)) {
-                return Optional.of(option);
+                return option;
             }
         }
-        return Optional.empty();
+        return null;
     }
 
-    public final Optional<QuestionOption> findOptimalOption() {
+    public final QuestionOption findOptimalOption() {
         for (QuestionOption option : options) {
             if (option.optimal()) {
-                return Optional.of(option);
+                return option;
             }
         }
-        return Optional.empty();
+        return null;
     }
 
     /**

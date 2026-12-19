@@ -35,7 +35,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -178,7 +177,7 @@ public final class AttemptHistoryView extends VBox {
             throw new IllegalStateException("Select an attempt before saving snapshot.");
         }
         List<AttemptResponse> responses = new ArrayList<>();
-        PlacementReadinessReport reconstructed = executionService.reconstructReport(selectedAttempt.id()).orElse(null);
+        PlacementReadinessReport reconstructed = executionService.reconstructReport(selectedAttempt.id());
         if (reconstructed != null) {
             for (ReviewEntry entry : reconstructed.reviewEntries()) {
                 responses.add(new AttemptResponse(
@@ -362,13 +361,13 @@ public final class AttemptHistoryView extends VBox {
             toastBanner.show(ToastBanner.Tone.WARNING_AMBER, "No Attempt Selected", "Select an attempt row first.");
             return;
         }
-        Optional<PlacementReadinessReport> reportOpt = executionService.reconstructReport(selectedAttempt.id());
-        if (reportOpt.isEmpty()) {
+        PlacementReadinessReport report = executionService.reconstructReport(selectedAttempt.id());
+        if (report == null) {
             toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Report Unavailable", "Could not reconstruct attempt report.");
             return;
         }
         if (onOpenSolutionReview != null) {
-            onOpenSolutionReview.accept(reportOpt.get());
+            onOpenSolutionReview.accept(report);
         }
     }
 
@@ -453,8 +452,10 @@ public final class AttemptHistoryView extends VBox {
     }
 
     private ReportExportBundle buildExportBundle(Attempt attempt) {
-        PlacementReadinessReport report = executionService.reconstructReport(attempt.id())
-                .orElseThrow(() -> new IllegalStateException("Report not found for attempt " + attempt.id()));
+        PlacementReadinessReport report = executionService.reconstructReport(attempt.id());
+        if (report == null) {
+            throw new IllegalStateException("Report not found for attempt " + attempt.id());
+        }
         List<PortfolioArtifact> portfolio = careerService.listPortfolioArtifacts(activeCandidate.id());
         CareerAndPortfolioService.CompanyEligibilityDashboard companies =
                 careerService.evaluateCompanyMatches(activeCandidate.id(), attempt.id());

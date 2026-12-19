@@ -74,10 +74,10 @@ public final class AuthService {
         if (rawPassword == null || rawPassword.length < MIN_PASSWORD_LENGTH) {
             throw new AuthenticationException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
         }
-        if (repository.findUserByEmail(normalizedEmail).isPresent()) {
+        if (repository.findUserByEmail(normalizedEmail) != null) {
             throw new AuthenticationException("An account already exists with email: " + normalizedEmail);
         }
-        if (repository.findUserByRollNumber(cleanRoll).isPresent()) {
+        if (repository.findUserByRollNumber(cleanRoll) != null) {
             throw new AuthenticationException("An account already exists with roll number: " + cleanRoll);
         }
 
@@ -118,8 +118,10 @@ public final class AuthService {
         if (emailOrRollNumber == null || emailOrRollNumber.isBlank() || password == null || password.length == 0) {
             throw new AuthenticationException("Email or roll number and password are required.");
         }
-        UserProfile user = repository.findUserByEmailOrRollNumber(emailOrRollNumber.trim())
-                .orElseThrow(() -> new AuthenticationException("Invalid credentials."));
+        UserProfile user = repository.findUserByEmailOrRollNumber(emailOrRollNumber.trim());
+        if (user == null) {
+            throw new AuthenticationException("Invalid credentials.");
+        }
 
         if (!passwordHasher.verify(password, user.passwordHash(), user.passwordSalt())) {
             throw new AuthenticationException("Invalid credentials.");

@@ -189,10 +189,15 @@ public final class AdminStudioService {
     public void setPortfolioVerified(UUID projectId, boolean verified) throws PortfolioValidationException {
         sessionContext.requireEvaluator();
         Objects.requireNonNull(projectId, "projectId must not be null");
-        PortfolioArtifact existing = repository.findPortfolioProjectById(projectId)
-                .orElseThrow(() -> new DatabaseConnectionException("Portfolio project not found: " + projectId));
+        PortfolioArtifact existing = repository.findPortfolioProjectById(projectId);
+        if (existing == null) {
+            throw new DatabaseConnectionException("Portfolio project not found: " + projectId);
+        }
         repository.setPortfolioProjectVerified(projectId, verified);
-        PortfolioArtifact refreshed = repository.findPortfolioProjectById(projectId).orElse(existing);
+        PortfolioArtifact refreshed = repository.findPortfolioProjectById(projectId);
+        if (refreshed == null) {
+            refreshed = existing;
+        }
         double recomputed = portfolioEvaluator.scoreSingleArtifact(refreshed);
         repository.updatePortfolioProject(new PortfolioArtifact(
                 refreshed.id(),

@@ -1,7 +1,6 @@
 package com.agrelius.placementeval.domain;
 
 import java.util.Locale;
-import java.util.Optional;
 
 /**
  * Character-level URL validator for candidate repository and live demo proof-of-work links.
@@ -22,13 +21,13 @@ public final class ProofUrlValidator {
     }
 
     /**
-     * Validates an optional live demo URL, returning empty if blank or null.
+     * Validates an optional live demo URL, returning null if blank or null.
      */
-    public static Optional<String> validateOptionalLiveDemoUrl(String rawUrl) throws PortfolioValidationException {
+    public static String validateOptionalLiveDemoUrl(String rawUrl) throws PortfolioValidationException {
         if (rawUrl == null || rawUrl.isBlank()) {
-            return Optional.empty();
+            return null;
         }
-        return Optional.of(validateHttpUrl(rawUrl, "Live Demo URL"));
+        return validateHttpUrl(rawUrl, "Live Demo URL");
     }
 
     public static boolean isValidHttpUrl(String rawUrl) {

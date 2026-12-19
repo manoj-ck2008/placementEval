@@ -152,8 +152,10 @@ public class AssessmentArenaView extends StackPane {
         stopBackgroundThreads();
         submitting = false;
         try {
-            AssessmentBlueprint blueprint = executionService.findBlueprint(blueprintId)
-                    .orElseThrow(() -> new IllegalArgumentException("Blueprint not found: " + blueprintId));
+            AssessmentBlueprint blueprint = executionService.findBlueprint(blueprintId);
+            if (blueprint == null) {
+                throw new IllegalArgumentException("Blueprint not found: " + blueprintId);
+            }
             List<AssessmentQuestion> questions = executionService.loadOrderedQuestions(blueprintId);
             if (questions.isEmpty()) {
                 statePane.showEmpty(
@@ -551,7 +553,7 @@ public class AssessmentArenaView extends StackPane {
     }
 
     private void handleBackStack() {
-        if (sessionModel != null && sessionModel.goBack().isPresent()) {
+        if (sessionModel != null && sessionModel.goBack() >= 0) {
             renderCurrentQuestion();
             refreshPalette();
         }

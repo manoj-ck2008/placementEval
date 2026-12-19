@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * Bounded generic container maintaining comparable items in deterministic ranked order.
@@ -63,11 +62,11 @@ public final class RankedBucket<T extends Comparable<T>> {
         return Collections.unmodifiableList(copy);
     }
 
-    public Optional<T> top() {
+    public T top() {
         if (items.isEmpty()) {
-            return Optional.empty();
+            return null;
         }
-        return Optional.of(sortedItems().get(0));
+        return sortedItems().get(0);
     }
 
     public List<T> topN(int limit) {

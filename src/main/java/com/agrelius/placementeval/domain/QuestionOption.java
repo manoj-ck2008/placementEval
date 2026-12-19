@@ -1,7 +1,6 @@
 package com.agrelius.placementeval.domain;
 
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -77,13 +76,13 @@ public final class QuestionOption {
     }
 
     /**
-     * Resolves the optional behavioral/architectural trait axis for rubric options.
+     * Resolves the optional behavioral/architectural trait axis for rubric options, or null if unset.
      */
-    public Optional<TraitAxis> resolvedTraitAxis() {
+    public TraitAxis resolvedTraitAxis() {
         if (traitAxis == null || traitAxis.isBlank()) {
-            return Optional.empty();
+            return null;
         }
-        return Optional.of(TraitAxis.fromCode(traitAxis));
+        return TraitAxis.fromCode(traitAxis);
     }
 
     @Override

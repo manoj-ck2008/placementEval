@@ -2,6 +2,7 @@ package com.agrelius.placementeval.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,7 +73,7 @@ class DomainEnumsAndUtilitiesTest {
         RankedBucket<Integer> descending = RankedBucket.descending();
         descending.addAll(List.of(55, 91, 74, 83));
         assertEquals(4, descending.size());
-        assertEquals(91, descending.top().orElseThrow());
+        assertEquals(91, descending.top());
         assertEquals(List.of(91, 83), descending.topN(2));
 
         RankedBucket<String> natural = RankedBucket.natural();
@@ -86,8 +87,8 @@ class DomainEnumsAndUtilitiesTest {
         QuestionNavigationStack stack = new QuestionNavigationStack(2);
         assertTrue(stack.isEmpty());
         assertEquals(0, stack.size());
-        assertTrue(stack.peek().isEmpty());
-        assertTrue(stack.pop().isEmpty());
+        assertEquals(-1, stack.peek());
+        assertEquals(-1, stack.pop());
         assertEquals(-1, stack.popOrDefault(-1));
 
         stack.push(0);
@@ -95,12 +96,12 @@ class DomainEnumsAndUtilitiesTest {
         stack.push(7); // triggers array resize beyond initial capacity 2
         assertEquals(3, stack.size());
         assertFalse(stack.isEmpty());
-        assertEquals(7, stack.peek().orElseThrow());
-        assertEquals(7, stack.pop().orElseThrow());
-        assertEquals(3, stack.pop().orElseThrow());
-        assertEquals(0, stack.pop().orElseThrow());
+        assertEquals(7, stack.peek());
+        assertEquals(7, stack.pop());
+        assertEquals(3, stack.pop());
+        assertEquals(0, stack.pop());
         assertTrue(stack.isEmpty());
-        assertTrue(stack.pop().isEmpty());
+        assertEquals(-1, stack.pop());
 
         stack.pushIfDistinct(4);
         stack.pushIfDistinct(4);

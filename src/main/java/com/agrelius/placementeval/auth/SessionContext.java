@@ -3,7 +3,6 @@ package com.agrelius.placementeval.auth;
 import com.agrelius.placementeval.domain.UserProfile;
 import com.agrelius.placementeval.domain.UserRole;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * Thread-safe active user session context with role-based access control guards.
@@ -20,8 +19,8 @@ public final class SessionContext {
         this.activeUser = null;
     }
 
-    public synchronized Optional<UserProfile> currentUser() {
-        return Optional.ofNullable(activeUser);
+    public synchronized UserProfile currentUser() {
+        return activeUser;
     }
 
     public synchronized boolean isSignedIn() {

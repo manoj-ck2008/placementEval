@@ -4,7 +4,6 @@ import com.agrelius.placementeval.ui.theme.VectorIcons;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Canonical navigation destinations across Candidate and Evaluator modes.
@@ -90,15 +89,15 @@ public enum NavDestination {
         return evaluatorMode ? forEvaluator() : forCandidate();
     }
 
-    public static Optional<NavDestination> fromId(String id) {
+    public static NavDestination fromId(String id) {
         if (id == null) {
-            return Optional.empty();
+            return null;
         }
         for (NavDestination dest : values()) {
             if (dest.id.equalsIgnoreCase(id)) {
-                return Optional.of(dest);
+                return dest;
             }
         }
-        return Optional.empty();
+        return null;
     }
 }

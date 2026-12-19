@@ -14,7 +14,6 @@ import com.agrelius.placementeval.domain.TopicMetric;
 import com.agrelius.placementeval.domain.UserProfile;
 import com.agrelius.placementeval.domain.UserRole;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -23,13 +22,13 @@ import java.util.UUID;
 public interface PlacementRepository {
 
     // Users
-    Optional<UserProfile> findUserById(UUID userId);
+    UserProfile findUserById(UUID userId);
 
-    Optional<UserProfile> findUserByEmail(String email);
+    UserProfile findUserByEmail(String email);
 
-    Optional<UserProfile> findUserByRollNumber(String rollNumber);
+    UserProfile findUserByRollNumber(String rollNumber);
 
-    Optional<UserProfile> findUserByEmailOrRollNumber(String identifier);
+    UserProfile findUserByEmailOrRollNumber(String identifier);
 
     List<UserProfile> findAllUsers();
 
@@ -40,7 +39,7 @@ public interface PlacementRepository {
     UserProfile updateUser(UserProfile user);
 
     // Questions & Options
-    Optional<AssessmentQuestion> findQuestionById(UUID questionId);
+    AssessmentQuestion findQuestionById(UUID questionId);
 
     List<AssessmentQuestion> findAllQuestions();
 
@@ -55,7 +54,7 @@ public interface PlacementRepository {
     boolean deleteQuestion(UUID questionId);
 
     // Assessment Blueprints
-    Optional<AssessmentBlueprint> findBlueprintById(UUID blueprintId);
+    AssessmentBlueprint findBlueprintById(UUID blueprintId);
 
     List<AssessmentBlueprint> findAllBlueprints(boolean publishedOnly);
 
@@ -70,11 +69,11 @@ public interface PlacementRepository {
     // Attempts, Responses & Topic Metrics
     Attempt saveSubmittedAttempt(Attempt attempt, List<AttemptResponse> responses, List<TopicMetric> topicMetrics);
 
-    Optional<Attempt> findAttemptById(UUID attemptId);
+    Attempt findAttemptById(UUID attemptId);
 
     List<Attempt> findAttemptsByUser(UUID userId);
 
-    Optional<Attempt> findLatestAttemptByUser(UUID userId);
+    Attempt findLatestAttemptByUser(UUID userId);
 
     List<AttemptResponse> findResponsesByAttempt(UUID attemptId);
 
@@ -83,7 +82,7 @@ public interface PlacementRepository {
     void updateAttemptPortfolioAndPri(UUID attemptId, double portfolioScorePct, double compositePri, ReadinessBand readinessBand);
 
     // Portfolio Projects
-    Optional<PortfolioArtifact> findPortfolioProjectById(UUID projectId);
+    PortfolioArtifact findPortfolioProjectById(UUID projectId);
 
     List<PortfolioArtifact> findPortfolioProjectsByUser(UUID userId);
 
@@ -98,7 +97,7 @@ public interface PlacementRepository {
     boolean deletePortfolioProject(UUID projectId);
 
     // Companies, Roles & Topic Cutoffs
-    Optional<Company> findCompanyById(UUID companyId);
+    Company findCompanyById(UUID companyId);
 
     List<Company> findAllCompanies();
 
@@ -108,7 +107,7 @@ public interface PlacementRepository {
 
     boolean deleteCompany(UUID companyId);
 
-    Optional<CompanyRole> findCompanyRoleById(UUID roleId);
+    CompanyRole findCompanyRoleById(UUID roleId);
 
     List<CompanyRole> findRolesByCompany(UUID companyId);
 

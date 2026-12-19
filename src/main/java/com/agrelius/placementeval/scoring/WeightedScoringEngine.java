@@ -14,7 +14,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -143,9 +142,9 @@ public final class WeightedScoringEngine {
 
     private static String formatCandidateAnswer(AssessmentQuestion question, AttemptResponse response) {
         if (response.hasSelection()) {
-            Optional<QuestionOption> opt = question.findOption(response.selectedOptionId());
-            if (opt.isPresent()) {
-                return opt.get().optionLabel() + ": " + opt.get().optionText();
+            QuestionOption opt = question.findOption(response.selectedOptionId());
+            if (opt != null) {
+                return opt.optionLabel() + ": " + opt.optionText();
             }
         }
         if (response.hasTextAnswer()) {
@@ -158,9 +157,11 @@ public final class WeightedScoringEngine {
         if (question.acceptedAnswer() != null && !question.acceptedAnswer().isBlank()) {
             return question.acceptedAnswer();
         }
-        return question.findOptimalOption()
-                .map(opt -> opt.optionLabel() + ": " + opt.optionText())
-                .orElse("N/A");
+        QuestionOption opt = question.findOptimalOption();
+        if (opt != null) {
+            return opt.optionLabel() + ": " + opt.optionText();
+        }
+        return "N/A";
     }
 
     private static boolean isAnswerCorrect(AssessmentQuestion question, AttemptResponse response) {
@@ -183,17 +184,20 @@ public final class WeightedScoringEngine {
             return;
         }
         RubricQuestion rubricQuestion = (RubricQuestion) question;
-        Optional<TraitAxis> resolvedAxis = Optional.empty();
+        TraitAxis resolvedAxis = null;
         if (response.hasSelection()) {
             resolvedAxis = rubricQuestion.resolveTraitAxis(response.selectedOptionId());
         }
-        if (resolvedAxis.isEmpty()) {
-            resolvedAxis = question.findOptimalOption().flatMap(QuestionOption::resolvedTraitAxis);
+        if (resolvedAxis == null) {
+            QuestionOption opt = question.findOptimalOption();
+            if (opt != null) {
+                resolvedAxis = opt.resolvedTraitAxis();
+            }
         }
-        if (resolvedAxis.isEmpty()) {
+        if (resolvedAxis == null) {
             return;
         }
-        TraitAxis axis = resolvedAxis.get();
+        TraitAxis axis = resolvedAxis;
         axisEarned.merge(axis, Math.max(0.0, response.earnedWeight()), Double::sum);
         axisMax.merge(axis, response.maxWeight(), Double::sum);
     }

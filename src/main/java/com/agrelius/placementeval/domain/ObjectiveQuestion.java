@@ -2,7 +2,6 @@ package com.agrelius.placementeval.domain;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -50,11 +49,10 @@ public abstract class ObjectiveQuestion extends AssessmentQuestion {
         if (response == null || response.selectedOptionId() == null) {
             return 0.0;
         }
-        Optional<QuestionOption> chosen = findOption(response.selectedOptionId());
-        if (chosen.isEmpty()) {
+        QuestionOption option = findOption(response.selectedOptionId());
+        if (option == null) {
             return 0.0;
         }
-        QuestionOption option = chosen.get();
         if (option.optimal() || option.optionWeight() > 0.0) {
             return WeightedGradable.roundScore(maxWeightedScore() * option.optionWeight());
         }

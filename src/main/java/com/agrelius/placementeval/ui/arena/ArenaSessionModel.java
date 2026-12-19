@@ -12,7 +12,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 
@@ -80,15 +79,12 @@ public final class ArenaSessionModel {
         questionEnteredMillis = System.currentTimeMillis();
     }
 
-    public OptionalInt goBack() {
-        OptionalInt previous = navigationStack.pop();
-        if (previous.isPresent()) {
-            int idx = previous.getAsInt();
-            if (idx >= 0 && idx < questions.size()) {
-                accumulateCurrentQuestionTime();
-                currentIndex = idx;
-                questionEnteredMillis = System.currentTimeMillis();
-            }
+    public int goBack() {
+        int previous = navigationStack.pop();
+        if (previous >= 0 && previous < questions.size()) {
+            accumulateCurrentQuestionTime();
+            currentIndex = previous;
+            questionEnteredMillis = System.currentTimeMillis();
         }
         return previous;
     }

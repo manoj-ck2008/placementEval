@@ -190,11 +190,12 @@ public class AppShell extends StackPane {
         portfolioHubView.setOnPortfolioChanged(summary -> {
             refreshCandidateProjections();
             if (activeAttemptId != null) {
-                assessmentService.reconstructReport(activeAttemptId).ifPresent(rebuilt -> {
+                PlacementReadinessReport rebuilt = assessmentService.reconstructReport(activeAttemptId);
+                if (rebuilt != null) {
                     this.activeReport = rebuilt;
                     scorecardView.render(rebuilt);
                     solutionReviewView.render(rebuilt);
-                });
+                }
             }
         });
 
@@ -248,7 +249,7 @@ public class AppShell extends StackPane {
             }
         }
 
-        UserProfile user = sessionContext.currentUser().orElse(null);
+        UserProfile user = sessionContext.currentUser();
         if (user == null) {
             contentHost.showError("Session Expired", "Please sign in to access Meridian Placement Eval.", this::triggerSignOut);
             return;
@@ -431,7 +432,10 @@ public class AppShell extends StackPane {
         if (!history.isEmpty()) {
             Attempt latest = history.lastEntry().getValue();
             this.activeAttemptId = latest.id();
-            assessmentService.reconstructReport(latest.id()).ifPresent(report -> this.activeReport = report);
+            PlacementReadinessReport report = assessmentService.reconstructReport(latest.id());
+            if (report != null) {
+                this.activeReport = report;
+            }
         }
     }
 
@@ -439,21 +443,23 @@ public class AppShell extends StackPane {
         if (attemptId == null) {
             return;
         }
-        assessmentService.reconstructReport(attemptId).ifPresent(report -> {
+        PlacementReadinessReport report = assessmentService.reconstructReport(attemptId);
+        if (report != null) {
             this.activeAttemptId = attemptId;
             this.activeReport = report;
             scorecardView.render(report);
             solutionReviewView.render(report);
             navigateTo(NavDestination.SOLUTION_REVIEW);
-        });
+        }
     }
 
     private void refreshCandidateProjections() {
-        sessionContext.currentUser().ifPresent(user -> {
+        UserProfile user = sessionContext.currentUser();
+        if (user != null) {
             dashboardView.refresh();
             companyMatcherView.loadForUser(user.id(), activeAttemptId);
             historyView.loadForUser(user);
             leaderboardView.loadLeaderboard(user.id(), initialBatchFilter != null ? initialBatchFilter : user.batchCode());
-        });
+        }
     }
 }

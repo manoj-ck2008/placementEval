@@ -2,6 +2,7 @@ package com.agrelius.placementeval.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -128,7 +129,7 @@ class ServiceOrchestrationIntegrationTest {
                         null, q.acceptedAnswer(), 0.0, 0.0, 25, false
                 ));
             } else {
-                UUID optId = q.findOptimalOption().orElseThrow().id();
+                UUID optId = q.findOptimalOption().id();
                 responses.add(new AttemptResponse(
                         UUID.randomUUID(), UUID.randomUUID(), q.id(),
                         optId, null, 0.0, 0.0, 25, false
@@ -152,7 +153,8 @@ class ServiceOrchestrationIntegrationTest {
         TreeMap<Instant, Attempt> history = assessmentService.getChronologicalAttemptHistory(candidate.id());
         assertEquals(1, history.size());
 
-        PlacementReadinessReport reconstructed = assessmentService.reconstructReport(outcome.attempt().id()).orElseThrow();
+        PlacementReadinessReport reconstructed = assessmentService.reconstructReport(outcome.attempt().id());
+        assertNotNull(reconstructed);
         assertEquals(outcome.report().compositePri(), reconstructed.compositePri(), 0.01);
         assertEquals(14, reconstructed.reviewEntries().size());
 
@@ -165,12 +167,12 @@ class ServiceOrchestrationIntegrationTest {
         assertTrue(leaderboard.stream().anyMatch(e -> e.userId().equals(candidate.id())));
 
         // 6. Evaluator signs in, verifies portfolio artifact -> candidate's PRI increases!
-        double priBeforeVerify = repository.findAttemptById(outcome.attempt().id()).orElseThrow().compositePri();
+        double priBeforeVerify = repository.findAttemptById(outcome.attempt().id()).compositePri();
         UserProfile evaluator = authService.signInDemoEvaluator();
         sessionContext.startSession(evaluator);
 
         adminService.setPortfolioVerified(artifact.id(), true);
-        double priAfterVerify = repository.findAttemptById(outcome.attempt().id()).orElseThrow().compositePri();
+        double priAfterVerify = repository.findAttemptById(outcome.attempt().id()).compositePri();
         assertTrue(priAfterVerify > priBeforeVerify, "Verifying portfolio artifact should boost latest PRI");
 
         AdminStudioService.CohortAnalyticsSummary analytics = adminService.getCohortAnalyticsSummary("CS-2026");
@@ -181,7 +183,8 @@ class ServiceOrchestrationIntegrationTest {
 
     @Test
     void reconstructsSeededHistoricalAttemptForDemoStudent() {
-        PlacementReadinessReport report = assessmentService.reconstructReport(AARAV_LATEST_ATTEMPT_ID).orElseThrow();
+        PlacementReadinessReport report = assessmentService.reconstructReport(AARAV_LATEST_ATTEMPT_ID);
+        assertNotNull(report);
         assertEquals(74.50, report.testScorePct(), 0.01);
         assertEquals(79.75, report.portfolioScorePct(), 0.01);
         assertEquals(76.08, report.compositePri(), 0.01);
@@ -193,7 +196,8 @@ class ServiceOrchestrationIntegrationTest {
         assertTrue(report.traitProfile().size() >= 4);
 
         UUID earlierAttemptId = UUID.fromString("90000000-0000-4000-8000-000000000012");
-        PlacementReadinessReport earlier = assessmentService.reconstructReport(earlierAttemptId).orElseThrow();
+        PlacementReadinessReport earlier = assessmentService.reconstructReport(earlierAttemptId);
+        assertNotNull(earlier);
         assertEquals(14, earlier.reviewEntries().size());
         assertEquals(65.75, earlier.compositePri(), 0.01);
     }
@@ -201,7 +205,8 @@ class ServiceOrchestrationIntegrationTest {
     @Test
     void oopSyllabusBlueprintExecutesAndGradesAcrossAllFiveUnits() throws Exception {
         UUID oopBlueprintId = UUID.fromString("40000000-0000-4000-8000-000000000003");
-        AssessmentBlueprint blueprint = assessmentService.findBlueprint(oopBlueprintId).orElseThrow();
+        AssessmentBlueprint blueprint = assessmentService.findBlueprint(oopBlueprintId);
+        assertNotNull(blueprint);
         assertTrue(blueprint.title().contains("26CS3PCOOP"));
 
         List<AssessmentQuestion> questions = assessmentService.loadOrderedQuestions(oopBlueprintId);
@@ -221,7 +226,7 @@ class ServiceOrchestrationIntegrationTest {
                         null, q.acceptedAnswer(), 0.0, 0.0, 20, false
                 ));
             } else {
-                UUID optId = q.findOptimalOption().orElseThrow().id();
+                UUID optId = q.findOptimalOption().id();
                 responses.add(new AttemptResponse(
                         UUID.randomUUID(), UUID.randomUUID(), q.id(),
                         optId, null, 0.0, 0.0, 20, false
