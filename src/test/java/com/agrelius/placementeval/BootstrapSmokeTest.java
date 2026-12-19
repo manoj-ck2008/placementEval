@@ -11,7 +11,6 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.List;
-import javafx.scene.image.PixelBuffer;
 import javafx.scene.layout.StackPane;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +28,6 @@ class BootstrapSmokeTest {
     @Test
     void javafxModulesAndClassesAreAvailable() {
         assertNotNull(StackPane.class.getName());
-        assertNotNull(PixelBuffer.class.getName());
         assertTrue(ModuleLayer.boot().findModule("javafx.controls").isPresent(), "javafx.controls module missing");
         assertTrue(ModuleLayer.boot().findModule("javafx.graphics").isPresent(), "javafx.graphics module missing");
     }

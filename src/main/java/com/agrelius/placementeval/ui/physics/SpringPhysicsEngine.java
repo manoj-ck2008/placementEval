@@ -1,8 +1,8 @@
 package com.agrelius.placementeval.ui.physics;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.DoubleConsumer;
+import java.util.Objects;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 
@@ -13,10 +13,21 @@ import javafx.application.Platform;
 public final class SpringPhysicsEngine {
 
     /**
+     * Listener notified when a spring channel advances to a new position.
+     */
+    public interface SpringListener {
+        void onPositionChanged(double position);
+    }
+
+    /**
      * Spring physical parameters: stiffness (k), damping (c), and mass (m).
      */
-    public record SpringConfig(double stiffness, double damping, double mass) {
-        public SpringConfig {
+    public static final class SpringConfig {
+        private final double stiffness;
+        private final double damping;
+        private final double mass;
+
+        public SpringConfig(double stiffness, double damping, double mass) {
             if (!Double.isFinite(stiffness) || stiffness <= 0.0) {
                 throw new IllegalArgumentException("stiffness must be finite and > 0, got: " + stiffness);
             }
@@ -26,6 +37,45 @@ public final class SpringPhysicsEngine {
             if (!Double.isFinite(mass) || mass <= 0.0) {
                 throw new IllegalArgumentException("mass must be finite and > 0, got: " + mass);
             }
+            this.stiffness = stiffness;
+            this.damping = damping;
+            this.mass = mass;
+        }
+
+        public double stiffness() {
+            return stiffness;
+        }
+
+        public double damping() {
+            return damping;
+        }
+
+        public double mass() {
+            return mass;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof SpringConfig)) {
+                return false;
+            }
+            SpringConfig that = (SpringConfig) other;
+            return Double.compare(stiffness, that.stiffness) == 0
+                    && Double.compare(damping, that.damping) == 0
+                    && Double.compare(mass, that.mass) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(stiffness, damping, mass);
+        }
+
+        @Override
+        public String toString() {
+            return "SpringConfig[stiffness=" + stiffness + ", damping=" + damping + ", mass=" + mass + "]";
         }
     }
 
@@ -39,10 +89,10 @@ public final class SpringPhysicsEngine {
     private static final double MAX_FRAME_DELTA_SECONDS = 0.05;
     private static final double SETTLE_EPSILON = 1e-4;
 
-    private final List<SpringChannel> channels = new CopyOnWriteArrayList<>();
-    private volatile boolean reducedMotion = false;
-    private volatile boolean autoStopWhenSettled = false;
-    private volatile boolean running = false;
+    private final List<SpringChannel> channels = new ArrayList<>();
+    private boolean reducedMotion = false;
+    private boolean autoStopWhenSettled = false;
+    private boolean running = false;
     private Runnable onFrameCallback;
     private AnimationTimer timer;
     private long lastFrameNanos = -1L;
@@ -57,47 +107,51 @@ public final class SpringPhysicsEngine {
     /**
      * Creates and registers a spring channel with an optional per-step position listener.
      */
-    public SpringChannel createChannel(double initialValue, SpringConfig config, DoubleConsumer listener) {
+    public SpringChannel createChannel(double initialValue, SpringConfig config, SpringListener listener) {
         SpringChannel channel = new SpringChannel(initialValue, config, listener);
-        channels.add(channel);
+        synchronized (channels) {
+            channels.add(channel);
+        }
         return channel;
     }
 
     public void removeChannel(SpringChannel channel) {
         if (channel != null) {
-            channels.remove(channel);
+            synchronized (channels) {
+                channels.remove(channel);
+            }
         }
     }
 
-    public void setOnFrame(Runnable onFrameCallback) {
+    public synchronized void setOnFrame(Runnable onFrameCallback) {
         this.onFrameCallback = onFrameCallback;
     }
 
-    public boolean isReducedMotion() {
+    public synchronized boolean isReducedMotion() {
         return reducedMotion;
     }
 
-    public void setReducedMotion(boolean reducedMotion) {
+    public synchronized void setReducedMotion(boolean reducedMotion) {
         this.reducedMotion = reducedMotion;
         if (reducedMotion) {
-            for (SpringChannel channel : channels) {
+            for (SpringChannel channel : snapshotChannels()) {
                 channel.snapTo(channel.target());
             }
         }
     }
 
-    public void setAutoStopWhenSettled(boolean autoStopWhenSettled) {
+    public synchronized void setAutoStopWhenSettled(boolean autoStopWhenSettled) {
         this.autoStopWhenSettled = autoStopWhenSettled;
     }
 
-    public boolean isRunning() {
+    public synchronized boolean isRunning() {
         return running;
     }
 
     /**
      * Starts the JavaFX AnimationTimer loop when running inside a live JavaFX runtime.
      */
-    public void start() {
+    public synchronized void start() {
         if (running || !Platform.isFxApplicationThread()) {
             return;
         }
@@ -112,11 +166,16 @@ public final class SpringPhysicsEngine {
                     double dt = (now - lastFrameNanos) * 1e-9;
                     lastFrameNanos = now;
                     step(Math.min(dt, MAX_FRAME_DELTA_SECONDS));
-                    Runnable callback = onFrameCallback;
+                    Runnable callback;
+                    boolean shouldAutoStop;
+                    synchronized (SpringPhysicsEngine.this) {
+                        callback = onFrameCallback;
+                        shouldAutoStop = autoStopWhenSettled;
+                    }
                     if (callback != null) {
                         callback.run();
                     }
-                    if (autoStopWhenSettled && allSettled()) {
+                    if (shouldAutoStop && allSettled()) {
                         stop();
                     }
                 }
@@ -130,7 +189,7 @@ public final class SpringPhysicsEngine {
     /**
      * Stops the JavaFX AnimationTimer loop.
      */
-    public void stop() {
+    public synchronized void stop() {
         running = false;
         lastFrameNanos = -1L;
         if (timer != null && Platform.isFxApplicationThread()) {
@@ -145,8 +204,10 @@ public final class SpringPhysicsEngine {
         if (!Double.isFinite(dtSeconds) || dtSeconds <= 0.0) {
             return;
         }
-        if (reducedMotion) {
-            for (SpringChannel channel : channels) {
+        boolean snapOnly = isReducedMotion();
+        List<SpringChannel> snapshot = snapshotChannels();
+        if (snapOnly) {
+            for (SpringChannel channel : snapshot) {
                 if (!channel.isSettled()) {
                     channel.snapTo(channel.target());
                 }
@@ -154,7 +215,7 @@ public final class SpringPhysicsEngine {
             return;
         }
         double clampedTotal = Math.min(dtSeconds, MAX_STEP_WINDOW_SECONDS);
-        for (SpringChannel channel : channels) {
+        for (SpringChannel channel : snapshot) {
             channel.step(clampedTotal);
         }
     }
@@ -163,12 +224,18 @@ public final class SpringPhysicsEngine {
      * Returns true when every registered channel has converged to its target.
      */
     public boolean allSettled() {
-        for (SpringChannel channel : channels) {
+        for (SpringChannel channel : snapshotChannels()) {
             if (!channel.isSettled()) {
                 return false;
             }
         }
         return true;
+    }
+
+    private List<SpringChannel> snapshotChannels() {
+        synchronized (channels) {
+            return new ArrayList<>(channels);
+        }
     }
 
     /**
@@ -180,9 +247,9 @@ public final class SpringPhysicsEngine {
         private double target;
         private SpringConfig config;
         private boolean settled;
-        private final DoubleConsumer listener;
+        private final SpringListener listener;
 
-        private SpringChannel(double initialValue, SpringConfig config, DoubleConsumer listener) {
+        private SpringChannel(double initialValue, SpringConfig config, SpringListener listener) {
             if (!Double.isFinite(initialValue)) {
                 throw new IllegalArgumentException("initialValue must be finite, got: " + initialValue);
             }
@@ -229,7 +296,7 @@ public final class SpringPhysicsEngine {
                 throw new IllegalArgumentException("target must be finite, got: " + target);
             }
             this.target = target;
-            if (reducedMotion) {
+            if (isReducedMotion()) {
                 snapTo(target);
                 return;
             }
@@ -325,7 +392,7 @@ public final class SpringPhysicsEngine {
 
         private void notifyListener() {
             if (listener != null) {
-                listener.accept(position);
+                listener.onPositionChanged(position);
             }
         }
     }
