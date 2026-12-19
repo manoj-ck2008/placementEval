@@ -16,7 +16,7 @@ flowchart TB
         Review["ScorecardView, TopicMetricsView & SolutionReviewView"]
         Career["CompanyMatcherView, PortfolioHubView, BatchLeaderboardView & AttemptHistoryView"]
         Admin["AdminStudioView (5 Evaluator Tabs)"]
-        Graphics["RefractiveGlassPane (PixelBuffer) + SpringPhysicsEngine + GooeyNavRail"]
+        Graphics["RefractiveGlassPane + SpringPhysicsEngine + GooeyNavRail"]
     end
 
     subgraph Services["Application Orchestration & Auth"]
@@ -26,17 +26,17 @@ flowchart TB
         AdminSvc["AdminStudioService (requireEvaluator Guard)"]
     end
 
-    subgraph Core["Pure Domain, Scoring, Concurrency & Stream I/O"]
-        Domain["domain.* (7-Type AssessmentQuestion, WeightedGradable, QuestionNavigationStack)"]
+    subgraph Core["Pure Domain, Scoring, Threads & Stream I/O"]
+        Domain["domain.* (7-Type AssessmentQuestion), interfaces.*, generics.*, collections.*"]
         Scoring["scoring.* (WeightedScoringEngine, TopicWeaknessAnalyzer, PortfolioEvaluator, CompositePriCalculator)"]
-        Threads["concurrency.* (CountdownTimerThread, AutosaveSyncThread)"]
-        IO["io.* (ReportExporter, PdfReportExporter, HtmlCsvReportExporter, OfflineSnapshotStore)"]
+        Threads["threads.* (CountdownTimerThread, AutosaveSyncThread)"]
+        IO["io.* (PdfReportExporter, HtmlCsvReportExporter, OfflineSnapshotStore)"]
     end
 
-    subgraph Persistence["JDBC Seam & Dual Adapters"]
-        RepoIf["PlacementRepository Interface"]
-        JdbcRepo["JdbcPlacementRepository (PreparedStatement + Explicit Transactions)"]
-        Pool["JdbcConnectionPool & SchemaMigrationRunner (DatabaseMetaData)"]
+    subgraph Persistence["JDBC Seam & Dual Adapters (db.*)"]
+        RepoIf["interfaces.PlacementRepository"]
+        JdbcRepo["db.JdbcPlacementRepository (PreparedStatement + Explicit Transactions)"]
+        Pool["db.JdbcConnectionPool & SchemaMigrationRunner (DatabaseMetaData)"]
         PG["Supabase PostgreSQL (sslmode=require)"]
         H2["Embedded H2 (MODE=PostgreSQL)"]
     end
@@ -56,7 +56,7 @@ flowchart TB
 ### Key Architectural Invariants
 - **Pure Domain & Scoring**: `com.agrelius.placementeval.domain` and `com.agrelius.placementeval.scoring` have zero imports from `javafx.*` or `java.sql.*`.
 - **Single Persistence Seam**: UI views and services never execute SQL directly; all persistence goes through `PlacementRepository` (`JdbcPlacementRepository`).
-- **Dual-Adapter Parity**: `DatabaseConfig` switches cleanly between `AdapterMode.POSTGRES` (`sslmode=require`) and `AdapterMode.H2` (`MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH`) over shared migrations `V001__initial_schema.sql` and `V002__seed_catalog.sql`.
+- **Dual-Adapter Parity**: `DatabaseConfig` switches cleanly between `AdapterMode.POSTGRES` (`sslmode=require`) and `AdapterMode.H2` (`MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH`) over shared migrations `V001__initial_schema.sql`, `V002__seed_catalog.sql`, and `V003__oop_syllabus_assessment.sql`.
 
 ---
 
