@@ -1,7 +1,7 @@
 package com.agrelius.placementeval.domain;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -26,7 +26,7 @@ public final class FillInBlankQuestion extends ObjectiveQuestion {
         super(id, QuestionType.FILL_IN_BLANK, topicDomain, techStack, difficultyTier,
                 baseWeight, negativePenalty, prompt,
                 Objects.requireNonNull(acceptedAnswer, "acceptedAnswer must not be null for FillInBlankQuestion"),
-                explanation, active, createdAt, List.of());
+                explanation, active, createdAt, Collections.emptyList());
     }
 
     public FillInBlankQuestion(

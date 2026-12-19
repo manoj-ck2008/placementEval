@@ -8,7 +8,6 @@ import com.agrelius.placementeval.domain.QuestionOption;
 import com.agrelius.placementeval.domain.RubricQuestion;
 import com.agrelius.placementeval.domain.TraitAxis;
 import com.agrelius.placementeval.domain.WeightedGradable;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -66,15 +65,15 @@ public final class WeightedScoringEngine {
         LinkedList<AttemptResponse> evaluatedResponses = new LinkedList<>();
         LinkedList<ReviewEntry> reviewEntries = new LinkedList<>();
 
-        EnumMap<TraitAxis, Double> axisEarned = new EnumMap<>(TraitAxis.class);
-        EnumMap<TraitAxis, Double> axisMax = new EnumMap<>(TraitAxis.class);
+        HashMap<TraitAxis, Double> axisEarned = new HashMap<>();
+        HashMap<TraitAxis, Double> axisMax = new HashMap<>();
 
         for (AssessmentQuestion question : questions) {
             question.validateRubricInvariants(question.baseWeight(), question.negativePenalty());
-            AttemptResponse rawResponse = responseByQuestionId.getOrDefault(
-                    question.id(),
-                    unansweredResponse(attemptId, question.id())
-            );
+            AttemptResponse rawResponse = responseByQuestionId.get(question.id());
+            if (rawResponse == null) {
+                rawResponse = unansweredResponse(attemptId, question.id());
+            }
 
             AttemptResponse scoredResponse = evaluateQuestion(question, rawResponse);
             evaluatedResponses.add(scoredResponse);
@@ -177,8 +176,8 @@ public final class WeightedScoringEngine {
     private static void accumulateTraitAxis(
             AssessmentQuestion question,
             AttemptResponse response,
-            EnumMap<TraitAxis, Double> axisEarned,
-            EnumMap<TraitAxis, Double> axisMax
+            HashMap<TraitAxis, Double> axisEarned,
+            HashMap<TraitAxis, Double> axisMax
     ) {
         if (!(question instanceof RubricQuestion)) {
             return;
@@ -198,23 +197,30 @@ public final class WeightedScoringEngine {
             return;
         }
         TraitAxis axis = resolvedAxis;
-        axisEarned.merge(axis, Math.max(0.0, response.earnedWeight()), Double::sum);
-        axisMax.merge(axis, response.maxWeight(), Double::sum);
+        addAxisScore(axisEarned, axis, Math.max(0.0, response.earnedWeight()));
+        addAxisScore(axisMax, axis, response.maxWeight());
     }
 
     private static Map<TraitAxis, Double> finalizeTraitProfile(
-            EnumMap<TraitAxis, Double> axisEarned,
-            EnumMap<TraitAxis, Double> axisMax
+            HashMap<TraitAxis, Double> axisEarned,
+            HashMap<TraitAxis, Double> axisMax
     ) {
-        EnumMap<TraitAxis, Double> profile = new EnumMap<>(TraitAxis.class);
+        HashMap<TraitAxis, Double> profile = new HashMap<>();
         for (TraitAxis axis : TraitAxis.values()) {
-            double max = axisMax.getOrDefault(axis, 0.0);
+            Double maxVal = axisMax.get(axis);
+            double max = maxVal != null ? maxVal : 0.0;
             if (max > 0.0) {
-                double earned = axisEarned.getOrDefault(axis, 0.0);
+                Double earnedVal = axisEarned.get(axis);
+                double earned = earnedVal != null ? earnedVal : 0.0;
                 profile.put(axis, clampPercentage((earned / max) * 100.0));
             }
         }
         return profile;
+    }
+
+    private static void addAxisScore(HashMap<TraitAxis, Double> map, TraitAxis axis, double delta) {
+        Double existing = map.get(axis);
+        map.put(axis, existing != null ? existing + delta : delta);
     }
 
     static double clampPercentage(double rawPct) {

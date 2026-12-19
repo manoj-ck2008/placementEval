@@ -4,6 +4,7 @@ import com.agrelius.placementeval.domain.PortfolioArtifact;
 import com.agrelius.placementeval.domain.PortfolioValidationException;
 import com.agrelius.placementeval.domain.ProofUrlValidator;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +21,7 @@ public final class PortfolioEvaluator {
      */
     public PortfolioEvaluationSummary evaluate(List<PortfolioArtifact> artifacts)
             throws PortfolioValidationException {
-        return evaluate(artifacts, Set.of());
+        return evaluate(artifacts, Collections.emptySet());
     }
 
     /**
@@ -32,7 +33,7 @@ public final class PortfolioEvaluator {
     ) throws PortfolioValidationException {
         Objects.requireNonNull(artifacts, "artifacts must not be null");
         if (artifacts.isEmpty()) {
-            return new PortfolioEvaluationSummary(0.0, 0, 0, Set.of(), List.of());
+            return new PortfolioEvaluationSummary(0.0, 0, 0, Collections.emptySet(), Collections.emptyList());
         }
 
         HashSet<String> uniqueStacks = new HashSet<>();

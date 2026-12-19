@@ -1,6 +1,8 @@
 package com.agrelius.placementeval.domain;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -52,7 +54,9 @@ public abstract class AssessmentQuestion implements WeightedGradable {
         this.explanation = Objects.requireNonNull(explanation, "explanation must not be null");
         this.active = active;
         this.createdAt = createdAt != null ? createdAt : Instant.now();
-        this.options = options != null ? List.copyOf(options) : List.of();
+        this.options = options != null
+                ? Collections.unmodifiableList(new ArrayList<>(options))
+                : Collections.emptyList();
     }
 
     protected AssessmentQuestion(

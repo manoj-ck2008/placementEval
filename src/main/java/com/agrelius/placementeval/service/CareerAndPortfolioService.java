@@ -11,6 +11,7 @@ import com.agrelius.placementeval.scoring.PortfolioEvaluationSummary;
 import com.agrelius.placementeval.scoring.PortfolioEvaluator;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -240,15 +241,10 @@ public final class CareerAndPortfolioService {
             }
         }
 
-        Comparator<CompanyRecommendation> byLowestDeficit = Comparator
-                .comparingDouble((CompanyRecommendation r) -> r.match().maxOverallDeficitPct())
-                .thenComparingDouble(r -> r.match().cgpaGap())
-                .thenComparing(r -> r.match().company().name())
-                .thenComparing(r -> r.match().role().roleTitle());
-
-        eligible.sort(byLowestDeficit);
-        withinReach.sort(byLowestDeficit);
-        targetRoadmap.sort(byLowestDeficit);
+        Comparator<CompanyRecommendation> byLowestDeficit = new RecommendationComparator();
+        Collections.sort(eligible, byLowestDeficit);
+        Collections.sort(withinReach, byLowestDeficit);
+        Collections.sort(targetRoadmap, byLowestDeficit);
 
         return new CompanyEligibilityDashboard(eligible, withinReach, targetRoadmap);
     }
@@ -291,5 +287,24 @@ public final class CareerAndPortfolioService {
             items.add("Recommended prep: " + match.role().recommendedCourses());
         }
         return items;
+    }
+
+    private static final class RecommendationComparator implements Comparator<CompanyRecommendation> {
+        @Override
+        public int compare(CompanyRecommendation left, CompanyRecommendation right) {
+            int cmp = Double.compare(left.match().maxOverallDeficitPct(), right.match().maxOverallDeficitPct());
+            if (cmp != 0) {
+                return cmp;
+            }
+            cmp = Double.compare(left.match().cgpaGap(), right.match().cgpaGap());
+            if (cmp != 0) {
+                return cmp;
+            }
+            cmp = left.match().company().name().compareTo(right.match().company().name());
+            if (cmp != 0) {
+                return cmp;
+            }
+            return left.match().role().roleTitle().compareTo(right.match().role().roleTitle());
+        }
     }
 }

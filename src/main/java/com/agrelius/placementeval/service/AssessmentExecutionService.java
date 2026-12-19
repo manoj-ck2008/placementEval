@@ -25,6 +25,7 @@ import com.agrelius.placementeval.scoring.WeightedScoringEngine;
 import com.agrelius.placementeval.scoring.WeightedScoringResult;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -263,7 +264,14 @@ public final class AssessmentExecutionService {
             List<AttemptResponse> responses
     ) {
         if (questions.isEmpty()) {
-            return new WeightedScoringResult(0.0, 0.0, 0.0, List.of(), List.of(), Map.of());
+            return new WeightedScoringResult(
+                    0.0,
+                    0.0,
+                    0.0,
+                    Collections.emptyList(),
+                    Collections.emptyList(),
+                    Collections.emptyMap()
+            );
         }
         try {
             return scoringEngine.evaluate(attemptId, questions, responses);

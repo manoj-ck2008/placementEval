@@ -10,12 +10,10 @@ import java.util.Objects;
  */
 public final class CountdownTimerThread extends Thread {
 
-    @FunctionalInterface
     public interface TickListener {
         void onTick(int remainingSeconds, int elapsedSeconds, TimerUrgencyState urgencyState);
     }
 
-    @FunctionalInterface
     public interface ExpirationListener {
         void onExpired(AssessmentTimeExpiredException expiredException);
     }

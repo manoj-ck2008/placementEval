@@ -2,6 +2,8 @@ package com.agrelius.placementeval.scoring;
 
 import com.agrelius.placementeval.domain.MasteryStatus;
 import com.agrelius.placementeval.domain.TopicDomain;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -23,7 +25,7 @@ public final class SolutionReviewFilter {
     ) {
         Objects.requireNonNull(entries, "entries must not be null");
         ReviewFilterMode effectiveMode = mode != null ? mode : ReviewFilterMode.ALL;
-        Set<TopicDomain> effectiveWeakTopics = weakTopics != null ? weakTopics : Set.of();
+        Set<TopicDomain> effectiveWeakTopics = weakTopics != null ? weakTopics : Collections.emptySet();
 
         LinkedList<ReviewEntry> buffer = new LinkedList<>(entries);
         Iterator<ReviewEntry> iterator = buffer.iterator();
@@ -33,14 +35,14 @@ public final class SolutionReviewFilter {
                 iterator.remove();
             }
         }
-        return List.copyOf(buffer);
+        return Collections.unmodifiableList(new ArrayList<>(buffer));
     }
 
     /**
      * Overloaded convenience method inferring weak topics from each entry's resolved MasteryStatus.
      */
     public List<ReviewEntry> filter(List<ReviewEntry> entries, ReviewFilterMode mode) {
-        return filter(entries, mode, Set.of());
+        return filter(entries, mode, Collections.emptySet());
     }
 
     private static boolean matches(ReviewEntry entry, ReviewFilterMode mode, Set<TopicDomain> weakTopics) {

@@ -7,7 +7,7 @@ import com.agrelius.placementeval.domain.TopicDomain;
 import com.agrelius.placementeval.domain.TopicMetric;
 import com.agrelius.placementeval.domain.WeightedGradable;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +31,7 @@ public final class TopicWeaknessAnalyzer {
             List<AssessmentQuestion> questions,
             List<AttemptResponse> evaluatedResponses
     ) {
-        return analyze(attemptId, questions, evaluatedResponses, Map.of());
+        return analyze(attemptId, questions, evaluatedResponses, Collections.emptyMap());
     }
 
     /**
@@ -52,8 +52,8 @@ public final class TopicWeaknessAnalyzer {
             questionById.put(question.id(), question);
         }
 
-        EnumMap<TopicDomain, Double> earnedByTopic = new EnumMap<>(TopicDomain.class);
-        EnumMap<TopicDomain, Double> maxByTopic = new EnumMap<>(TopicDomain.class);
+        HashMap<TopicDomain, Double> earnedByTopic = new HashMap<>();
+        HashMap<TopicDomain, Double> maxByTopic = new HashMap<>();
 
         for (AttemptResponse response : evaluatedResponses) {
             AssessmentQuestion question = questionById.get(response.questionId());
@@ -62,8 +62,8 @@ public final class TopicWeaknessAnalyzer {
             }
             TopicDomain topic = question.topicDomain();
             double max = response.maxWeight() > 0.0 ? response.maxWeight() : question.maxWeightedScore();
-            earnedByTopic.merge(topic, response.earnedWeight(), Double::sum);
-            maxByTopic.merge(topic, max, Double::sum);
+            addTopicScore(earnedByTopic, topic, response.earnedWeight());
+            addTopicScore(maxByTopic, topic, max);
         }
 
         HashMap<TopicDomain, TopicMetric> metricsByTopic = new HashMap<>();
@@ -73,11 +73,11 @@ public final class TopicWeaknessAnalyzer {
         PriorityQueue<RemediationAction> queue = new PriorityQueue<>();
 
         for (TopicDomain topic : TopicDomain.values()) {
-            double maxPoints = maxByTopic.getOrDefault(topic, 0.0);
+            double maxPoints = getDoubleOrDefault(maxByTopic, topic, 0.0);
             if (maxPoints <= 0.0) {
                 continue;
             }
-            double earnedPoints = earnedByTopic.getOrDefault(topic, 0.0);
+            double earnedPoints = getDoubleOrDefault(earnedByTopic, topic, 0.0);
             double accuracyPct = WeightedScoringEngine.clampPercentage((earnedPoints / maxPoints) * 100.0);
             MasteryStatus status = MasteryStatus.fromAccuracy(accuracyPct);
 
@@ -107,7 +107,7 @@ public final class TopicWeaknessAnalyzer {
             }
 
             double targetPct = customTargetByTopic != null
-                    ? customTargetByTopic.getOrDefault(topic, STRENGTH_TARGET_PCT)
+                    ? getDoubleOrDefault(customTargetByTopic, topic, STRENGTH_TARGET_PCT)
                     : STRENGTH_TARGET_PCT;
             if (accuracyPct < targetPct) {
                 queue.add(new RemediationAction(
@@ -147,5 +147,15 @@ public final class TopicWeaknessAnalyzer {
             default:
                 return "Apply ownership, reproducible root-cause debugging, and collaborative trade-offs.";
         }
+    }
+
+    private static void addTopicScore(Map<TopicDomain, Double> map, TopicDomain topic, double delta) {
+        Double existing = map.get(topic);
+        map.put(topic, existing != null ? existing + delta : delta);
+    }
+
+    private static double getDoubleOrDefault(Map<TopicDomain, Double> map, TopicDomain topic, double fallback) {
+        Double existing = map.get(topic);
+        return existing != null ? existing : fallback;
     }
 }

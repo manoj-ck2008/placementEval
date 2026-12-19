@@ -5,8 +5,8 @@ import com.agrelius.placementeval.domain.ReadinessBand;
 import com.agrelius.placementeval.domain.TopicDomain;
 import com.agrelius.placementeval.domain.TopicMetric;
 import com.agrelius.placementeval.domain.TraitAxis;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -68,17 +68,25 @@ public final class PlacementReadinessReport {
         this.passedBlueprintThreshold = passedBlueprintThreshold;
         this.topicMetrics = topicMetrics != null
                 ? Collections.unmodifiableMap(new HashMap<>(topicMetrics))
-                : Map.of();
-        this.strengths = strengths != null ? List.copyOf(strengths) : List.of();
-        this.developing = developing != null ? List.copyOf(developing) : List.of();
-        this.weaknesses = weaknesses != null ? List.copyOf(weaknesses) : List.of();
-        this.remediationRoadmap = remediationRoadmap != null ? List.copyOf(remediationRoadmap) : List.of();
+                : Collections.emptyMap();
+        this.strengths = strengths != null
+                ? Collections.unmodifiableList(new ArrayList<>(strengths))
+                : Collections.emptyList();
+        this.developing = developing != null
+                ? Collections.unmodifiableList(new ArrayList<>(developing))
+                : Collections.emptyList();
+        this.weaknesses = weaknesses != null
+                ? Collections.unmodifiableList(new ArrayList<>(weaknesses))
+                : Collections.emptyList();
+        this.remediationRoadmap = remediationRoadmap != null
+                ? Collections.unmodifiableList(new ArrayList<>(remediationRoadmap))
+                : Collections.emptyList();
         this.traitProfile = (traitProfile != null && !traitProfile.isEmpty())
-                ? Collections.unmodifiableMap(new EnumMap<>(traitProfile))
-                : Map.of();
+                ? Collections.unmodifiableMap(new HashMap<>(traitProfile))
+                : Collections.emptyMap();
         this.masteredTechStacks = masteredTechStacks != null
                 ? Collections.unmodifiableSet(new HashSet<>(masteredTechStacks))
-                : Set.of();
+                : Collections.emptySet();
         this.reviewEntries = reviewEntries != null ? new LinkedList<>(reviewEntries) : new LinkedList<>();
     }
 
