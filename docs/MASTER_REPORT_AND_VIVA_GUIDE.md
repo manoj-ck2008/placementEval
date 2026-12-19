@@ -2,8 +2,8 @@
 
 **Course Alignment:** BMSCE Semester 3 Object-Oriented Programming (`26CS3PCOOP`) & Object-Oriented Java Programming Lab (`26CS3PLOPL`)  
 **Platform:** Java 21 + JavaFX 21.0.5 + JDBC (H2 PostgreSQL Mode & Supabase PostgreSQL) + OpenPDF 2.0.3 + JUnit 5  
-**Target Branch:** `feat/syllabus-aligned`  
-**Verified Status:** 22 test suites, 78 tests passing (0 failures, 0 errors, 0 skipped), zero `-Xlint:unchecked` warnings  
+**Target Branch:** `feat/rubric-polish`  
+**Verified Status:** 22 test suites, 78 tests passing (0 failures, 0 errors, 0 skipped)  
 
 ---
 
@@ -47,8 +47,8 @@ Final-year and pre-final engineering students preparing for campus placements fa
 ### Project Snapshot
 | Metric / Component | Observed Value |
 | :--- | :--- |
-| Main source codebase (`src/main`) | 113 Java files (`20,381` lines) |
-| Test suite (`src/test`) | 23 Java files (`4,174` lines), JUnit Jupiter 5.11.3 |
+| Main source codebase (`src/main`) | 114 Java files (`19,936` lines) |
+| Test suite (`src/test`) | 23 Java files (`4,189` lines), JUnit Jupiter 5.11.3 |
 | Verified build & test run | 22 test suites, 78 tests passing, 0 failures, 0 errors, 0 skipped |
 | Relational tables + views (`V001`) | 12 core tables + `schema_migrations` + 3 SQL analytical views |
 | Seeded catalog (`V002` + `V003`) | 12 users, 61 questions (36 industry + 25 BMSCE OOP syllabus), 3 blueprints, 10 companies, 18 roles |
@@ -113,11 +113,11 @@ Think of the application like a five-story building where each floor has one cle
                         |                           |
                         v                           v
 +-------------------------------+   +-----------------------------------+
-| 4. Scoring, Concurrency & I/O |   | 5. JDBC Persistence Layer         |
+| 4. Scoring, Threads & I/O       |   | 5. JDBC Database Layer (`db.*`)   |
 |    scoring.* (PRI, TopicGap,  |   |    DatabaseConfig                 |
 |      PortfolioEvaluator)      |   |    JdbcConnectionPool (sync)      |
-|    concurrency.* (Timer &     |   |    SchemaMigrationRunner (V001..3) |
-|      AutosaveSyncThread)      |   |    PlacementRepository (interface) |
+|    threads.* (Timer &         |   |    SchemaMigrationRunner (V001..3)|
+|      AutosaveSyncThread)      |   |    interfaces.PlacementRepository |
 |    io.* (PDF, HTML, CSV,      |   |    JdbcPlacementRepository        |
 |      OfflineSnapshotStore)    |   +-----------------------------------+
 +-------------------------------+                   |
@@ -132,20 +132,23 @@ Think of the application like a five-story building where each floor has one cle
 
 ### Complete Package Inventory (`src/main/java/com/agrelius/placementeval`)
 1. **Root (`com.agrelius.placementeval`)**: `Launcher`, `MainApp` (contains `AppRuntime`).
-2. **`auth`**: `AuthService`, `PasswordHasher` (contains `HashedPassword`), `SessionContext`, `AuthenticationException`, `UnauthorizedRoleException`.
-3. **`cli`**: `CliArguments` (contains `LaunchMode` enum).
-4. **`concurrency`**: `AutosaveSnapshot`, `AutosaveSyncThread` (`SnapshotSink`, `ErrorHandler`), `CountdownTimerThread` (`TickListener`, `ExpirationListener`).
-5. **`domain`** (42 files):
-   * *Abstract/Interface root & question hierarchy*: `WeightedGradable`, `AssessmentQuestion`, `ObjectiveQuestion`, `RubricQuestion`, `MultipleChoiceQuestion`, `TrueFalseQuestion`, `FillInBlankQuestion`, `LikertAgreementQuestion`, `PersonalityTraitQuestion`, `BehavioralScenarioQuestion`, `TechStackCaseQuestion`.
-   * *Core entities*: `UserProfile`, `QuestionOption`, `AssessmentBlueprint`, `Attempt`, `AttemptResponse`, `TopicMetric`, `PortfolioArtifact`, `Company`, `CompanyRole`, `RoleTopicCutoff`.
-   * *Enums*: `CodedEnum`, `DifficultyTier`, `MasteryStatus`, `ProjectType`, `QuestionType`, `ReadinessBand`, `TimerUrgencyState`, `TopicDomain`, `TraitAxis`, `UserRole`.
-   * *Data structures & utilities*: `QuestionNavigationStack`, `RankedBucket`, `Result`, `Pair`, `StringNormalizer`, `ProofUrlValidator`.
-   * *Domain exceptions*: `AssessmentTimeExpiredException`, `DatabaseConnectionException`, `DuplicateAttemptException`, `InvalidRubricWeightException`, `PortfolioValidationException`.
-6. **`io`**: `ReportExporter` (interface), `HtmlCsvReportExporter`, `PdfReportExporter`, `OfflineSnapshotStore`, `ReportExportBundle`.
-7. **`persistence`**: `DatabaseConfig`, `JdbcConnectionPool`, `SchemaMigrationRunner`, `PlacementRepository` (interface), `JdbcPlacementRepository`, `LeaderboardEntry`, `CompanyRoleMatch`, `TopicCutoffGap`, `CohortTopicWeakness`.
-8. **`scoring`**: `WeightedScoringEngine`, `WeightedScoringResult`, `TopicWeaknessAnalyzer`, `TopicAnalysisResult`, `PortfolioEvaluator`, `PortfolioEvaluationSummary`, `CompositePriCalculator`, `PlacementReadinessReport`, `RemediationAction`, `ReviewEntry`, `ReviewFilterMode`, `SolutionReviewFilter`.
-9. **`service`**: `AssessmentExecutionService`, `CareerAndPortfolioService`, `AdminStudioService`, `PriSynchronizer`.
-10. **`ui.*`**:
+2. **`interfaces`** (4 files): `CodedEnum`, `WeightedGradable`, `PlacementRepository`, `ReportExporter`.
+3. **`exceptions`** (7 files): `AuthenticationException`, `UnauthorizedRoleException`, `AssessmentTimeExpiredException`, `DatabaseConnectionException`, `DuplicateAttemptException`, `InvalidRubricWeightException`, `PortfolioValidationException`.
+4. **`threads`** (3 files): `AutosaveSnapshot`, `AutosaveSyncThread` (`SnapshotSink`, `ErrorHandler`), `CountdownTimerThread` (`TickListener`, `ExpirationListener`).
+5. **`generics`** (3 files): `Pair<K, V>`, `RankedBucket<T extends Comparable<T>>`, `Result<T, E>`.
+6. **`collections`** (2 files): `QuestionNavigationStack`, `SolutionReviewFilter`.
+7. **`db`** (8 files): `DatabaseConfig`, `JdbcConnectionPool`, `SchemaMigrationRunner`, `JdbcPlacementRepository`, `LeaderboardEntry`, `CompanyRoleMatch`, `TopicCutoffGap`, `CohortTopicWeakness`.
+8. **`auth`** (3 files): `AuthService`, `PasswordHasher` (contains `HashedPassword`), `SessionContext`.
+9. **`cli`** (1 file): `CliArguments` (contains `LaunchMode` enum).
+10. **`domain`** (31 files):
+    * *Abstract root & question hierarchy*: `AssessmentQuestion`, `ObjectiveQuestion`, `RubricQuestion`, `MultipleChoiceQuestion`, `TrueFalseQuestion`, `FillInBlankQuestion`, `LikertAgreementQuestion`, `PersonalityTraitQuestion`, `BehavioralScenarioQuestion`, `TechStackCaseQuestion`.
+    * *Core entities*: `UserProfile`, `QuestionOption`, `AssessmentBlueprint`, `Attempt`, `AttemptResponse`, `TopicMetric`, `PortfolioArtifact`, `Company`, `CompanyRole`, `RoleTopicCutoff`.
+    * *Enums*: `DifficultyTier`, `MasteryStatus`, `ProjectType`, `QuestionType`, `ReadinessBand`, `TimerUrgencyState`, `TopicDomain`, `TraitAxis`, `UserRole`.
+    * *Utilities*: `StringNormalizer`, `ProofUrlValidator`.
+11. **`io`** (4 files): `HtmlCsvReportExporter`, `PdfReportExporter`, `OfflineSnapshotStore`, `ReportExportBundle`.
+12. **`scoring`** (11 files): `WeightedScoringEngine`, `WeightedScoringResult`, `TopicWeaknessAnalyzer`, `TopicAnalysisResult`, `PortfolioEvaluator`, `PortfolioEvaluationSummary`, `CompositePriCalculator`, `PlacementReadinessReport`, `RemediationAction`, `ReviewEntry`, `ReviewFilterMode`.
+13. **`service`** (4 files): `AssessmentExecutionService`, `CareerAndPortfolioService`, `AdminStudioService`, `PriSynchronizer`.
+14. **`ui.*`** (31 files):
     * `ui.shell`: `AppShell`
     * `ui.auth`: `LoginRegisterView`
     * `ui.dashboard`: `DashboardOverviewView`
@@ -159,7 +162,7 @@ Think of the application like a five-story building where each floor has one cle
     * `ui.admin`: `AdminStudioView`
     * `ui.nav`: `NavDestination`, `GooeyNavRail`, `GooeyTabStrip`, `GooeyMetaballLayer`
     * `ui.physics`: `SpringPhysicsEngine`, `GooeyCapsuleModel`
-    * `ui.components`: `FiveStatePane`, `MetricGaugeCard`, `TactileCopperButton`, `ToastBanner`
+    * `ui.components`: `FiveStatePane`, `MetricGaugeCard`, `TactileCopperButton`, `ToastBanner`, `UiFactory`
     * `ui.shader`: `AmbientObsidianBackdrop`, `RefractiveGlassPane`
     * `ui.theme`: `ObsidianCopperTokens`, `FontRegistry`, `VectorIcons`, `ConcentricRadius`
 
@@ -327,19 +330,19 @@ All throwables derive from `Throwable`:
 #### A. Multithreaded Programming (Threads, Priorities, Synchronization, `wait`/`notifyAll`, `join`)
 Java runs the UI on the **JavaFX Application Thread** (and main setup on the `main` thread). Long-running disk saves or countdown sleeps must **never** freeze the UI thread.
 
-1. **`CountdownTimerThread extends Thread` (`concurrency/CountdownTimerThread.java`):**
+1. **`CountdownTimerThread extends Thread` (`threads/CountdownTimerThread.java`):**
    * Priority set to `Thread.MAX_PRIORITY - 1` (`setDaemon(true)`) so countdown ticks remain responsive.
    * Synchronizes every read/write of `remainingSeconds`, `elapsedSeconds`, `paused`, `stopRequested`, and `expired` using an explicit monitor object `synchronized (stateLock)`.
    * Sleeps for `tickIntervalMillis`, computes `TimerUrgencyState` (`EMERALD` > 5 min, `AMBER` > 1 min, `CRIMSON` <= 1 min), invokes `TickListener.onTick(...)`, and at `0` instantiates and passes a checked `AssessmentTimeExpiredException` to `ExpirationListener` (which uses `Platform.runLater(...)` to auto-submit safely on the JavaFX UI thread!).
    * `stopAndJoin()` signals `stopRequested = true`, wakes locks with `stateLock.notifyAll()`, calls `interrupt()`, checks `isAlive()`, and blocks deterministically via `join(3000L)`.
 
-2. **`AutosaveSyncThread extends Thread` (`concurrency/AutosaveSyncThread.java`):**
+2. **`AutosaveSyncThread extends Thread` (`threads/AutosaveSyncThread.java`):**
    * Priority `Thread.NORM_PRIORITY - 1`, `setDaemon(true)`.
    * Implements a classic **Producer-Consumer pattern** using an `ArrayDeque<AutosaveSnapshot>` guarded by `synchronized (queueLock)`:
      * **Producer (UI/Session):** Calls `enqueue(AutosaveSnapshot)`, acquires `queueLock`, appends with `queue.addLast(snapshot)`, and wakes the sleeping worker with `queueLock.notifyAll()`.
      * **Consumer (`run()`):** Loops inside `synchronized (queueLock)`. Whenever `queue.isEmpty() && !stopRequested`, it calls `queueLock.wait()` (inside a `while` loop to guard against spurious wakeups!) releasing the monitor lock until new snapshots arrive. Once woken, it polls the snapshot, drops the lock before slow disk I/O (`persistenceSink.persist(next)`), and increments `processedCount`.
 
-3. **Synchronized JDBC Connection Pool (`persistence/JdbcConnectionPool.java`):**
+3. **Synchronized JDBC Connection Pool (`db/JdbcConnectionPool.java`):**
    * Uses `synchronized` on `borrow()`, `release(Connection)`, and `close()`, plus `wait(remaining)` and `notifyAll()` so concurrent threads safely share up to `maxPoolSize` connections without race conditions!
 
 #### B. File I/O Streams (`java.io`)
@@ -347,7 +350,7 @@ All file operations follow Unit 4 `java.io.File` and byte/character stream pipel
 * **`OfflineSnapshotStore` (`io/OfflineSnapshotStore.java`):** Binary serialization pipeline using `FileOutputStream` -> `BufferedOutputStream` -> `DataOutputStream` for writing and `FileInputStream` -> `BufferedInputStream` -> `DataInputStream` for reading. Writes a 4-byte magic header `"MPE1"`, format version `1`, `UUID` pairs as two `long`s (MSB/LSB), timestamps as `long` epoch millis, response counts (validated `0..10_000`), and per-response booleans/strings/doubles.
 * **`HtmlCsvReportExporter` (`io/HtmlCsvReportExporter.java`):** Builds HTML5 and RFC-4180 CSV content via `StringBuilder`, encodes as UTF-8 bytes, and flushes through `FileOutputStream` -> `BufferedOutputStream`.
 * **`PdfReportExporter` (`io/PdfReportExporter.java`):** Streams multi-page A4 OpenPDF `Document` output directly through `FileOutputStream` -> `BufferedOutputStream`.
-* **`DatabaseConfig.parseDotEnv(File)` (`persistence/DatabaseConfig.java`):** Reads `.env` line-by-line via `FileInputStream` -> `InputStreamReader(UTF-8)` -> `BufferedReader` (`readLine()`).
+* **`DatabaseConfig.parseDotEnv(File)` (`db/DatabaseConfig.java`):** Reads `.env` line-by-line via `FileInputStream` -> `InputStreamReader(UTF-8)` -> `BufferedReader` (`readLine()`).
 * **`Launcher.writeCrashLog(Throwable)` (`Launcher.java`):** Uses `File.mkdirs()` and `FileOutputStream` -> `OutputStreamWriter` -> `BufferedWriter` to write crash diagnostics to `~/.meridian-placement-eval/startup.log`.
 
 #### C. Enumerations (`enum`)
@@ -479,7 +482,7 @@ Java primitives cannot be placed inside generic collections like `List<Integer>`
 2. **`v_cohort_topic_weakness`**: Aggregates `AVG(accuracy_pct)`, `MIN`, `MAX`, `sample_count`, and `weakness_count` grouped by `(batch_code, topic_domain)`.
 3. **`v_company_role_catalog`**: Joins `companies` and `company_roles`.
 
-### JDBC Engineering Highlights (`persistence.*`)
+### JDBC Engineering Highlights (`db.*`)
 * **Dual Adapter Portability (`DatabaseConfig`):** Works out-of-the-box offline with embedded H2 in PostgreSQL compatibility mode (`MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH`), or connects online to Supabase PostgreSQL with mandatory `sslmode=require` verification.
 * **Connection Pooling (`JdbcConnectionPool`):** Thread-safe synchronized pool borrowing/returning `Connection`s, validating health with `isValid(2)` and `SELECT 1`, and rolling back dirty auto-commit state on `release`.
 * **Idempotent Schema Migrations (`SchemaMigrationRunner`):** Reads `V001`, `V002`, and `V003` SQL scripts from classpath resources, checks `DatabaseMetaData.getTables(...)`, computes SHA-256 checksums (`MessageDigest` + `HexFormat`), splits statements safely honoring quoted strings, and executes each migration inside an explicit JDBC transaction.
@@ -524,7 +527,7 @@ Every single concept taught across BMSCE's 14 Java Lab programs has a direct cou
 | **Lab 2** | `Book` class, constructors, overloaded `search()`, object arguments/returns, `static` counter | Overloaded methods in `CompositePriCalculator`, `TopicWeaknessAnalyzer`, `WeightedScoringEngine`; constructor chaining in all 7 question classes; `Result.map(...)` returning objects |
 | **Lab 3a** | Abstract class `EnergySource` + subclasses + dynamic method dispatch | `WeightedGradable` -> `AssessmentQuestion` (abstract) -> `ObjectiveQuestion`/`RubricQuestion` -> 7 concrete subclasses dispatched at runtime in `WeightedScoringEngine` |
 | **Lab 3b** | Interface + implementing classes + runtime polymorphism | `ReportExporter` interface implemented by `PdfReportExporter` & `HtmlCsvReportExporter`; polymorphic export in `AttemptHistoryView` |
-| **Lab 4** | Multiple packages (`transaction`, `reports`), access modifiers, importing packages | 10+ modular packages (`domain`, `auth`, `persistence`, `scoring`, `service`, `io`, `concurrency`, `cli`, `ui.*`); package-private `PriSynchronizer` |
+| **Lab 4** | Multiple packages (`transaction`, `reports`), access modifiers, importing packages | Rubric-aligned modular packages (`interfaces`, `exceptions`, `threads`, `generics`, `collections`, `db`, `domain`, `auth`, `scoring`, `service`, `io`, `cli`, `ui.*`); package-private `PriSynchronizer` |
 | **Lab 5** | Exception handling: invalid inputs, custom exception, multiple `catch`, `finally` | 7 custom exceptions (`InvalidRubricWeightException`, `AssessmentTimeExpiredException`, `PortfolioValidationException`, etc.), ordered `catch` blocks, `finally` connection release & password clearing |
 | **Lab 8** | String handling: `length`, `substring`, `indexOf`, `equalsIgnoreCase`, `toLowerCase`, `startsWith`, `endsWith`, `replace`, `trim` | `StringNormalizer` (`charAt`, `getChars`, `substring`, `indexOf`, `compareTo`, `StringBuilder`), `ProofUrlValidator` (scheme & host parsing), `AuthService` (email validation) |
 | **Lab 9** | Multithreaded reservation race-condition prevention via `synchronized`, `wait`/`notify`, `join` | `JdbcConnectionPool` (`synchronized` + `wait` + `notifyAll`), `AutosaveSyncThread` (`synchronized` queue + `wait`/`notifyAll`), `CountdownTimerThread` (`synchronized` + `isAlive` + `join`) |
@@ -554,7 +557,7 @@ Use this checklist directly against `final java aat rubrics and week wise plan.d
 | **3. JavaFX / Swing GUI Implementation** | 6 | 27 JavaFX classes across 10 full interactive views, `TableView` data bindings, input validation, `FiveStatePane` empty/loading/error/populated UX, toast notifications, RK4 spring animations, and live countdown colors. |
 | **4. JDBC & Database Implementation** | 6 | 12 normalized tables + 3 SQL analytical views (`DENSE_RANK()`, `ROW_NUMBER()`, cohort aggregations); thread-safe `JdbcConnectionPool`; idempotent SHA-256 `SchemaMigrationRunner`; 100% SQL-injection-safe `PreparedStatement` CRUD & atomic `commit()`/`rollback()` transactions supporting both H2 offline and Supabase PostgreSQL. |
 | **5. Advanced Java Features & Exception Handling** | 4 | Comprehensive Collections (`ArrayList`, `LinkedList`+`Iterator`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `TreeSet`, `PriorityQueue`, `ArrayDeque`), bounded Generics (`RankedBucket`, `Result`, `Pair`), 9 Enums, Unit 4 `File` buffered/binary streams, 7 custom exceptions, and synchronized multithreading (`CountdownTimerThread`, `AutosaveSyncThread`). |
-| **6. Teamwork & Collaboration** | 3 | Clear separation across modules (`domain`, `persistence`, `scoring`, `service`, `io`, `concurrency`, `ui.*`, `test`) enabling clean multi-member ownership during presentation. |
+| **6. Teamwork & Collaboration** | 3 | Clear separation across rubric-aligned packages (`interfaces`, `exceptions`, `threads`, `generics`, `collections`, `db`, `domain`, `scoring`, `service`, `io`, `ui.*`, `test`) enabling clean multi-member ownership during presentation. |
 | **7. Presentation & Demonstration** | 3 | Built-in Demo Student / Demo Evaluator buttons, **Fast-Demo Timer (01:05)** to show live timer urgency + auto-submit in seconds, real-time PRI updates when verifying portfolio projects, and instant PDF/HTML/CSV/snapshot export. |
 | **8. Report & Documentation** | 4 | Full schema scripts (`V001`, `V002`, `V003`), architecture diagrams (`docs/ARCHITECTURE_DIAGRAMS.md`), ADRs (`docs/adr/`), and this complete Master Technical & Viva Guide (`docs/MASTER_REPORT_AND_VIVA_GUIDE.md`). |
 | **Total** | **40** | **All technical criteria mapped to runnable, tested code.** |
@@ -566,7 +569,7 @@ Use this checklist directly against `final java aat rubrics and week wise plan.d
 Follow this sequence during your final AAT presentation so the examiner sees every rubric requirement in action without delays:
 
 1. **Minute 0:00 - 1:00 | Problem & Architecture:**
-   * State the 3 placement problems solved (topic-blind scores, unverified portfolios, unknown company cutoff gaps) and briefly show the layered package diagram (`domain` -> `persistence` -> `scoring` -> `service` -> `ui`).
+   * State the 3 placement problems solved (topic-blind scores, unverified portfolios, unknown company cutoff gaps) and briefly show the layered package diagram (`domain` -> `db` -> `scoring` -> `service` -> `ui`).
 2. **Minute 1:00 - 2:00 | Candidate Sign-In & Readiness Hub:**
    * Click **Demo Student** (`aarav.sharma@meridian.edu` / `CS2026-001`) on `LoginRegisterView`.
    * Point out PBKDF2 hashed login, `DashboardOverviewView` gauges, latest PRI (`76.08` Placement Ready), and Top Company Matches.

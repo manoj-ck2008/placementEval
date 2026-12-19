@@ -3,7 +3,7 @@
 ![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk)
 ![JavaFX 21](https://img.shields.io/badge/JavaFX-21-4285F4)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2F%20H2-JDBC-336791?logo=postgresql)
-![Tests](https://img.shields.io/badge/JUnit%205-81%20Tests%20Passing-success)
+![Tests](https://img.shields.io/badge/JUnit%205-78%20Tests%20Passing-success)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 **Meridian Placement Eval** (`com.agrelius.placementeval`) is a standalone **Java 21 + JavaFX 21** desktop readiness evaluation platform backed by **Supabase PostgreSQL** via raw JDBC, with a zero-credential **H2 `MODE=PostgreSQL`** offline adapter.
@@ -26,10 +26,21 @@ It unifies a timed 7-format polymorphic technical and behavioral assessment engi
 ## Tech Stack & Architecture
 
 - **Language & Runtime**: Java 21 (Adoptium JDK 21), Gradle 9.4.1 (`java` + `application` plugins)
-- **Desktop UI**: OpenJFX 21 (`javafx-base`, `javafx-graphics`, `javafx-controls`, `javafx-swing`) with pure Java `PixelBuffer<IntBuffer>` 3-tap Snell RGB refraction (`RefractiveGlassPane`), RK4 damped harmonic springs (`SpringPhysicsEngine`), analytic 2D metaball navigation (`GooeyCapsuleModel`, `GooeyNavRail`, `GooeyTabStrip`), `SVGPath` glyphs (`VectorIcons`), and bundled SIL-OFL `Fraunces`, `Manrope`, and `JetBrains Mono` fonts
-- **Persistence**: Raw JDBC (`PlacementRepository` / `JdbcPlacementRepository`), `JdbcConnectionPool`, and `SchemaMigrationRunner` (`DatabaseMetaData`) targeting Supabase PostgreSQL (`org.postgresql:postgresql:42.7.4`) and embedded H2 (`com.h2database:h2:2.3.232`)
+- **Desktop UI**: OpenJFX 21 (`javafx-base`, `javafx-graphics`, `javafx-controls`, `javafx-swing`) with pure JavaFX Obsidian Copper styling (`RefractiveGlassPane`, `obsidian-copper.css`), damped harmonic spring animations (`SpringPhysicsEngine`), sliding capsule navigation (`GooeyCapsuleModel`, `GooeyNavRail`, `GooeyTabStrip`), shared layout helpers (`UiFactory`), `SVGPath` glyphs (`VectorIcons`), and bundled SIL-OFL `Fraunces`, `Manrope`, and `JetBrains Mono` fonts
+- **Persistence**: Raw JDBC (`interfaces.PlacementRepository` / `db.JdbcPlacementRepository`), synchronized `db.JdbcConnectionPool`, and `db.SchemaMigrationRunner` (`DatabaseMetaData`) targeting Supabase PostgreSQL (`org.postgresql:postgresql:42.7.4`) and embedded H2 (`com.h2database:h2:2.3.232`)
 - **Documents**: OpenPDF (`com.github.librepdf:openpdf:2.0.3`)
-- **Testing**: JUnit 5 (`org.junit.jupiter:junit-jupiter:5.11.3`), 81 tests across 22 suites verified passing
+- **Testing**: JUnit 5 (`org.junit.jupiter:junit-jupiter:5.11.3`), 78 tests across 22 suites verified passing
+
+## Rubric-Aligned Package Layout (`src/main/java/com/agrelius/placementeval`)
+
+- `interfaces/` : `CodedEnum`, `WeightedGradable`, `PlacementRepository`, `ReportExporter`
+- `exceptions/` : All 7 custom checked/unchecked exceptions
+- `threads/` : `CountdownTimerThread`, `AutosaveSyncThread`, `AutosaveSnapshot`
+- `generics/` : `Pair<K, V>`, `RankedBucket<T extends Comparable<T>>`, `Result<T, E>`
+- `collections/` : `QuestionNavigationStack`, `SolutionReviewFilter`
+- `db/` : `DatabaseConfig`, `JdbcConnectionPool`, `SchemaMigrationRunner`, `JdbcPlacementRepository`, analytical row DTOs
+- `domain/` : Entities, enums, and the 7-class polymorphic `AssessmentQuestion` hierarchy
+- `scoring/`, `service/`, `auth/`, `cli/`, `io/`, `ui/` : Scoring engine, services, PBKDF2/RBAC auth, CLI parser, buffered streams, and JavaFX 21 desktop UI (`ui/components/UiFactory.java`)
 
 See [docs/ARCHITECTURE_DIAGRAMS.md](docs/ARCHITECTURE_DIAGRAMS.md) for system diagrams and the relational ER schema.
 
@@ -72,7 +83,7 @@ SUPABASE_DB_PASSWORD=<your-supabase-db-password>
 ## Verification & Packaging Commands
 
 ```powershell
-# Run full JUnit 5 test suite (81 tests across 22 suites)
+# Run full JUnit 5 test suite (78 tests across 22 suites)
 .\gradlew.bat test
 
 # Assemble standalone distribution archive
