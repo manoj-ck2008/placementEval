@@ -19,6 +19,7 @@ import com.agrelius.placementeval.service.CareerAndPortfolioService;
 import com.agrelius.placementeval.ui.components.MetricGaugeCard;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
 import com.agrelius.placementeval.ui.components.ToastBanner;
+import com.agrelius.placementeval.ui.components.UiFactory;
 import com.agrelius.placementeval.ui.shader.AmbientObsidianBackdrop;
 import com.agrelius.placementeval.ui.shader.RefractiveGlassPane;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
@@ -35,11 +36,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.TreeMap;
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -260,35 +259,16 @@ public final class AttemptHistoryView extends VBox {
         historyTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         historyTable.setPrefHeight(240);
 
-        TableColumn<Attempt, String> tsCol = new TableColumn<>("Submitted At");
-        tsCol.setCellValueFactory(c -> {
-            Instant ts = c.getValue().submittedAt() != null ? c.getValue().submittedAt() : c.getValue().startedAt();
-            return new ReadOnlyStringWrapper(DATE_FORMATTER.format(ts));
-        });
-
-        TableColumn<Attempt, String> modeCol = new TableColumn<>("Submission");
-        modeCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                c.getValue().autoSubmitted() ? "Auto-Submitted" : "Manual Submit"));
-
-        TableColumn<Attempt, String> elapsedCol = new TableColumn<>("Elapsed");
-        elapsedCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(formatDuration(c.getValue().elapsedSeconds())));
-
-        TableColumn<Attempt, String> testCol = new TableColumn<>("Test %");
-        testCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                String.format(Locale.ROOT, "%.1f%%", c.getValue().testScorePct())));
-
-        TableColumn<Attempt, String> pfCol = new TableColumn<>("Portfolio %");
-        pfCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                String.format(Locale.ROOT, "%.1f%%", c.getValue().portfolioScorePct())));
-
-        TableColumn<Attempt, String> priCol = new TableColumn<>("Composite PRI");
-        priCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                String.format(Locale.ROOT, "%.2f", c.getValue().compositePri())));
-
-        TableColumn<Attempt, String> bandCol = new TableColumn<>("Readiness Band");
-        bandCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().readinessBand().displayName()));
-
-        historyTable.getColumns().addAll(Arrays.asList(tsCol, modeCol, elapsedCol, testCol, pfCol, priCol, bandCol));
+        historyTable.getColumns().addAll(Arrays.asList(
+                UiFactory.column("Submitted At", a -> DATE_FORMATTER.format(
+                        a.submittedAt() != null ? a.submittedAt() : a.startedAt()), 150),
+                UiFactory.column("Submission", a -> a.autoSubmitted() ? "Auto-Submitted" : "Manual Submit", 115),
+                UiFactory.column("Elapsed", a -> formatDuration(a.elapsedSeconds()), 80),
+                UiFactory.column("Test %", a -> String.format(Locale.ROOT, "%.1f%%", a.testScorePct()), 80),
+                UiFactory.column("Portfolio %", a -> String.format(Locale.ROOT, "%.1f%%", a.portfolioScorePct()), 90),
+                UiFactory.column("Composite PRI", a -> String.format(Locale.ROOT, "%.2f", a.compositePri()), 105),
+                UiFactory.column("Readiness Band", a -> a.readinessBand().displayName(), 135)
+        ));
         historyTable.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
                 selectAttempt(newV);

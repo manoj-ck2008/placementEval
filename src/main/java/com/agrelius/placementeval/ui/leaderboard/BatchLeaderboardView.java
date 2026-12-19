@@ -3,6 +3,7 @@ package com.agrelius.placementeval.ui.leaderboard;
 import com.agrelius.placementeval.persistence.LeaderboardEntry;
 import com.agrelius.placementeval.service.CareerAndPortfolioService;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
+import com.agrelius.placementeval.ui.components.UiFactory;
 import com.agrelius.placementeval.ui.shader.AmbientObsidianBackdrop;
 import com.agrelius.placementeval.ui.shader.RefractiveGlassPane;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
@@ -17,7 +18,6 @@ import java.util.Objects;
 import java.util.TreeSet;
 import java.util.UUID;
 import javafx.beans.property.ReadOnlyObjectWrapper;
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.ComboBox;
@@ -213,42 +213,35 @@ public final class BatchLeaderboardView extends VBox {
     private void configureTable() {
         tableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        TableColumn<LeaderboardEntry, String> rankCol = new TableColumn<>("Rank");
-        rankCol.setCellValueFactory(c -> new ReadOnlyStringWrapper("#" + c.getValue().batchRank()));
+        TableColumn<LeaderboardEntry, String> rankCol = UiFactory.column("Rank", e -> "#" + e.batchRank(), 70);
         rankCol.setCellFactory(col -> monoCell(ObsidianCopperTokens.COPPER_HIGHLIGHT));
         rankCol.setMaxWidth(90);
 
-        TableColumn<LeaderboardEntry, String> rollCol = new TableColumn<>("Roll No");
-        rollCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().rollNumber()));
+        TableColumn<LeaderboardEntry, String> rollCol = UiFactory.column("Roll No", e -> e.rollNumber(), 110);
         rollCol.setCellFactory(col -> monoCell(ObsidianCopperTokens.TEXT_IVORY));
 
-        TableColumn<LeaderboardEntry, String> nameCol = new TableColumn<>("Candidate");
-        nameCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                c.getValue().fullName() + (c.getValue().userId().equals(activeUserId) ? " (You)" : "")));
+        TableColumn<LeaderboardEntry, String> nameCol = UiFactory.column("Candidate",
+                e -> e.fullName() + (e.userId().equals(activeUserId) ? " (You)" : ""), 180);
 
-        TableColumn<LeaderboardEntry, String> batchCol = new TableColumn<>("Batch");
-        batchCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().batchCode()));
+        TableColumn<LeaderboardEntry, String> batchCol = UiFactory.column("Batch", e -> e.batchCode(), 95);
 
-        TableColumn<LeaderboardEntry, String> testCol = new TableColumn<>("Test %");
-        testCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                String.format(Locale.ROOT, "%.1f%%", c.getValue().testScorePct())));
+        TableColumn<LeaderboardEntry, String> testCol = UiFactory.column("Test %",
+                e -> String.format(Locale.ROOT, "%.1f%%", e.testScorePct()), 85);
         testCol.setCellFactory(col -> monoCell(ObsidianCopperTokens.TEXT_IVORY));
 
-        TableColumn<LeaderboardEntry, String> portfolioCol = new TableColumn<>("Portfolio %");
-        portfolioCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                String.format(Locale.ROOT, "%.1f%%", c.getValue().portfolioScorePct())));
+        TableColumn<LeaderboardEntry, String> portfolioCol = UiFactory.column("Portfolio %",
+                e -> String.format(Locale.ROOT, "%.1f%%", e.portfolioScorePct()), 95);
         portfolioCol.setCellFactory(col -> monoCell(ObsidianCopperTokens.TEXT_IVORY));
 
-        TableColumn<LeaderboardEntry, String> priCol = new TableColumn<>("Composite PRI");
-        priCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                String.format(Locale.ROOT, "%.2f", c.getValue().compositePri())));
+        TableColumn<LeaderboardEntry, String> priCol = UiFactory.column("Composite PRI",
+                e -> String.format(Locale.ROOT, "%.2f", e.compositePri()), 110);
         priCol.setCellFactory(col -> monoCell(ObsidianCopperTokens.COPPER_HIGHLIGHT));
 
         TableColumn<LeaderboardEntry, Integer> verifiedCol = new TableColumn<>("Verified Proofs");
         verifiedCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().verifiedProjectCount()));
 
-        TableColumn<LeaderboardEntry, String> bandCol = new TableColumn<>("Readiness Band");
-        bandCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().readinessBand().displayName()));
+        TableColumn<LeaderboardEntry, String> bandCol = UiFactory.column("Readiness Band",
+                e -> e.readinessBand().displayName(), 135);
 
         tableView.getColumns().addAll(Arrays.asList(
                 rankCol, rollCol, nameCol, batchCol, testCol, portfolioCol, priCol, verifiedCol, bandCol

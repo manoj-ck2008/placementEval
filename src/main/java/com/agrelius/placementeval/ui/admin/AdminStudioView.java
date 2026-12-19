@@ -22,6 +22,7 @@ import com.agrelius.placementeval.ui.components.FiveStatePane;
 import com.agrelius.placementeval.ui.components.MetricGaugeCard;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
 import com.agrelius.placementeval.ui.components.ToastBanner;
+import com.agrelius.placementeval.ui.components.UiFactory;
 import com.agrelius.placementeval.ui.nav.GooeyTabStrip;
 import com.agrelius.placementeval.ui.shader.AmbientObsidianBackdrop;
 import com.agrelius.placementeval.ui.shader.RefractiveGlassPane;
@@ -36,7 +37,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -58,7 +58,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.FontWeight;
-import javafx.util.StringConverter;
 
 /**
  * Evaluator-guarded Admin Studio providing 5 GooeyTabStrip sub-tabs:
@@ -523,40 +522,16 @@ public class AdminStudioView extends StackPane {
         for (QuestionType t : QuestionType.values()) {
             qTypeFilter.getItems().add(t.name());
         }
-        qTypeFilter.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(String v) {
-                if (v == null || "ALL".equals(v)) {
-                    return "All Question Formats";
-                }
-                return QuestionType.valueOf(v).displayName();
-            }
-
-            @Override
-            public String fromString(String s) {
-                return "ALL";
-            }
-        });
+        qTypeFilter.setConverter(UiFactory.displayConverter(v ->
+                v == null || "ALL".equals(v) ? "All Question Formats" : QuestionType.valueOf(v).displayName()));
         qTypeFilter.setValue("ALL");
 
         qTopicFilter.getItems().setAll("ALL");
         for (TopicDomain d : TopicDomain.values()) {
             qTopicFilter.getItems().add(d.name());
         }
-        qTopicFilter.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(String v) {
-                if (v == null || "ALL".equals(v)) {
-                    return "All Topic Domains";
-                }
-                return TopicDomain.valueOf(v).displayName();
-            }
-
-            @Override
-            public String fromString(String s) {
-                return "ALL";
-            }
-        });
+        qTopicFilter.setConverter(UiFactory.displayConverter(v ->
+                v == null || "ALL".equals(v) ? "All Topic Domains" : TopicDomain.valueOf(v).displayName()));
         qTopicFilter.setValue("ALL");
 
         TactileCopperButton filterBtn = new TactileCopperButton("Apply Filter", VectorIcons.IconId.FILTER, TactileCopperButton.Variant.SECONDARY_GLASS);
@@ -568,19 +543,14 @@ public class AdminStudioView extends StackPane {
 
         questionTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         questionTable.getColumns().clear();
-        TableColumn<AssessmentQuestion, String> qTypeCol = col("Type", q -> q.questionType().displayName(), 110);
-        qTypeCol.setMinWidth(78);
-        TableColumn<AssessmentQuestion, String> qTopicCol = col("Topic", q -> q.topicDomain().displayName(), 118);
-        qTopicCol.setMinWidth(82);
-        TableColumn<AssessmentQuestion, String> qTierCol = col("Tier", q -> formatEnumName(q.difficultyTier().name()), 64);
-        qTierCol.setMinWidth(58);
-        TableColumn<AssessmentQuestion, String> qWtCol = col("Wt", q -> String.format("%.1f", q.baseWeight()), 52);
-        qWtCol.setMinWidth(48);
-        TableColumn<AssessmentQuestion, String> qActCol = col("Active", q -> q.active() ? "Yes" : "No", 60);
-        qActCol.setMinWidth(56);
-        TableColumn<AssessmentQuestion, String> qPromptCol = col("Prompt", q -> q.prompt(), 240);
-        qPromptCol.setMinWidth(85);
-        questionTable.getColumns().addAll(Arrays.asList(qTypeCol, qTopicCol, qTierCol, qWtCol, qActCol, qPromptCol));
+        questionTable.getColumns().addAll(Arrays.asList(
+                UiFactory.column("Type", q -> q.questionType().displayName(), 110, 78),
+                UiFactory.column("Topic", q -> q.topicDomain().displayName(), 118, 82),
+                UiFactory.column("Tier", q -> UiFactory.formatEnumName(q.difficultyTier().name()), 64, 58),
+                UiFactory.column("Wt", q -> String.format("%.1f", q.baseWeight()), 52, 48),
+                UiFactory.column("Active", q -> q.active() ? "Yes" : "No", 60, 56),
+                UiFactory.column("Prompt", q -> q.prompt(), 240, 85)
+        ));
         questionTable.setItems(FXCollections.observableArrayList(filteredQuestions));
         questionTable.getSelectionModel().selectedItemProperty().addListener((obs, oldV, sel) -> populateQuestionEditor(sel));
 
@@ -589,10 +559,7 @@ public class AdminStudioView extends StackPane {
         HBox.setHgrow(left, Priority.ALWAYS);
 
         VBox editor = buildQuestionEditorPane();
-        ScrollPane editorScroll = new ScrollPane(editor);
-        editorScroll.setFitToWidth(true);
-        editorScroll.setPrefWidth(455);
-        editorScroll.setMinWidth(340);
+        ScrollPane editorScroll = UiFactory.sideEditorScroll(editor, 455, 340);
 
         HBox split = new HBox(16, left, editorScroll);
         VBox.setVgrow(split, Priority.ALWAYS);
@@ -607,12 +574,9 @@ public class AdminStudioView extends StackPane {
         hdr.setFont(FontRegistry.display(17.0, FontWeight.SEMI_BOLD));
         hdr.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_IVORY));
 
-        qTypeBox.setConverter(displayConverter(t -> t.displayName()));
-        qTopicBox.setConverter(displayConverter(t -> t.displayName()));
-        qDifficultyBox.setConverter(displayConverter(d -> formatEnumName(d.name())));
-        qTypeBox.setMaxWidth(Double.MAX_VALUE);
-        qTopicBox.setMaxWidth(Double.MAX_VALUE);
-        qDifficultyBox.setMaxWidth(Double.MAX_VALUE);
+        UiFactory.configureCombo(qTypeBox, t -> t.displayName());
+        UiFactory.configureCombo(qTopicBox, t -> t.displayName());
+        UiFactory.configureCombo(qDifficultyBox, d -> UiFactory.formatEnumName(d.name()));
         qStackField.setMaxWidth(Double.MAX_VALUE);
         qTypeBox.setValue(QuestionType.MULTIPLE_CHOICE);
         qTopicBox.setValue(TopicDomain.DSA);
@@ -666,17 +630,17 @@ public class AdminStudioView extends StackPane {
         HBox.setHgrow(qDifficultyBox, Priority.ALWAYS);
         HBox.setHgrow(qStackField, Priority.ALWAYS);
         HBox meta2 = new HBox(8, qDifficultyBox, qStackField);
-        VBox wBox = labeled("Weight", qWeightField);
-        VBox pBox = labeled("Penalty", qPenaltyField);
+        VBox wBox = UiFactory.labeled("Weight", qWeightField);
+        VBox pBox = UiFactory.labeled("Penalty", qPenaltyField);
         HBox.setHgrow(wBox, Priority.ALWAYS);
         HBox.setHgrow(pBox, Priority.ALWAYS);
         HBox weights = new HBox(8, wBox, pBox);
 
         box.getChildren().addAll(
                 hdr, meta1, meta2, weights,
-                labeled("Prompt", qPromptArea),
-                labeled("Accepted Answer (Fill-in-Blank)", qAcceptedAnswerField),
-                labeled("Rationale / Explanation", qExplanationArea),
+                UiFactory.labeled("Prompt", qPromptArea),
+                UiFactory.labeled("Accepted Answer (Fill-in-Blank)", qAcceptedAnswerField),
+                UiFactory.labeled("Rationale / Explanation", qExplanationArea),
                 qActiveCheck,
                 new Label("Options (Label / Text / Weight 0..1 / Trait / Optimal)"),
                 optionsBox,
@@ -762,20 +726,13 @@ public class AdminStudioView extends StackPane {
     private Node buildBlueprintsTab() {
         blueprintTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         blueprintTable.getColumns().clear();
-        TableColumn<AssessmentBlueprint, String> bpTitleCol = col("Title", b -> b.title(), 190);
-        bpTitleCol.setMinWidth(90);
-        TableColumn<AssessmentBlueprint, String> bpDurCol = col("Duration", b -> (b.durationSeconds() / 60) + "m", 74);
-        bpDurCol.setMinWidth(66);
-        TableColumn<AssessmentBlueprint, String> bpSplitCol = col("Split", b -> String.format("%.0f/%.0f%%", b.testWeightPct(), b.portfolioWeightPct()), 76);
-        bpSplitCol.setMinWidth(64);
-        TableColumn<AssessmentBlueprint, String> bpPriCol = col("Pass PRI", b -> String.format("%.1f", b.passingPri()), 72);
-        bpPriCol.setMinWidth(64);
-        TableColumn<AssessmentBlueprint, String> bpItemsCol = col("Items", b -> String.valueOf(b.questionIds().size()), 56);
-        bpItemsCol.setMinWidth(48);
-        TableColumn<AssessmentBlueprint, String> bpPubCol = col("Status", b -> b.published() ? "Live" : "Draft", 64);
-        bpPubCol.setMinWidth(54);
         blueprintTable.getColumns().addAll(Arrays.asList(
-                bpTitleCol, bpDurCol, bpSplitCol, bpPriCol, bpItemsCol, bpPubCol
+                UiFactory.column("Title", b -> b.title(), 190, 90),
+                UiFactory.column("Duration", b -> (b.durationSeconds() / 60) + "m", 74, 66),
+                UiFactory.column("Split", b -> String.format("%.0f/%.0f%%", b.testWeightPct(), b.portfolioWeightPct()), 76, 64),
+                UiFactory.column("Pass PRI", b -> String.format("%.1f", b.passingPri()), 72, 64),
+                UiFactory.column("Items", b -> String.valueOf(b.questionIds().size()), 56, 48),
+                UiFactory.column("Status", b -> b.published() ? "Live" : "Draft", 64, 54)
         ));
         blueprintTable.setItems(FXCollections.observableArrayList(allBlueprints));
         blueprintTable.getSelectionModel().selectedItemProperty().addListener((obs, o, bp) -> populateBlueprintEditor(bp));
@@ -807,14 +764,11 @@ public class AdminStudioView extends StackPane {
         qChecksScroll.setMinHeight(120);
         qChecksScroll.setFitToWidth(true);
 
-        TactileCopperButton newBtn = new TactileCopperButton("New", VectorIcons.IconId.PLUS, TactileCopperButton.Variant.GHOST);
-        newBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton newBtn = UiFactory.actionButton("New", VectorIcons.IconId.PLUS, TactileCopperButton.Variant.GHOST);
         newBtn.setOnAction(e -> clearBlueprintEditor(updateSplitBadge));
-        TactileCopperButton saveBtn = new TactileCopperButton("Save Blueprint", VectorIcons.IconId.CHECK);
-        saveBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton saveBtn = UiFactory.actionButton("Save Blueprint", VectorIcons.IconId.CHECK, TactileCopperButton.Variant.PRIMARY_COPPER);
         saveBtn.setOnAction(e -> handleSaveBlueprintFromUi());
-        TactileCopperButton delBtn = new TactileCopperButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
-        delBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton delBtn = UiFactory.actionButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
         delBtn.setOnAction(e -> {
             if (editingBlueprintId != null) {
                 deleteBlueprint(editingBlueprintId);
@@ -824,17 +778,17 @@ public class AdminStudioView extends StackPane {
         });
 
         FlowPane bpActions = new FlowPane(8, 8, newBtn, saveBtn, delBtn);
-        VBox durBox = labeled("Duration (sec)", bpDurationField);
-        VBox priBox = labeled("Passing PRI", bpPassingPriField);
-        VBox testBox = labeled("Test %", bpTestWeightField);
-        VBox pfBox = labeled("Portfolio %", bpPortfolioWeightField);
+        VBox durBox = UiFactory.labeled("Duration (sec)", bpDurationField);
+        VBox priBox = UiFactory.labeled("Passing PRI", bpPassingPriField);
+        VBox testBox = UiFactory.labeled("Test %", bpTestWeightField);
+        VBox pfBox = UiFactory.labeled("Portfolio %", bpPortfolioWeightField);
         VBox[] splitFields = { durBox, priBox, testBox, pfBox };
         for (VBox f : splitFields) {
             HBox.setHgrow(f, Priority.ALWAYS);
         }
         VBox editor = new VBox(10,
-                labeled("Blueprint Title", bpTitleField),
-                labeled("Description", bpDescArea),
+                UiFactory.labeled("Blueprint Title", bpTitleField),
+                UiFactory.labeled("Description", bpDescArea),
                 new HBox(8, durBox, priBox),
                 new HBox(8, testBox, pfBox),
                 bpWeightStatus,
@@ -845,10 +799,7 @@ public class AdminStudioView extends StackPane {
         );
         editor.getStyleClass().add("obsidian-card");
 
-        ScrollPane editorScroll = new ScrollPane(editor);
-        editorScroll.setFitToWidth(true);
-        editorScroll.setPrefWidth(420);
-        editorScroll.setMinWidth(350);
+        ScrollPane editorScroll = UiFactory.sideEditorScroll(editor, 420, 350);
 
         HBox layout = new HBox(16, blueprintTable, editorScroll);
         return layout;
@@ -881,7 +832,7 @@ public class AdminStudioView extends StackPane {
         bpQuestionSelectorBox.getChildren().clear();
         bpQuestionChecks.clear();
         for (AssessmentQuestion q : allQuestions) {
-            CheckBox cb = new CheckBox("[" + q.topicDomain().name() + "] " + truncate(q.prompt(), 42));
+            CheckBox cb = new CheckBox("[" + q.topicDomain().name() + "] " + UiFactory.truncate(q.prompt(), 42));
             cb.setUserData(q.id());
             cb.setSelected(prevSelected.contains(q.id()));
             bpQuestionChecks.add(cb);
@@ -945,10 +896,11 @@ public class AdminStudioView extends StackPane {
     private Node buildCompanyCutoffsTab() {
         companyTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         companyTable.getColumns().clear();
-        TableColumn<Company, String> compNameCol = col("Company", c -> c.name(), 165);
-        TableColumn<Company, String> compTierCol = col("Tier", c -> formatEnumName(c.tier()), 115);
-        TableColumn<Company, String> compIndCol = col("Industry", c -> c.industry(), 150);
-        companyTable.getColumns().addAll(Arrays.asList(compNameCol, compTierCol, compIndCol));
+        companyTable.getColumns().addAll(Arrays.asList(
+                UiFactory.column("Company", c -> c.name(), 165),
+                UiFactory.column("Tier", c -> UiFactory.formatEnumName(c.tier()), 115),
+                UiFactory.column("Industry", c -> c.industry(), 150)
+        ));
         companyTable.setItems(FXCollections.observableArrayList(allCompanies));
         companyTable.getSelectionModel().selectedItemProperty().addListener((o, oldV, c) -> {
             if (c != null) {
@@ -964,26 +916,21 @@ public class AdminStudioView extends StackPane {
 
         roleTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         roleTable.getColumns().clear();
-        TableColumn<CompanyRole, String> roleTitleCol = col("Role Title", r -> r.roleTitle(), 185);
-        roleTitleCol.setMinWidth(110);
-        TableColumn<CompanyRole, String> rolePriCol = col("Min PRI", r -> String.format("%.1f", r.minPri()), 74);
-        rolePriCol.setMinWidth(70);
-        TableColumn<CompanyRole, String> roleCgpaCol = col("Min CGPA", r -> String.format("%.2f", r.minCgpa()), 86);
-        roleCgpaCol.setMinWidth(82);
-        TableColumn<CompanyRole, String> roleCtcCol = col("CTC", r -> r.ctcBand(), 95);
-        roleCtcCol.setMinWidth(82);
-        roleTable.getColumns().addAll(Arrays.asList(roleTitleCol, rolePriCol, roleCgpaCol, roleCtcCol));
+        roleTable.getColumns().addAll(Arrays.asList(
+                UiFactory.column("Role Title", r -> r.roleTitle(), 185, 110),
+                UiFactory.column("Min PRI", r -> String.format("%.1f", r.minPri()), 74, 70),
+                UiFactory.column("Min CGPA", r -> String.format("%.2f", r.minCgpa()), 86, 82),
+                UiFactory.column("CTC", r -> r.ctcBand(), 95, 82)
+        ));
         roleTable.setItems(FXCollections.observableArrayList(allRoles));
         roleTable.getSelectionModel().selectedItemProperty().addListener((o, oldV, r) -> populateRoleEditor(r));
 
-        roleCompanyBox.setConverter(displayConverter(c -> c.name()));
-        roleCompanyBox.setMaxWidth(Double.MAX_VALUE);
+        UiFactory.configureCombo(roleCompanyBox, c -> c.name());
         roleCompanyBox.setItems(FXCollections.observableArrayList(allCompanies));
         if (!allCompanies.isEmpty()) {
             roleCompanyBox.setValue(allCompanies.get(0));
         }
-        roleProjectTypeBox.setConverter(displayConverter(p -> p.displayName()));
-        roleProjectTypeBox.setMaxWidth(Double.MAX_VALUE);
+        UiFactory.configureCombo(roleProjectTypeBox, p -> p.displayName());
         roleProjectTypeBox.setValue(ProjectType.BACKEND_API);
 
         VBox cutoffInputs = new VBox(4);
@@ -995,21 +942,18 @@ public class AdminStudioView extends StackPane {
             topicCutoffFields.put(topic, tf);
             Label topicLbl = new Label(topic.displayName());
             topicLbl.setMinWidth(0);
-            HBox row = new HBox(8, topicLbl, spacer(), tf);
+            HBox row = new HBox(8, topicLbl, UiFactory.spacer(), tf);
             row.setAlignment(Pos.CENTER_LEFT);
             cutoffInputs.getChildren().add(row);
         }
 
-        TactileCopperButton newCompBtn = new TactileCopperButton("New Company", VectorIcons.IconId.PLUS, TactileCopperButton.Variant.GHOST);
-        newCompBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton newCompBtn = UiFactory.actionButton("New Company", VectorIcons.IconId.PLUS, TactileCopperButton.Variant.GHOST);
         newCompBtn.setOnAction(e -> clearCompanyEditor());
 
-        TactileCopperButton saveCompBtn = new TactileCopperButton("Save Company", VectorIcons.IconId.CHECK);
-        saveCompBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton saveCompBtn = UiFactory.actionButton("Save Company", VectorIcons.IconId.CHECK, TactileCopperButton.Variant.PRIMARY_COPPER);
         saveCompBtn.setOnAction(e -> handleSaveCompanyFromUi());
 
-        TactileCopperButton delCompBtn = new TactileCopperButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
-        delCompBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton delCompBtn = UiFactory.actionButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
         delCompBtn.setOnAction(e -> {
             if (editingCompanyId != null) {
                 try {
@@ -1023,16 +967,13 @@ public class AdminStudioView extends StackPane {
             }
         });
 
-        TactileCopperButton newRoleBtn = new TactileCopperButton("New Role", VectorIcons.IconId.PLUS, TactileCopperButton.Variant.GHOST);
-        newRoleBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton newRoleBtn = UiFactory.actionButton("New Role", VectorIcons.IconId.PLUS, TactileCopperButton.Variant.GHOST);
         newRoleBtn.setOnAction(e -> clearRoleEditor());
 
-        TactileCopperButton saveRoleBtn = new TactileCopperButton("Save Role & Cutoffs", VectorIcons.IconId.COMPANIES);
-        saveRoleBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton saveRoleBtn = UiFactory.actionButton("Save Role & Cutoffs", VectorIcons.IconId.COMPANIES, TactileCopperButton.Variant.PRIMARY_COPPER);
         saveRoleBtn.setOnAction(e -> handleSaveRoleFromUi());
 
-        TactileCopperButton delRoleBtn = new TactileCopperButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
-        delRoleBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton delRoleBtn = UiFactory.actionButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
         delRoleBtn.setOnAction(e -> {
             if (editingRoleId != null) {
                 try {
@@ -1049,25 +990,25 @@ public class AdminStudioView extends StackPane {
         FlowPane compActions = new FlowPane(8, 8, newCompBtn, saveCompBtn, delCompBtn);
         FlowPane roleActions = new FlowPane(8, 8, newRoleBtn, saveRoleBtn, delRoleBtn);
 
-        HBox compMeta = equalWidthRow(8, labeled("Tier", compTierField), labeled("Cycle", compCycleField));
+        HBox compMeta = UiFactory.equalWidthRow(8, UiFactory.labeled("Tier", compTierField), UiFactory.labeled("Cycle", compCycleField));
         VBox compEditor = new VBox(8,
-                labeled("Company Name", compNameField),
+                UiFactory.labeled("Company Name", compNameField),
                 compMeta,
-                labeled("Industry", compIndustryField),
-                labeled("Overview", compOverviewField),
+                UiFactory.labeled("Industry", compIndustryField),
+                UiFactory.labeled("Overview", compOverviewField),
                 compActions
         );
         compEditor.getStyleClass().add("obsidian-card");
 
-        HBox rolePriCgpaRow = equalWidthRow(8, labeled("Min PRI", roleMinPriField), labeled("Min CGPA", roleMinCgpaField));
-        HBox roleTypeCtcRow = equalWidthRow(8, labeled("Project Type", roleProjectTypeBox), labeled("CTC Band", roleCtcField));
+        HBox rolePriCgpaRow = UiFactory.equalWidthRow(8, UiFactory.labeled("Min PRI", roleMinPriField), UiFactory.labeled("Min CGPA", roleMinCgpaField));
+        HBox roleTypeCtcRow = UiFactory.equalWidthRow(8, UiFactory.labeled("Project Type", roleProjectTypeBox), UiFactory.labeled("CTC Band", roleCtcField));
         VBox roleEditor = new VBox(8,
-                labeled("Target Company", roleCompanyBox),
-                labeled("Role Title", roleTitleField),
+                UiFactory.labeled("Target Company", roleCompanyBox),
+                UiFactory.labeled("Role Title", roleTitleField),
                 rolePriCgpaRow,
                 roleTypeCtcRow,
-                labeled("Required Stack", roleStackField),
-                labeled("Recommended Courses", roleCoursesField),
+                UiFactory.labeled("Required Stack", roleStackField),
+                UiFactory.labeled("Recommended Courses", roleCoursesField),
                 new Label("Per-Topic Minimum Accuracy (%)"),
                 cutoffInputs,
                 roleActions
@@ -1079,10 +1020,7 @@ public class AdminStudioView extends StackPane {
         VBox.setVgrow(roleTable, Priority.ALWAYS);
         HBox.setHgrow(tablesCol, Priority.ALWAYS);
 
-        ScrollPane rightScroll = new ScrollPane(new VBox(12, compEditor, roleEditor));
-        rightScroll.setFitToWidth(true);
-        rightScroll.setPrefWidth(430);
-        rightScroll.setMinWidth(355);
+        ScrollPane rightScroll = UiFactory.sideEditorScroll(new VBox(12, compEditor, roleEditor), 430, 355);
 
         return new HBox(16, tablesCol, rightScroll);
     }
@@ -1198,14 +1136,12 @@ public class AdminStudioView extends StackPane {
     private Node buildPortfolioVerifierTab() {
         portfolioTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         portfolioTable.getColumns().clear();
-        TableColumn<PortfolioArtifact, String> pfTitleCol = col("Project Title", p -> p.title(), 195);
-        pfTitleCol.setMinWidth(140);
         portfolioTable.getColumns().addAll(Arrays.asList(
-                pfTitleCol,
-                col("Type", p -> p.projectType().displayName(), 115),
-                col("Tech Stack", p -> p.techStack(), 150),
-                col("Score", p -> String.format("%.1f", p.computedScore()), 62),
-                col("Verified", p -> p.verifiedByEvaluator() ? "Verified" : "Pending", 78)
+                UiFactory.column("Project Title", p -> p.title(), 195, 140),
+                UiFactory.column("Type", p -> p.projectType().displayName(), 115),
+                UiFactory.column("Tech Stack", p -> p.techStack(), 150),
+                UiFactory.column("Score", p -> String.format("%.1f", p.computedScore()), 62),
+                UiFactory.column("Verified", p -> p.verifiedByEvaluator() ? "Verified" : "Pending", 78)
         ));
         portfolioTable.setItems(FXCollections.observableArrayList(allArtifacts));
         portfolioTable.getSelectionModel().selectedItemProperty().addListener((o, oldV, art) ->
@@ -1237,10 +1173,7 @@ public class AdminStudioView extends StackPane {
         VBox detailCard = new VBox(12, pfDetailTitle, pfDetailLinks, pfDetailEvidence, pfVerifyBtn);
         detailCard.getStyleClass().add("obsidian-card");
 
-        ScrollPane detailScroll = new ScrollPane(detailCard);
-        detailScroll.setFitToWidth(true);
-        detailScroll.setPrefWidth(390);
-        detailScroll.setMinWidth(320);
+        ScrollPane detailScroll = UiFactory.sideEditorScroll(detailCard, 390, 320);
 
         if (!allArtifacts.isEmpty() && portfolioTable.getSelectionModel().getSelectedItem() == null) {
             portfolioTable.getSelectionModel().selectFirst();
@@ -1282,17 +1215,8 @@ public class AdminStudioView extends StackPane {
         updatingAnalyticsBatches = true;
         try {
             analyticsBatchBox.getItems().setAll(batchOptions);
-            analyticsBatchBox.setConverter(new StringConverter<>() {
-                @Override
-                public String toString(String v) {
-                    return (v == null || "ALL".equals(v)) ? "All Batches" : v;
-                }
-
-                @Override
-                public String fromString(String s) {
-                    return "ALL";
-                }
-            });
+            analyticsBatchBox.setConverter(UiFactory.displayConverter(v ->
+                    v == null || "ALL".equals(v) ? "All Batches" : v));
             analyticsBatchBox.setValue("ALL");
         } finally {
             updatingAnalyticsBatches = false;
@@ -1366,14 +1290,12 @@ public class AdminStudioView extends StackPane {
 
         TableView<CohortTopicWeakness> heatmapTable = new TableView<>();
         heatmapTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        TableColumn<CohortTopicWeakness, String> topicCol = col("Topic Domain", w -> w.topicDomain().displayName(), 215);
-        topicCol.setMinWidth(180);
         heatmapTable.getColumns().addAll(Arrays.asList(
-                col("Batch", w -> w.batchCode(), 88),
-                topicCol,
-                col("Samples", w -> String.valueOf(w.sampleCount()), 72),
-                col("Avg Accuracy", w -> String.format("%.1f%%", w.avgAccuracyPct()), 102),
-                col("Weaknesses", w -> String.valueOf(w.weaknessCount()), 88)
+                UiFactory.column("Batch", w -> w.batchCode(), 88),
+                UiFactory.column("Topic Domain", w -> w.topicDomain().displayName(), 215, 180),
+                UiFactory.column("Samples", w -> String.valueOf(w.sampleCount()), 72),
+                UiFactory.column("Avg Accuracy", w -> String.format("%.1f%%", w.avgAccuracyPct()), 102),
+                UiFactory.column("Weaknesses", w -> String.valueOf(w.weaknessCount()), 88)
         ));
         TableColumn<CohortTopicWeakness, Number> barCol = new TableColumn<>("Mastery Heat");
         barCol.setPrefWidth(160);
@@ -1413,77 +1335,6 @@ public class AdminStudioView extends StackPane {
         analyticsPanel.getChildren().setAll(kpis, bandsRow, analyticsHeatmapGlass);
     }
 
-    private interface ValueExtractor<T> {
-        String extract(T value);
-    }
-
-    private static <T> StringConverter<T> displayConverter(ValueExtractor<T> labeler) {
-        return new StringConverter<>() {
-            @Override
-            public String toString(T value) {
-                return value == null ? "" : labeler.extract(value);
-            }
-
-            @Override
-            public T fromString(String s) {
-                return null;
-            }
-        };
-    }
-
-    private static String formatEnumName(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return "";
-        }
-        String[] parts = raw.toLowerCase(java.util.Locale.ROOT).split("_");
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < parts.length; i++) {
-            String part = parts[i];
-            if (part.isEmpty()) {
-                continue;
-            }
-            if (sb.length() > 0) {
-                sb.append(' ');
-            }
-            sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-        }
-        return sb.toString();
-    }
-
-    private static HBox equalWidthRow(double spacing, Node left, Node right) {
-        HBox row = new HBox(spacing, left, right);
-        HBox.setHgrow(left, Priority.ALWAYS);
-        HBox.setHgrow(right, Priority.ALWAYS);
-        return row;
-    }
-
-    private static <T> TableColumn<T, String> col(String title, ValueExtractor<T> mapper, double width) {
-        TableColumn<T, String> column = new TableColumn<>(title);
-        column.setPrefWidth(width);
-        column.setCellValueFactory(data -> new SimpleStringProperty(mapper.extract(data.getValue())));
-        return column;
-    }
-
-    private static VBox labeled(String caption, Node field) {
-        Label lbl = new Label(caption);
-        lbl.setFont(FontRegistry.ui(11.5, FontWeight.SEMI_BOLD));
-        lbl.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_STONE));
-        return new VBox(3, lbl, field);
-    }
-
-    private static Region spacer() {
-        Region r = new Region();
-        HBox.setHgrow(r, Priority.ALWAYS);
-        return r;
-    }
-
-    private static String truncate(String s, int max) {
-        if (s == null) {
-            return "";
-        }
-        return s.length() <= max ? s : s.substring(0, max - 3) + "...";
-    }
-
     private static final class OptionEditorRow {
         private final TextField labelField;
         private final TextField textField = new TextField();
@@ -1512,7 +1363,7 @@ public class AdminStudioView extends StackPane {
             for (TraitAxis axis : TraitAxis.values()) {
                 this.traitBox.getItems().add(axis.name());
             }
-            this.traitBox.setConverter(displayConverter(s -> s == null || s.isBlank()
+            this.traitBox.setConverter(UiFactory.displayConverter(s -> s == null || s.isBlank()
                     ? "No Trait" : TraitAxis.valueOf(s).displayName()));
             this.traitBox.setValue("");
             this.traitBox.setPrefWidth(104);

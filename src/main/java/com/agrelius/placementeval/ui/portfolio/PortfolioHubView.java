@@ -8,6 +8,7 @@ import com.agrelius.placementeval.service.CareerAndPortfolioService;
 import com.agrelius.placementeval.ui.components.MetricGaugeCard;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
 import com.agrelius.placementeval.ui.components.ToastBanner;
+import com.agrelius.placementeval.ui.components.UiFactory;
 import com.agrelius.placementeval.ui.shader.AmbientObsidianBackdrop;
 import com.agrelius.placementeval.ui.shader.RefractiveGlassPane;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
@@ -32,7 +33,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.FontWeight;
-import javafx.util.StringConverter;
 
 /**
  * Portfolio Proof-of-Work Hub enabling Candidate artifact CRUD, URL proof validation,
@@ -113,10 +113,7 @@ public final class PortfolioHubView extends VBox {
         HBox.setHgrow(listScroll, Priority.ALWAYS);
 
         VBox formCard = buildFormCard();
-        ScrollPane formScroll = new ScrollPane(formCard);
-        formScroll.setFitToWidth(true);
-        formScroll.setPrefWidth(410);
-        formScroll.setMinWidth(330);
+        ScrollPane formScroll = UiFactory.sideEditorScroll(formCard, 410, 330);
 
         HBox splitBody = new HBox(16, listScroll, formScroll);
         VBox.setVgrow(splitBody, Priority.ALWAYS);
@@ -232,18 +229,7 @@ public final class PortfolioHubView extends VBox {
 
         projectTypeCombo.getItems().setAll(ProjectType.values());
         projectTypeCombo.setValue(ProjectType.BACKEND_API);
-        projectTypeCombo.setMaxWidth(Double.MAX_VALUE);
-        projectTypeCombo.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(ProjectType object) {
-                return object == null ? "" : object.displayName();
-            }
-
-            @Override
-            public ProjectType fromString(String string) {
-                return ProjectType.BACKEND_API;
-            }
-        });
+        UiFactory.configureCombo(projectTypeCombo, pt -> pt.displayName());
 
         titleField.setPromptText("Project title (e.g. Distributed Ledger Engine)");
         techStackField.setPromptText("Comma-separated stack (Java 21, PostgreSQL, Docker)");
@@ -282,13 +268,13 @@ public final class PortfolioHubView extends VBox {
 
         form.getChildren().addAll(
                 formHeadingLabel,
-                labeledField("Project Type", projectTypeCombo),
-                labeledField("Title", titleField),
-                labeledField("Tech Stack", techStackField),
-                labeledField("Repository URL", repoUrlField),
-                labeledField("Live Demo URL (Optional)", liveDemoUrlField),
-                labeledField("Summary", summaryArea),
-                labeledField("Proof Evidence", proofEvidenceArea),
+                UiFactory.labeled("Project Type", projectTypeCombo),
+                UiFactory.labeled("Title", titleField),
+                UiFactory.labeled("Tech Stack", techStackField),
+                UiFactory.labeled("Repository URL", repoUrlField),
+                UiFactory.labeled("Live Demo URL (Optional)", liveDemoUrlField),
+                UiFactory.labeled("Summary", summaryArea),
+                UiFactory.labeled("Proof Evidence", proofEvidenceArea),
                 sliderRow,
                 inlineErrorLabel,
                 actions
@@ -457,12 +443,10 @@ public final class PortfolioHubView extends VBox {
         metaLbl.setWrapText(true);
         HBox.setHgrow(metaLbl, Priority.ALWAYS);
 
-        TactileCopperButton editBtn = new TactileCopperButton("Edit", VectorIcons.IconId.EDIT, TactileCopperButton.Variant.SECONDARY_GLASS);
-        editBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton editBtn = UiFactory.actionButton("Edit", VectorIcons.IconId.EDIT, TactileCopperButton.Variant.SECONDARY_GLASS);
         editBtn.setOnAction(e -> editArtifact(artifact));
 
-        TactileCopperButton delBtn = new TactileCopperButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
-        delBtn.setMinWidth(Region.USE_PREF_SIZE);
+        TactileCopperButton delBtn = UiFactory.actionButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
         delBtn.setOnAction(e -> deleteArtifact(artifact.id()));
 
         footer.getChildren().addAll(metaLbl, editBtn, delBtn);
@@ -495,11 +479,5 @@ public final class PortfolioHubView extends VBox {
         inlineErrorLabel.setText("");
         inlineErrorLabel.setVisible(false);
         inlineErrorLabel.setManaged(false);
-    }
-
-    private static VBox labeledField(String label, javafx.scene.Node field) {
-        Label lbl = new Label(label);
-        lbl.getStyleClass().add("ui-muted");
-        return new VBox(4, lbl, field);
     }
 }
