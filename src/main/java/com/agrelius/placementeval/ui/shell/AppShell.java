@@ -171,7 +171,12 @@ public class AppShell extends StackPane {
         });
 
         dashboardView.setOnLaunchAssessment(() -> navigateTo(NavDestination.ASSESSMENT_ARENA));
-        dashboardView.setOnNavigate(this::navigateTo);
+        dashboardView.setOnNavigate(new DashboardOverviewView.DestinationListener() {
+            @Override
+            public void onNavigate(NavDestination destination) {
+                navigateTo(destination);
+            }
+        });
         dashboardView.setOnOpenReview(attemptId -> openAttemptInReview(attemptId));
 
         arenaView.setOnAttemptSubmitted(outcome -> {
@@ -251,7 +256,12 @@ public class AppShell extends StackPane {
 
         UserProfile user = sessionContext.currentUser();
         if (user == null) {
-            contentHost.showError("Session Expired", "Please sign in to access Meridian Placement Eval.", this::triggerSignOut);
+            contentHost.showError("Session Expired", "Please sign in to access Meridian Placement Eval.", new Runnable() {
+                @Override
+                public void run() {
+                    triggerSignOut();
+                }
+            });
             return;
         }
 

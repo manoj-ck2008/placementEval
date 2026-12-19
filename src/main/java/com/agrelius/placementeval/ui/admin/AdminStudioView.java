@@ -29,7 +29,9 @@ import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -80,12 +82,12 @@ public class AdminStudioView extends StackPane {
     private final StackPane tabContent = new StackPane();
 
     // Cached state
-    private List<AssessmentQuestion> allQuestions = List.of();
-    private List<AssessmentQuestion> filteredQuestions = List.of();
-    private List<AssessmentBlueprint> allBlueprints = List.of();
-    private List<Company> allCompanies = List.of();
-    private List<CompanyRole> allRoles = List.of();
-    private List<PortfolioArtifact> allArtifacts = List.of();
+    private List<AssessmentQuestion> allQuestions = Collections.emptyList();
+    private List<AssessmentQuestion> filteredQuestions = Collections.emptyList();
+    private List<AssessmentBlueprint> allBlueprints = Collections.emptyList();
+    private List<Company> allCompanies = Collections.emptyList();
+    private List<CompanyRole> allRoles = Collections.emptyList();
+    private List<PortfolioArtifact> allArtifacts = Collections.emptyList();
     private AdminStudioService.CohortAnalyticsSummary cohortSummary;
     private String lastErrorMessage = "";
     private boolean reducedMotion = false;
@@ -143,7 +145,7 @@ public class AdminStudioView extends StackPane {
     private final TextField roleStackField = new TextField("Java, PostgreSQL");
     private final TextField roleCtcField = new TextField("16-22 LPA");
     private final TextField roleCoursesField = new TextField();
-    private final Map<TopicDomain, TextField> topicCutoffFields = new EnumMap<>(TopicDomain.class);
+    private final Map<TopicDomain, TextField> topicCutoffFields = new HashMap<>();
     private UUID editingRoleId;
 
     // Portfolio Verifier tab controls
@@ -176,7 +178,7 @@ public class AdminStudioView extends StackPane {
         this.sessionContext = Objects.requireNonNull(sessionContext, "sessionContext must not be null");
         this.adminService = Objects.requireNonNull(adminService, "adminService must not be null");
         this.backdrop = backdrop;
-        this.tabStrip = new GooeyTabStrip(backdrop, List.of(
+        this.tabStrip = new GooeyTabStrip(backdrop, Arrays.asList(
                 new GooeyTabStrip.TabSpec(TAB_QUESTIONS, "Questions", VectorIcons.IconId.QUIZ),
                 new GooeyTabStrip.TabSpec(TAB_BLUEPRINTS, "Blueprints", VectorIcons.IconId.TIMER),
                 new GooeyTabStrip.TabSpec(TAB_CUTOFFS, "Cutoffs", VectorIcons.IconId.COMPANIES),
@@ -274,11 +276,20 @@ public class AdminStudioView extends StackPane {
             startVisuals();
         } catch (UnauthorizedRoleException ex) {
             lastErrorMessage = ex.getMessage();
-            statePane.showError("Evaluator Access Required", ex.getMessage(), this::refresh);
+            statePane.showError("Evaluator Access Required", ex.getMessage(), refreshAction());
         } catch (Exception ex) {
             lastErrorMessage = ex.getMessage() != null ? ex.getMessage() : "Unable to load Admin Studio.";
-            statePane.showError("Admin Studio Error", lastErrorMessage, this::refresh);
+            statePane.showError("Admin Studio Error", lastErrorMessage, refreshAction());
         }
+    }
+
+    private Runnable refreshAction() {
+        return new Runnable() {
+            @Override
+            public void run() {
+                refresh();
+            }
+        };
     }
 
     public void selectTab(String tabId) {
@@ -567,9 +578,9 @@ public class AdminStudioView extends StackPane {
         qWtCol.setMinWidth(48);
         TableColumn<AssessmentQuestion, String> qActCol = col("Active", q -> q.active() ? "Yes" : "No", 60);
         qActCol.setMinWidth(56);
-        TableColumn<AssessmentQuestion, String> qPromptCol = col("Prompt", AssessmentQuestion::prompt, 240);
+        TableColumn<AssessmentQuestion, String> qPromptCol = col("Prompt", q -> q.prompt(), 240);
         qPromptCol.setMinWidth(85);
-        questionTable.getColumns().addAll(List.of(qTypeCol, qTopicCol, qTierCol, qWtCol, qActCol, qPromptCol));
+        questionTable.getColumns().addAll(Arrays.asList(qTypeCol, qTopicCol, qTierCol, qWtCol, qActCol, qPromptCol));
         questionTable.setItems(FXCollections.observableArrayList(filteredQuestions));
         questionTable.getSelectionModel().selectedItemProperty().addListener((obs, oldV, sel) -> populateQuestionEditor(sel));
 
@@ -596,8 +607,8 @@ public class AdminStudioView extends StackPane {
         hdr.setFont(FontRegistry.display(17.0, FontWeight.SEMI_BOLD));
         hdr.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_IVORY));
 
-        qTypeBox.setConverter(displayConverter(QuestionType::displayName));
-        qTopicBox.setConverter(displayConverter(TopicDomain::displayName));
+        qTypeBox.setConverter(displayConverter(t -> t.displayName()));
+        qTopicBox.setConverter(displayConverter(t -> t.displayName()));
         qDifficultyBox.setConverter(displayConverter(d -> formatEnumName(d.name())));
         qTypeBox.setMaxWidth(Double.MAX_VALUE);
         qTopicBox.setMaxWidth(Double.MAX_VALUE);
@@ -751,7 +762,7 @@ public class AdminStudioView extends StackPane {
     private Node buildBlueprintsTab() {
         blueprintTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         blueprintTable.getColumns().clear();
-        TableColumn<AssessmentBlueprint, String> bpTitleCol = col("Title", AssessmentBlueprint::title, 190);
+        TableColumn<AssessmentBlueprint, String> bpTitleCol = col("Title", b -> b.title(), 190);
         bpTitleCol.setMinWidth(90);
         TableColumn<AssessmentBlueprint, String> bpDurCol = col("Duration", b -> (b.durationSeconds() / 60) + "m", 74);
         bpDurCol.setMinWidth(66);
@@ -763,7 +774,7 @@ public class AdminStudioView extends StackPane {
         bpItemsCol.setMinWidth(48);
         TableColumn<AssessmentBlueprint, String> bpPubCol = col("Status", b -> b.published() ? "Live" : "Draft", 64);
         bpPubCol.setMinWidth(54);
-        blueprintTable.getColumns().addAll(List.of(
+        blueprintTable.getColumns().addAll(Arrays.asList(
                 bpTitleCol, bpDurCol, bpSplitCol, bpPriCol, bpItemsCol, bpPubCol
         ));
         blueprintTable.setItems(FXCollections.observableArrayList(allBlueprints));
@@ -817,7 +828,8 @@ public class AdminStudioView extends StackPane {
         VBox priBox = labeled("Passing PRI", bpPassingPriField);
         VBox testBox = labeled("Test %", bpTestWeightField);
         VBox pfBox = labeled("Portfolio %", bpPortfolioWeightField);
-        for (VBox f : List.of(durBox, priBox, testBox, pfBox)) {
+        VBox[] splitFields = { durBox, priBox, testBox, pfBox };
+        for (VBox f : splitFields) {
             HBox.setHgrow(f, Priority.ALWAYS);
         }
         VBox editor = new VBox(10,
@@ -933,10 +945,10 @@ public class AdminStudioView extends StackPane {
     private Node buildCompanyCutoffsTab() {
         companyTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         companyTable.getColumns().clear();
-        TableColumn<Company, String> compNameCol = col("Company", Company::name, 165);
+        TableColumn<Company, String> compNameCol = col("Company", c -> c.name(), 165);
         TableColumn<Company, String> compTierCol = col("Tier", c -> formatEnumName(c.tier()), 115);
-        TableColumn<Company, String> compIndCol = col("Industry", Company::industry, 150);
-        companyTable.getColumns().addAll(List.of(compNameCol, compTierCol, compIndCol));
+        TableColumn<Company, String> compIndCol = col("Industry", c -> c.industry(), 150);
+        companyTable.getColumns().addAll(Arrays.asList(compNameCol, compTierCol, compIndCol));
         companyTable.setItems(FXCollections.observableArrayList(allCompanies));
         companyTable.getSelectionModel().selectedItemProperty().addListener((o, oldV, c) -> {
             if (c != null) {
@@ -952,25 +964,25 @@ public class AdminStudioView extends StackPane {
 
         roleTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         roleTable.getColumns().clear();
-        TableColumn<CompanyRole, String> roleTitleCol = col("Role Title", CompanyRole::roleTitle, 185);
+        TableColumn<CompanyRole, String> roleTitleCol = col("Role Title", r -> r.roleTitle(), 185);
         roleTitleCol.setMinWidth(110);
         TableColumn<CompanyRole, String> rolePriCol = col("Min PRI", r -> String.format("%.1f", r.minPri()), 74);
         rolePriCol.setMinWidth(70);
         TableColumn<CompanyRole, String> roleCgpaCol = col("Min CGPA", r -> String.format("%.2f", r.minCgpa()), 86);
         roleCgpaCol.setMinWidth(82);
-        TableColumn<CompanyRole, String> roleCtcCol = col("CTC", CompanyRole::ctcBand, 95);
+        TableColumn<CompanyRole, String> roleCtcCol = col("CTC", r -> r.ctcBand(), 95);
         roleCtcCol.setMinWidth(82);
-        roleTable.getColumns().addAll(List.of(roleTitleCol, rolePriCol, roleCgpaCol, roleCtcCol));
+        roleTable.getColumns().addAll(Arrays.asList(roleTitleCol, rolePriCol, roleCgpaCol, roleCtcCol));
         roleTable.setItems(FXCollections.observableArrayList(allRoles));
         roleTable.getSelectionModel().selectedItemProperty().addListener((o, oldV, r) -> populateRoleEditor(r));
 
-        roleCompanyBox.setConverter(displayConverter(Company::name));
+        roleCompanyBox.setConverter(displayConverter(c -> c.name()));
         roleCompanyBox.setMaxWidth(Double.MAX_VALUE);
         roleCompanyBox.setItems(FXCollections.observableArrayList(allCompanies));
         if (!allCompanies.isEmpty()) {
             roleCompanyBox.setValue(allCompanies.get(0));
         }
-        roleProjectTypeBox.setConverter(displayConverter(ProjectType::displayName));
+        roleProjectTypeBox.setConverter(displayConverter(p -> p.displayName()));
         roleProjectTypeBox.setMaxWidth(Double.MAX_VALUE);
         roleProjectTypeBox.setValue(ProjectType.BACKEND_API);
 
@@ -1186,12 +1198,12 @@ public class AdminStudioView extends StackPane {
     private Node buildPortfolioVerifierTab() {
         portfolioTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         portfolioTable.getColumns().clear();
-        TableColumn<PortfolioArtifact, String> pfTitleCol = col("Project Title", PortfolioArtifact::title, 195);
+        TableColumn<PortfolioArtifact, String> pfTitleCol = col("Project Title", p -> p.title(), 195);
         pfTitleCol.setMinWidth(140);
-        portfolioTable.getColumns().addAll(List.of(
+        portfolioTable.getColumns().addAll(Arrays.asList(
                 pfTitleCol,
                 col("Type", p -> p.projectType().displayName(), 115),
-                col("Tech Stack", PortfolioArtifact::techStack, 150),
+                col("Tech Stack", p -> p.techStack(), 150),
                 col("Score", p -> String.format("%.1f", p.computedScore()), 62),
                 col("Verified", p -> p.verifiedByEvaluator() ? "Verified" : "Pending", 78)
         ));
@@ -1328,7 +1340,8 @@ public class AdminStudioView extends StackPane {
 
         FlowPane bandsRow = new FlowPane(10, 8);
         for (ReadinessBand band : ReadinessBand.values()) {
-            int count = cohortSummary.bandDistribution().getOrDefault(band, 0);
+            Integer countValue = cohortSummary.bandDistribution().get(band);
+            int count = countValue != null ? countValue : 0;
             Label pill = new Label(band.displayName() + ": " + count);
             pill.setMinWidth(Region.USE_PREF_SIZE);
             String bandClass;
@@ -1355,8 +1368,8 @@ public class AdminStudioView extends StackPane {
         heatmapTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         TableColumn<CohortTopicWeakness, String> topicCol = col("Topic Domain", w -> w.topicDomain().displayName(), 215);
         topicCol.setMinWidth(180);
-        heatmapTable.getColumns().addAll(List.of(
-                col("Batch", CohortTopicWeakness::batchCode, 88),
+        heatmapTable.getColumns().addAll(Arrays.asList(
+                col("Batch", w -> w.batchCode(), 88),
                 topicCol,
                 col("Samples", w -> String.valueOf(w.sampleCount()), 72),
                 col("Avg Accuracy", w -> String.format("%.1f%%", w.avgAccuracyPct()), 102),
@@ -1400,11 +1413,15 @@ public class AdminStudioView extends StackPane {
         analyticsPanel.getChildren().setAll(kpis, bandsRow, analyticsHeatmapGlass);
     }
 
-    private static <T> StringConverter<T> displayConverter(java.util.function.Function<T, String> labeler) {
+    private interface ValueExtractor<T> {
+        String extract(T value);
+    }
+
+    private static <T> StringConverter<T> displayConverter(ValueExtractor<T> labeler) {
         return new StringConverter<>() {
             @Override
             public String toString(T value) {
-                return value == null ? "" : labeler.apply(value);
+                return value == null ? "" : labeler.extract(value);
             }
 
             @Override
@@ -1440,10 +1457,10 @@ public class AdminStudioView extends StackPane {
         return row;
     }
 
-    private static <T> TableColumn<T, String> col(String title, java.util.function.Function<T, String> mapper, double width) {
+    private static <T> TableColumn<T, String> col(String title, ValueExtractor<T> mapper, double width) {
         TableColumn<T, String> column = new TableColumn<>(title);
         column.setPrefWidth(width);
-        column.setCellValueFactory(data -> new SimpleStringProperty(mapper.apply(data.getValue())));
+        column.setCellValueFactory(data -> new SimpleStringProperty(mapper.extract(data.getValue())));
         return column;
     }
 

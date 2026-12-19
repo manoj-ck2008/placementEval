@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.TreeMap;
 import java.util.UUID;
-import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -40,6 +39,14 @@ import javafx.scene.text.FontWeight;
  */
 public class DashboardOverviewView extends VBox {
 
+    public interface DestinationListener {
+        void onNavigate(NavDestination destination);
+    }
+
+    public interface ReviewListener {
+        void onOpenReview(UUID attemptId);
+    }
+
     private static final DateTimeFormatter TS_FORMAT =
             DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm").withZone(ZoneId.systemDefault());
 
@@ -50,8 +57,8 @@ public class DashboardOverviewView extends VBox {
     private final FiveStatePane statePane = new FiveStatePane();
 
     private Runnable onLaunchAssessment;
-    private Consumer<NavDestination> onNavigate;
-    private Consumer<UUID> onOpenReview;
+    private DestinationListener onNavigate;
+    private ReviewListener onOpenReview;
 
     private RefractiveGlassPane heroGlass;
     private final java.util.List<MetricGaugeCard> activeMetricCards = new java.util.ArrayList<>();
@@ -87,11 +94,11 @@ public class DashboardOverviewView extends VBox {
         this.onLaunchAssessment = onLaunchAssessment;
     }
 
-    public void setOnNavigate(Consumer<NavDestination> onNavigate) {
+    public void setOnNavigate(DestinationListener onNavigate) {
         this.onNavigate = onNavigate;
     }
 
-    public void setOnOpenReview(Consumer<UUID> onOpenReview) {
+    public void setOnOpenReview(ReviewListener onOpenReview) {
         this.onOpenReview = onOpenReview;
     }
 
@@ -143,7 +150,12 @@ public class DashboardOverviewView extends VBox {
             statePane.showPopulated(buildPopulatedContent(user, latest, history.size(), portfolio, companies));
             startVisuals();
         } catch (Exception ex) {
-            statePane.showError("Unable to Load Readiness Hub", ex.getMessage(), this::refresh);
+            statePane.showError("Unable to Load Readiness Hub", ex.getMessage(), new Runnable() {
+                @Override
+                public void run() {
+                    refresh();
+                }
+            });
         }
     }
 
@@ -202,7 +214,7 @@ public class DashboardOverviewView extends VBox {
             if (onLaunchAssessment != null) {
                 onLaunchAssessment.run();
             } else if (onNavigate != null) {
-                onNavigate.accept(NavDestination.ASSESSMENT_ARENA);
+                onNavigate.onNavigate(NavDestination.ASSESSMENT_ARENA);
             }
         });
 
@@ -212,9 +224,9 @@ public class DashboardOverviewView extends VBox {
                     "Review Latest Attempt", VectorIcons.IconId.REVIEW, TactileCopperButton.Variant.SECONDARY_GLASS);
             reviewBtn.setOnAction(e -> {
                 if (onOpenReview != null) {
-                    onOpenReview.accept(latest.id());
+                    onOpenReview.onOpenReview(latest.id());
                 } else if (onNavigate != null) {
-                    onNavigate.accept(NavDestination.SOLUTION_REVIEW);
+                    onNavigate.onNavigate(NavDestination.SOLUTION_REVIEW);
                 }
             });
             heroActions.getChildren().add(reviewBtn);
@@ -325,7 +337,7 @@ public class DashboardOverviewView extends VBox {
                 "Explore Company Cutoffs", VectorIcons.IconId.COMPANIES, TactileCopperButton.Variant.GHOST);
         openMatcher.setOnAction(e -> {
             if (onNavigate != null) {
-                onNavigate.accept(NavDestination.COMPANY_MATCHER);
+                onNavigate.onNavigate(NavDestination.COMPANY_MATCHER);
             }
         });
 
@@ -362,7 +374,7 @@ public class DashboardOverviewView extends VBox {
                 "Manage Portfolio Artifacts", VectorIcons.IconId.PORTFOLIO, TactileCopperButton.Variant.GHOST);
         openPortfolio.setOnAction(e -> {
             if (onNavigate != null) {
-                onNavigate.accept(NavDestination.PORTFOLIO_HUB);
+                onNavigate.onNavigate(NavDestination.PORTFOLIO_HUB);
             }
         });
 

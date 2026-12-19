@@ -9,6 +9,8 @@ import com.agrelius.placementeval.ui.theme.ConcentricRadius;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -148,7 +150,7 @@ public class DynamicCountdownHeader extends RefractiveGlassPane {
     }
 
     public List<String> progressBarStyleClasses() {
-        return List.copyOf(progressBar.getStyleClass());
+        return Collections.unmodifiableList(new ArrayList<>(progressBar.getStyleClass()));
     }
 
     @Override

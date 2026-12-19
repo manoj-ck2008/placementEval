@@ -14,9 +14,8 @@ import com.agrelius.placementeval.ui.theme.ConcentricRadius;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
-import java.util.List;
+import java.util.Arrays;
 import java.util.Objects;
-import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -38,12 +37,16 @@ import javafx.scene.text.FontWeight;
  */
 public class LoginRegisterView extends StackPane {
 
+    public interface AuthListener {
+        void onAuthenticated(UserProfile user);
+    }
+
     private static final String TAB_SIGN_IN = "signin";
     private static final String TAB_REGISTER = "register";
 
     private final AuthService authService;
     private final SessionContext sessionContext;
-    private final Consumer<UserProfile> onAuthenticated;
+    private final AuthListener onAuthenticated;
 
     private final AmbientObsidianBackdrop backdrop;
     private final RefractiveGlassPane authCard;
@@ -72,7 +75,7 @@ public class LoginRegisterView extends StackPane {
     public LoginRegisterView(
             AuthService authService,
             SessionContext sessionContext,
-            Consumer<UserProfile> onAuthenticated
+            AuthListener onAuthenticated
     ) {
         this(null, authService, sessionContext, onAuthenticated);
     }
@@ -81,7 +84,7 @@ public class LoginRegisterView extends StackPane {
             AmbientObsidianBackdrop backdrop,
             AuthService authService,
             SessionContext sessionContext,
-            Consumer<UserProfile> onAuthenticated
+            AuthListener onAuthenticated
     ) {
         this.backdrop = backdrop != null ? backdrop : new AmbientObsidianBackdrop();
         this.authService = Objects.requireNonNull(authService, "authService must not be null");
@@ -89,7 +92,7 @@ public class LoginRegisterView extends StackPane {
         this.onAuthenticated = onAuthenticated;
 
         this.authCard = new RefractiveGlassPane(this.backdrop, ObsidianCopperTokens.RADIUS_SHELL);
-        this.modeTabs = new GooeyTabStrip(this.backdrop, List.of(
+        this.modeTabs = new GooeyTabStrip(this.backdrop, Arrays.asList(
                 new GooeyTabStrip.TabSpec(TAB_SIGN_IN, "Sign In", VectorIcons.IconId.LOCK),
                 new GooeyTabStrip.TabSpec(TAB_REGISTER, "Register", VectorIcons.IconId.USER)
         ));
@@ -119,7 +122,12 @@ public class LoginRegisterView extends StackPane {
                 + "-fx-padding: 10px 12px;");
         errorBanner.setMaxWidth(Double.MAX_VALUE);
 
-        modeTabs.setOnTabSelected(this::switchMode);
+        modeTabs.setOnTabSelected(new GooeyTabStrip.TabSelectionListener() {
+            @Override
+            public void onTabSelected(String tabId) {
+                switchMode(tabId);
+            }
+        });
 
         formContainer.getChildren().setAll(signInPane);
 
@@ -409,7 +417,7 @@ public class LoginRegisterView extends StackPane {
         sessionContext.startSession(user);
         toastBanner.show(ToastBanner.Tone.SUCCESS_EMERALD, "Signed In", "Welcome, " + user.fullName());
         if (onAuthenticated != null) {
-            onAuthenticated.accept(user);
+            onAuthenticated.onAuthenticated(user);
         }
     }
 

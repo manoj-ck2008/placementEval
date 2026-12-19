@@ -13,11 +13,11 @@ import com.agrelius.placementeval.ui.shader.RefractiveGlassPane;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.ComboBox;
@@ -39,6 +39,10 @@ import javafx.util.StringConverter;
  * complexity scoring, and live Placement Readiness Index recalculation.
  */
 public final class PortfolioHubView extends VBox {
+
+    public interface PortfolioChangeListener {
+        void onPortfolioChanged(PortfolioEvaluationSummary summary);
+    }
 
     private final CareerAndPortfolioService careerService;
     private final MetricGaugeCard scoreGaugeCard;
@@ -66,9 +70,10 @@ public final class PortfolioHubView extends VBox {
 
     private UUID activeUserId;
     private PortfolioArtifact editingArtifact;
-    private PortfolioEvaluationSummary currentSummary = new PortfolioEvaluationSummary(0.0, 0, 0, java.util.Set.of(), List.of());
-    private List<PortfolioArtifact> currentArtifacts = List.of();
-    private Consumer<PortfolioEvaluationSummary> onPortfolioChanged;
+    private PortfolioEvaluationSummary currentSummary =
+            new PortfolioEvaluationSummary(0.0, 0, 0, Collections.emptySet(), Collections.emptyList());
+    private List<PortfolioArtifact> currentArtifacts = Collections.emptyList();
+    private PortfolioChangeListener onPortfolioChanged;
 
     public PortfolioHubView(CareerAndPortfolioService careerService) {
         this(careerService, null);
@@ -124,7 +129,7 @@ public final class PortfolioHubView extends VBox {
         refreshPortfolioState();
     }
 
-    public void setOnPortfolioChanged(Consumer<PortfolioEvaluationSummary> onPortfolioChanged) {
+    public void setOnPortfolioChanged(PortfolioChangeListener onPortfolioChanged) {
         this.onPortfolioChanged = onPortfolioChanged;
     }
 
@@ -351,7 +356,13 @@ public final class PortfolioHubView extends VBox {
         try {
             this.currentSummary = careerService.evaluateCandidatePortfolio(activeUserId);
         } catch (PortfolioValidationException ex) {
-            this.currentSummary = new PortfolioEvaluationSummary(0.0, currentArtifacts.size(), 0, java.util.Set.of(), List.of());
+            this.currentSummary = new PortfolioEvaluationSummary(
+                    0.0,
+                    currentArtifacts.size(),
+                    0,
+                    Collections.emptySet(),
+                    Collections.emptyList()
+            );
             showInlineError(ex.getMessage());
         }
 
@@ -375,7 +386,7 @@ public final class PortfolioHubView extends VBox {
 
         renderArtifactsList();
         if (onPortfolioChanged != null) {
-            onPortfolioChanged.accept(currentSummary);
+            onPortfolioChanged.onPortfolioChanged(currentSummary);
         }
     }
 

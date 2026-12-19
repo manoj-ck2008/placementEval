@@ -32,11 +32,11 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.TreeMap;
-import java.util.function.Consumer;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -55,6 +55,10 @@ import javafx.stage.FileChooser;
  * PDF/HTML/CSV buffered stream exporters, and binary OfflineSnapshotStore roundtrips.
  */
 public final class AttemptHistoryView extends VBox {
+
+    public interface ReviewListener {
+        void onOpenReview(PlacementReadinessReport report);
+    }
 
     private static final DateTimeFormatter DATE_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
@@ -90,7 +94,7 @@ public final class AttemptHistoryView extends VBox {
     private UserProfile activeCandidate;
     private TreeMap<Instant, Attempt> timeline = new TreeMap<>();
     private Attempt selectedAttempt;
-    private Consumer<PlacementReadinessReport> onOpenSolutionReview;
+    private ReviewListener onOpenSolutionReview;
 
     public AttemptHistoryView(
             AssessmentExecutionService executionService,
@@ -140,7 +144,7 @@ public final class AttemptHistoryView extends VBox {
         }
     }
 
-    public void setOnOpenSolutionReview(Consumer<PlacementReadinessReport> onOpenSolutionReview) {
+    public void setOnOpenSolutionReview(ReviewListener onOpenSolutionReview) {
         this.onOpenSolutionReview = onOpenSolutionReview;
     }
 
@@ -286,7 +290,7 @@ public final class AttemptHistoryView extends VBox {
         TableColumn<Attempt, String> bandCol = new TableColumn<>("Readiness Band");
         bandCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().readinessBand().displayName()));
 
-        historyTable.getColumns().addAll(List.of(tsCol, modeCol, elapsedCol, testCol, pfCol, priCol, bandCol));
+        historyTable.getColumns().addAll(Arrays.asList(tsCol, modeCol, elapsedCol, testCol, pfCol, priCol, bandCol));
         historyTable.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
                 selectAttempt(newV);
@@ -367,7 +371,7 @@ public final class AttemptHistoryView extends VBox {
             return;
         }
         if (onOpenSolutionReview != null) {
-            onOpenSolutionReview.accept(report);
+            onOpenSolutionReview.onOpenReview(report);
         }
     }
 

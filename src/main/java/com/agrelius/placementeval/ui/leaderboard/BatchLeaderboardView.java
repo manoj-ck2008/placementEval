@@ -9,11 +9,11 @@ import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -49,7 +49,7 @@ public final class BatchLeaderboardView extends VBox {
     private final TableView<LeaderboardEntry> tableView = new TableView<>();
 
     private UUID activeUserId;
-    private List<LeaderboardEntry> displayedEntries = List.of();
+    private List<LeaderboardEntry> displayedEntries = Collections.emptyList();
     private final List<RefractiveGlassPane> podiumGlassPanes = new ArrayList<>();
     private boolean updatingFilterItems = false;
     private boolean reducedMotion = false;
@@ -99,10 +99,12 @@ public final class BatchLeaderboardView extends VBox {
     public void loadLeaderboard(UUID activeUserId, String initialBatchCode) {
         this.activeUserId = activeUserId;
         TreeSet<LeaderboardEntry> allEntries = careerService.getBatchLeaderboard(null);
-        Set<String> batches = new LinkedHashSet<>();
+        List<String> batches = new ArrayList<>();
         batches.add(ALL_BATCHES);
         for (LeaderboardEntry entry : allEntries) {
-            batches.add(entry.batchCode());
+            if (!batches.contains(entry.batchCode())) {
+                batches.add(entry.batchCode());
+            }
         }
 
         updatingFilterItems = true;
@@ -129,7 +131,7 @@ public final class BatchLeaderboardView extends VBox {
     }
 
     public List<LeaderboardEntry> displayedEntries() {
-        return List.copyOf(displayedEntries);
+        return Collections.unmodifiableList(new ArrayList<>(displayedEntries));
     }
 
     public void startVisuals() {
@@ -248,7 +250,7 @@ public final class BatchLeaderboardView extends VBox {
         TableColumn<LeaderboardEntry, String> bandCol = new TableColumn<>("Readiness Band");
         bandCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().readinessBand().displayName()));
 
-        tableView.getColumns().addAll(List.of(
+        tableView.getColumns().addAll(Arrays.asList(
                 rankCol, rollCol, nameCol, batchCol, testCol, portfolioCol, priCol, verifiedCol, bandCol
         ));
 

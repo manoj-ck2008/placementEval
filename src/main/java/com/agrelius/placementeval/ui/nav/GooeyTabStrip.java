@@ -8,10 +8,10 @@ import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -29,6 +29,10 @@ import javafx.scene.text.FontWeight;
  * Horizontal gooey copper-glass tab strip built on RefractiveGlassPane and GooeyCapsuleModel.
  */
 public class GooeyTabStrip extends RefractiveGlassPane {
+
+    public interface TabSelectionListener {
+        void onTabSelected(String tabId);
+    }
 
     public static final class TabSpec {
         private final String id;
@@ -73,7 +77,7 @@ public class GooeyTabStrip extends RefractiveGlassPane {
 
     private List<TabSpec> tabs = new ArrayList<>();
     private String hoveredTabId;
-    private Consumer<String> onTabSelected;
+    private TabSelectionListener onTabSelected;
     private AnimationTimer physicsTimer;
     private long lastNanos = -1L;
 
@@ -108,7 +112,9 @@ public class GooeyTabStrip extends RefractiveGlassPane {
     }
 
     public final void setTabs(List<TabSpec> specs) {
-        this.tabs = specs == null ? List.of() : List.copyOf(specs);
+        this.tabs = specs == null
+                ? Collections.emptyList()
+                : Collections.unmodifiableList(new ArrayList<>(specs));
         this.hoveredTabId = null;
         tabNodes.clear();
         tabsBox.getChildren().clear();
@@ -164,7 +170,7 @@ public class GooeyTabStrip extends RefractiveGlassPane {
         updateTabStyles();
         syncCapsuleTarget(false);
         if (onTabSelected != null) {
-            onTabSelected.accept(tabId);
+            onTabSelected.onTabSelected(tabId);
         }
     }
 
@@ -180,7 +186,7 @@ public class GooeyTabStrip extends RefractiveGlassPane {
         syncCapsuleTarget(false);
     }
 
-    public void setOnTabSelected(Consumer<String> onTabSelected) {
+    public void setOnTabSelected(TabSelectionListener onTabSelected) {
         this.onTabSelected = onTabSelected;
     }
 

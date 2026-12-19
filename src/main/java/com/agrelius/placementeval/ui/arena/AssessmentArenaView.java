@@ -32,8 +32,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -57,10 +55,18 @@ import javafx.scene.text.FontWeight;
  */
 public class AssessmentArenaView extends StackPane {
 
+    public interface UserIdProvider {
+        UUID getActiveUserId();
+    }
+
+    public interface SubmissionListener {
+        void onAttemptSubmitted(AssessmentExecutionService.SubmittedAttemptOutcome outcome);
+    }
+
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private final AssessmentExecutionService executionService;
-    private final Supplier<UUID> activeUserIdSupplier;
+    private final UserIdProvider activeUserIdSupplier;
     private final OfflineSnapshotStore snapshotStore;
     private final Path autosaveSnapshotPath;
     private final AmbientObsidianBackdrop backdrop;
@@ -69,7 +75,7 @@ public class AssessmentArenaView extends StackPane {
     private final ToastBanner toastBanner = new ToastBanner();
     private final DynamicCountdownHeader countdownHeader;
 
-    private Consumer<AssessmentExecutionService.SubmittedAttemptOutcome> onAttemptSubmitted;
+    private SubmissionListener onAttemptSubmitted;
 
     private ArenaSessionModel sessionModel;
     private UUID activeAttemptId;
@@ -90,7 +96,7 @@ public class AssessmentArenaView extends StackPane {
 
     public AssessmentArenaView(
             AssessmentExecutionService executionService,
-            Supplier<UUID> activeUserIdSupplier
+            UserIdProvider activeUserIdSupplier
     ) {
         this(executionService, activeUserIdSupplier, null,
                 new OfflineSnapshotStore(), Path.of("exports", "active_attempt_snapshot.bin"));
@@ -98,7 +104,7 @@ public class AssessmentArenaView extends StackPane {
 
     public AssessmentArenaView(
             AssessmentExecutionService executionService,
-            Supplier<UUID> activeUserIdSupplier,
+            UserIdProvider activeUserIdSupplier,
             AmbientObsidianBackdrop backdrop,
             OfflineSnapshotStore snapshotStore,
             Path autosaveSnapshotPath
@@ -119,7 +125,7 @@ public class AssessmentArenaView extends StackPane {
         loadBlueprintSelector();
     }
 
-    public void setOnAttemptSubmitted(Consumer<AssessmentExecutionService.SubmittedAttemptOutcome> callback) {
+    public void setOnAttemptSubmitted(SubmissionListener callback) {
         this.onAttemptSubmitted = callback;
     }
 
@@ -134,13 +140,13 @@ public class AssessmentArenaView extends StackPane {
                         "No Published Blueprints",
                         "An Evaluator must publish at least one Assessment Blueprint before starting.",
                         "Refresh Blueprints",
-                        this::loadBlueprintSelector
+                        reloadBlueprintAction()
                 );
                 return;
             }
             statePane.showPopulated(buildBlueprintPickerView(blueprints));
         } catch (RuntimeException ex) {
-            statePane.showError("Unable to Load Blueprints", ex.getMessage(), this::loadBlueprintSelector);
+            statePane.showError("Unable to Load Blueprints", ex.getMessage(), reloadBlueprintAction());
         }
     }
 
@@ -163,7 +169,7 @@ public class AssessmentArenaView extends StackPane {
                         "Empty Blueprint",
                         "This Assessment Blueprint has no assigned questions.",
                         "Back to Blueprints",
-                        this::loadBlueprintSelector
+                        reloadBlueprintAction()
                 );
                 return;
             }
@@ -184,8 +190,17 @@ public class AssessmentArenaView extends StackPane {
 
             startWorkers(totalDurationSeconds, tickIntervalMillis);
         } catch (RuntimeException ex) {
-            statePane.showError("Unable to Start Assessment", ex.getMessage(), this::loadBlueprintSelector);
+            statePane.showError("Unable to Start Assessment", ex.getMessage(), reloadBlueprintAction());
         }
+    }
+
+    private Runnable reloadBlueprintAction() {
+        return new Runnable() {
+            @Override
+            public void run() {
+                loadBlueprintSelector();
+            }
+        };
     }
 
     public void startVisuals() {
@@ -665,7 +680,7 @@ public class AssessmentArenaView extends StackPane {
     private void queueAutosave() {
         if (autosaveThread != null && autosaveThread.isAlive() && sessionModel != null && activeAttemptId != null) {
             int elapsed = timerThread != null ? timerThread.elapsedSeconds() : 0;
-            autosaveThread.enqueue(sessionModel.buildSnapshot(activeAttemptId, activeUserIdSupplier.get(), elapsed));
+            autosaveThread.enqueue(sessionModel.buildSnapshot(activeAttemptId, activeUserIdSupplier.getActiveUserId(), elapsed));
         }
     }
 
@@ -680,7 +695,7 @@ public class AssessmentArenaView extends StackPane {
 
         try {
             AssessmentExecutionService.SubmittedAttemptOutcome outcome = executionService.submitAttempt(
-                    activeUserIdSupplier.get(),
+                    activeUserIdSupplier.getActiveUserId(),
                     sessionModel.blueprint().id(),
                     sessionModel.startedAt(),
                     Instant.now(),
@@ -696,7 +711,7 @@ public class AssessmentArenaView extends StackPane {
                             outcome.report().readinessBand().displayName())
             );
             if (onAttemptSubmitted != null) {
-                onAttemptSubmitted.accept(outcome);
+                onAttemptSubmitted.onAttemptSubmitted(outcome);
             }
         } catch (InvalidRubricWeightException ex) {
             submitting = false;

@@ -13,6 +13,8 @@ import com.agrelius.placementeval.ui.theme.ConcentricRadius;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -45,7 +47,11 @@ public final class CompanyMatcherView extends VBox {
     private final VBox detailContentBox = new VBox(14);
     private final Label summaryBannerLabel = new Label("Evaluate your latest readiness against hiring cutoffs.");
 
-    private CompanyEligibilityDashboard dashboard = new CompanyEligibilityDashboard(List.of(), List.of(), List.of());
+    private CompanyEligibilityDashboard dashboard = new CompanyEligibilityDashboard(
+            Collections.emptyList(),
+            Collections.emptyList(),
+            Collections.emptyList()
+    );
     private MatchBucket activeBucket = MatchBucket.ELIGIBLE_NOW;
     private CompanyRecommendation selectedRecommendation;
 
@@ -293,7 +299,8 @@ public final class CompanyMatcherView extends VBox {
                 match.cgpaGap() <= 0.0001);
         VBox pfStat = buildStatPill("Preferred Artifact", match.role().preferredProjectType().displayName(),
                 match.preferredProjectMatched());
-        for (VBox stat : List.of(priStat, cgpaStat, pfStat)) {
+        VBox[] stats = { priStat, cgpaStat, pfStat };
+        for (VBox stat : stats) {
             stat.setPrefWidth(0);
             stat.setMinWidth(105);
             stat.setMaxWidth(Double.MAX_VALUE);
@@ -390,7 +397,7 @@ public final class CompanyMatcherView extends VBox {
     }
 
     private static List<GooeyTabStrip.TabSpec> buildTabSpecs(int eligible, int reach, int roadmap) {
-        return List.of(
+        return Arrays.asList(
                 new GooeyTabStrip.TabSpec(TAB_ELIGIBLE, "Eligible (" + eligible + ")", VectorIcons.IconId.CHECK),
                 new GooeyTabStrip.TabSpec(TAB_REACH, "Within Reach (" + reach + ")", VectorIcons.IconId.WARN),
                 new GooeyTabStrip.TabSpec(TAB_ROADMAP, "Roadmap (" + roadmap + ")", VectorIcons.IconId.COMPANIES)

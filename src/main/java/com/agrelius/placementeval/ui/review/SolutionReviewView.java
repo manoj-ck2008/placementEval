@@ -11,6 +11,7 @@ import com.agrelius.placementeval.ui.shader.AmbientObsidianBackdrop;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
+import java.util.Arrays;
 import java.util.List;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -48,7 +49,7 @@ public class SolutionReviewView extends StackPane {
     }
 
     public SolutionReviewView(AmbientObsidianBackdrop backdrop) {
-        this.filterTabs = new GooeyTabStrip(backdrop, List.of(
+        this.filterTabs = new GooeyTabStrip(backdrop, Arrays.asList(
                 new GooeyTabStrip.TabSpec(ReviewFilterMode.ALL.name(), "All", VectorIcons.IconId.REVIEW),
                 new GooeyTabStrip.TabSpec(ReviewFilterMode.INCORRECT.name(), "Incorrect", VectorIcons.IconId.ALERT),
                 new GooeyTabStrip.TabSpec(ReviewFilterMode.FLAGGED.name(), "Flagged", VectorIcons.IconId.FLAG),

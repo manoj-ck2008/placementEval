@@ -7,6 +7,7 @@ import com.agrelius.placementeval.domain.AttemptResponse;
 import com.agrelius.placementeval.domain.QuestionNavigationStack;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -39,7 +40,7 @@ public final class ArenaSessionModel {
         if (questions.isEmpty()) {
             throw new IllegalArgumentException("Assessment requires at least one question");
         }
-        this.questions = List.copyOf(questions);
+        this.questions = Collections.unmodifiableList(new ArrayList<>(questions));
         this.startedAt = Instant.now();
         this.currentIndex = 0;
         this.questionEnteredMillis = System.currentTimeMillis();
@@ -122,7 +123,8 @@ public final class ArenaSessionModel {
     }
 
     public String textAnswer(UUID questionId) {
-        return textAnswerByQuestion.getOrDefault(questionId, "");
+        String text = textAnswerByQuestion.get(questionId);
+        return text != null ? text : "";
     }
 
     public boolean isAnswered(UUID questionId) {
@@ -168,7 +170,8 @@ public final class ArenaSessionModel {
         for (AssessmentQuestion q : questions) {
             UUID optId = selectedOptionByQuestion.get(q.id());
             String text = textAnswerByQuestion.get(q.id());
-            int spent = timeSpentByQuestion.getOrDefault(q.id(), 0);
+            Integer spentValue = timeSpentByQuestion.get(q.id());
+            int spent = spentValue != null ? spentValue : 0;
             boolean flagged = flaggedQuestions.contains(q.id());
             result.add(new AttemptResponse(
                     UUID.randomUUID(),
@@ -190,7 +193,8 @@ public final class ArenaSessionModel {
         int deltaSeconds = (int) Math.max(0L, (now - questionEnteredMillis) / 1000L);
         UUID currentId = questions.get(currentIndex).id();
         if (deltaSeconds > 0) {
-            timeSpentByQuestion.merge(currentId, deltaSeconds, Integer::sum);
+            Integer prev = timeSpentByQuestion.get(currentId);
+            timeSpentByQuestion.put(currentId, (prev != null ? prev : 0) + deltaSeconds);
         }
         questionEnteredMillis = now;
     }

@@ -16,6 +16,7 @@ import com.agrelius.placementeval.ui.auth.LoginRegisterView;
 import com.agrelius.placementeval.ui.shell.AppShell;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
+import java.util.List;
 import java.util.Objects;
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -187,7 +188,8 @@ public class MainApp extends Application {
     public void start(Stage primaryStage) {
         FontRegistry.loadAll();
 
-        String[] rawArgs = getParameters().getRaw().toArray(String[]::new);
+        List<String> rawList = getParameters().getRaw();
+        String[] rawArgs = rawList.toArray(new String[rawList.size()]);
         CliArguments cliArgs = CliArguments.parse(rawArgs);
 
         primaryStage.setTitle("Meridian Placement Eval - Obsidian Copper Atelier");
@@ -303,7 +305,12 @@ public class MainApp extends Application {
         return new LoginRegisterView(
                 runtime.authService(),
                 runtime.sessionContext(),
-                this::transitionToShell
+                new LoginRegisterView.AuthListener() {
+                    @Override
+                    public void onAuthenticated(UserProfile user) {
+                        transitionToShell(user);
+                    }
+                }
         );
     }
 
@@ -315,7 +322,12 @@ public class MainApp extends Application {
                 runtime.careerService(),
                 runtime.adminService(),
                 runtime.cliArguments().batchFilter(),
-                this::transitionToLogin
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        transitionToLogin();
+                    }
+                }
         );
     }
 

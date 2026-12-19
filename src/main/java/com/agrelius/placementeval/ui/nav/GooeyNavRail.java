@@ -9,10 +9,10 @@ import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
 import com.agrelius.placementeval.ui.theme.VectorIcons;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
@@ -35,6 +35,10 @@ import javafx.scene.text.FontWeight;
  */
 public class GooeyNavRail extends RefractiveGlassPane {
 
+    public interface DestinationListener {
+        void onDestinationSelected(NavDestination destination);
+    }
+
     private static final double RAIL_WIDTH = 244.0;
     private static final double ITEM_HEIGHT = 42.0;
     private static final double ITEM_SPACING = 6.0;
@@ -45,12 +49,12 @@ public class GooeyNavRail extends RefractiveGlassPane {
     private final VBox container = new VBox(12);
     private final VBox itemsBox = new VBox(ITEM_SPACING);
     private final Label modeBadge = new Label("CANDIDATE");
-    private final Map<NavDestination, HBox> itemNodes = new EnumMap<>(NavDestination.class);
+    private final Map<NavDestination, HBox> itemNodes = new HashMap<>();
     private final ObjectProperty<NavDestination> selectedDestination = new SimpleObjectProperty<>();
 
     private List<NavDestination> activeDestinations = new ArrayList<>();
     private NavDestination hoveredDestination;
-    private Consumer<NavDestination> onDestinationSelected;
+    private DestinationListener onDestinationSelected;
     private boolean evaluatorMode;
 
     private AnimationTimer physicsTimer;
@@ -132,7 +136,9 @@ public class GooeyNavRail extends RefractiveGlassPane {
     }
 
     public void setDestinations(List<NavDestination> destinations) {
-        this.activeDestinations = List.copyOf(destinations);
+        this.activeDestinations = destinations == null
+                ? Collections.emptyList()
+                : Collections.unmodifiableList(new ArrayList<>(destinations));
         this.hoveredDestination = null;
         itemNodes.clear();
         itemsBox.getChildren().clear();
@@ -189,7 +195,7 @@ public class GooeyNavRail extends RefractiveGlassPane {
         updateRowVisualStyles();
         syncTargetToActiveItem(false);
         if (onDestinationSelected != null) {
-            onDestinationSelected.accept(destination);
+            onDestinationSelected.onDestinationSelected(destination);
         }
     }
 
@@ -205,7 +211,7 @@ public class GooeyNavRail extends RefractiveGlassPane {
         syncTargetToActiveItem(false);
     }
 
-    public void setOnDestinationSelected(Consumer<NavDestination> listener) {
+    public void setOnDestinationSelected(DestinationListener listener) {
         this.onDestinationSelected = listener;
     }
 
