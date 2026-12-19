@@ -159,12 +159,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public UserProfile createUser(UserProfile user) {
         Objects.requireNonNull(user, "user must not be null");
         return inTransaction(conn -> {
-            String sql = """
-                    INSERT INTO users (
-                        id, email, roll_number, full_name, role, batch_code,
-                        department, cgpa, password_hash, password_salt, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
+            String sql = 
+                    "INSERT INTO users (\n" +
+                    "    id, email, roll_number, full_name, role, batch_code,\n" +
+                    "    department, cgpa, password_hash, password_salt, created_at\n" +
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, user.id());
                 ps.setString(2, user.email());
@@ -187,12 +186,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public UserProfile updateUser(UserProfile user) {
         Objects.requireNonNull(user, "user must not be null");
         return inTransaction(conn -> {
-            String sql = """
-                    UPDATE users
-                    SET email = ?, roll_number = ?, full_name = ?, role = ?,
-                        batch_code = ?, department = ?, cgpa = ?, password_hash = ?, password_salt = ?
-                    WHERE id = ?
-                    """;
+            String sql = 
+                    "UPDATE users\n" +
+                    "SET email = ?, roll_number = ?, full_name = ?, role = ?,\n" +
+                    "    batch_code = ?, department = ?, cgpa = ?, password_hash = ?, password_salt = ?\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, user.email());
                 ps.setString(2, user.rollNumber());
@@ -274,8 +272,8 @@ public final class JdbcPlacementRepository implements PlacementRepository {
             try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
                 for (int i = 0; i < params.size(); i++) {
                     Object param = params.get(i);
-                    if (param instanceof Boolean b) {
-                        ps.setBoolean(i + 1, b);
+                    if (param instanceof Boolean) {
+                        ps.setBoolean(i + 1, (Boolean) param);
                     } else {
                         ps.setString(i + 1, param.toString());
                     }
@@ -296,12 +294,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public AssessmentQuestion createQuestion(AssessmentQuestion question) {
         Objects.requireNonNull(question, "question must not be null");
         return inTransaction(conn -> {
-            String insertQuestion = """
-                    INSERT INTO questions (
-                        id, question_type, topic_domain, tech_stack, difficulty_tier,
-                        base_weight, negative_penalty, prompt, accepted_answer, explanation, active, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
+            String insertQuestion = 
+                    "INSERT INTO questions (\n" +
+                    "    id, question_type, topic_domain, tech_stack, difficulty_tier,\n" +
+                    "    base_weight, negative_penalty, prompt, accepted_answer, explanation, active, created_at\n" +
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(insertQuestion)) {
                 ps.setObject(1, question.id());
                 ps.setString(2, question.questionType().code());
@@ -326,13 +323,12 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public AssessmentQuestion updateQuestion(AssessmentQuestion question) {
         Objects.requireNonNull(question, "question must not be null");
         return inTransaction(conn -> {
-            String updateSql = """
-                    UPDATE questions
-                    SET question_type = ?, topic_domain = ?, tech_stack = ?, difficulty_tier = ?,
-                        base_weight = ?, negative_penalty = ?, prompt = ?, accepted_answer = ?,
-                        explanation = ?, active = ?
-                    WHERE id = ?
-                    """;
+            String updateSql = 
+                    "UPDATE questions\n" +
+                    "SET question_type = ?, topic_domain = ?, tech_stack = ?, difficulty_tier = ?,\n" +
+                    "    base_weight = ?, negative_penalty = ?, prompt = ?, accepted_answer = ?,\n" +
+                    "    explanation = ?, active = ?\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
                 ps.setString(1, question.questionType().code());
                 ps.setString(2, question.topicDomain().code());
@@ -383,11 +379,10 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         if (options.isEmpty()) {
             return;
         }
-        String sql = """
-                INSERT INTO question_options (
-                    id, question_id, option_label, option_text, option_weight, trait_axis, is_optimal, display_order
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """;
+        String sql = 
+                "INSERT INTO question_options (\n" +
+                "    id, question_id, option_label, option_text, option_weight, trait_axis, is_optimal, display_order\n" +
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (QuestionOption option : options) {
                 ps.setObject(1, option.id());
@@ -412,12 +407,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public Optional<AssessmentBlueprint> findBlueprintById(UUID blueprintId) {
         Objects.requireNonNull(blueprintId, "blueprintId must not be null");
         return withConnection(conn -> {
-            String sql = """
-                    SELECT id, title, description, duration_seconds, test_weight_pct, portfolio_weight_pct,
-                           passing_pri, published, created_at
-                    FROM assessment_blueprints
-                    WHERE id = ?
-                    """;
+            String sql = 
+                    "SELECT id, title, description, duration_seconds, test_weight_pct, portfolio_weight_pct,\n" +
+                    "       passing_pri, published, created_at\n" +
+                    "FROM assessment_blueprints\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, blueprintId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -435,19 +429,17 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public List<AssessmentBlueprint> findAllBlueprints(boolean publishedOnly) {
         return withConnection(conn -> {
             String sql = publishedOnly
-                    ? """
-                    SELECT id, title, description, duration_seconds, test_weight_pct, portfolio_weight_pct,
-                           passing_pri, published, created_at
-                    FROM assessment_blueprints
-                    WHERE published = TRUE
-                    ORDER BY created_at ASC, title ASC
-                    """
-                    : """
-                    SELECT id, title, description, duration_seconds, test_weight_pct, portfolio_weight_pct,
-                           passing_pri, published, created_at
-                    FROM assessment_blueprints
-                    ORDER BY created_at ASC, title ASC
-                    """;
+                    ? 
+                            "SELECT id, title, description, duration_seconds, test_weight_pct, portfolio_weight_pct,\n" +
+                            "       passing_pri, published, created_at\n" +
+                            "FROM assessment_blueprints\n" +
+                            "WHERE published = TRUE\n" +
+                            "ORDER BY created_at ASC, title ASC"
+                    : 
+                            "SELECT id, title, description, duration_seconds, test_weight_pct, portfolio_weight_pct,\n" +
+                            "       passing_pri, published, created_at\n" +
+                            "FROM assessment_blueprints\n" +
+                            "ORDER BY created_at ASC, title ASC";
             Map<UUID, List<UUID>> groupedQuestionIds = fetchAllBlueprintQuestionIds(conn);
             try (PreparedStatement ps = conn.prepareStatement(sql);
                  ResultSet rs = ps.executeQuery()) {
@@ -465,15 +457,14 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public List<AssessmentQuestion> findQuestionsForBlueprint(UUID blueprintId) {
         Objects.requireNonNull(blueprintId, "blueprintId must not be null");
         return withConnection(conn -> {
-            String sql = """
-                    SELECT q.id, q.question_type, q.topic_domain, q.tech_stack, q.difficulty_tier,
-                           q.base_weight, q.negative_penalty, q.prompt, q.accepted_answer,
-                           q.explanation, q.active, q.created_at
-                    FROM blueprint_questions bq
-                    INNER JOIN questions q ON q.id = bq.question_id
-                    WHERE bq.blueprint_id = ?
-                    ORDER BY bq.display_order ASC
-                    """;
+            String sql = 
+                    "SELECT q.id, q.question_type, q.topic_domain, q.tech_stack, q.difficulty_tier,\n" +
+                    "       q.base_weight, q.negative_penalty, q.prompt, q.accepted_answer,\n" +
+                    "       q.explanation, q.active, q.created_at\n" +
+                    "FROM blueprint_questions bq\n" +
+                    "INNER JOIN questions q ON q.id = bq.question_id\n" +
+                    "WHERE bq.blueprint_id = ?\n" +
+                    "ORDER BY bq.display_order ASC";
             Map<UUID, List<QuestionOption>> optionsByQuestion = fetchAllOptionsGrouped(conn);
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, blueprintId);
@@ -493,12 +484,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public AssessmentBlueprint createBlueprint(AssessmentBlueprint blueprint) {
         Objects.requireNonNull(blueprint, "blueprint must not be null");
         return inTransaction(conn -> {
-            String sql = """
-                    INSERT INTO assessment_blueprints (
-                        id, title, description, duration_seconds, test_weight_pct,
-                        portfolio_weight_pct, passing_pri, published, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
+            String sql = 
+                    "INSERT INTO assessment_blueprints (\n" +
+                    "    id, title, description, duration_seconds, test_weight_pct,\n" +
+                    "    portfolio_weight_pct, passing_pri, published, created_at\n" +
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, blueprint.id());
                 ps.setString(2, blueprint.title());
@@ -520,12 +510,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public AssessmentBlueprint updateBlueprint(AssessmentBlueprint blueprint) {
         Objects.requireNonNull(blueprint, "blueprint must not be null");
         return inTransaction(conn -> {
-            String sql = """
-                    UPDATE assessment_blueprints
-                    SET title = ?, description = ?, duration_seconds = ?, test_weight_pct = ?,
-                        portfolio_weight_pct = ?, passing_pri = ?, published = ?
-                    WHERE id = ?
-                    """;
+            String sql = 
+                    "UPDATE assessment_blueprints\n" +
+                    "SET title = ?, description = ?, duration_seconds = ?, test_weight_pct = ?,\n" +
+                    "    portfolio_weight_pct = ?, passing_pri = ?, published = ?\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, blueprint.title());
                 ps.setString(2, blueprint.description());
@@ -586,12 +575,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         Objects.requireNonNull(topicMetrics, "topicMetrics must not be null");
 
         return inTransaction(conn -> {
-            String insertAttempt = """
-                    INSERT INTO attempts (
-                        id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds,
-                        auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
+            String insertAttempt = 
+                    "INSERT INTO attempts (\n" +
+                    "    id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds,\n" +
+                    "    auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band\n" +
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(insertAttempt)) {
                 ps.setObject(1, attempt.id());
                 ps.setObject(2, attempt.userId());
@@ -608,12 +596,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
             }
 
             if (!responses.isEmpty()) {
-                String insertResponse = """
-                        INSERT INTO attempt_responses (
-                            id, attempt_id, question_id, selected_option_id, raw_text_answer,
-                            earned_weight, max_weight, time_spent_seconds, flagged
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """;
+                String insertResponse = 
+                        "INSERT INTO attempt_responses (\n" +
+                        "    id, attempt_id, question_id, selected_option_id, raw_text_answer,\n" +
+                        "    earned_weight, max_weight, time_spent_seconds, flagged\n" +
+                        ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 try (PreparedStatement ps = conn.prepareStatement(insertResponse)) {
                     for (AttemptResponse r : responses) {
                         ps.setObject(1, r.id());
@@ -634,11 +621,10 @@ public final class JdbcPlacementRepository implements PlacementRepository {
             attemptHook.afterResponsesInserted(conn, attempt);
 
             if (!topicMetrics.isEmpty()) {
-                String insertMetric = """
-                        INSERT INTO attempt_topic_metrics (
-                            id, attempt_id, topic_domain, earned_points, max_points, accuracy_pct, mastery_status
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                        """;
+                String insertMetric = 
+                        "INSERT INTO attempt_topic_metrics (\n" +
+                        "    id, attempt_id, topic_domain, earned_points, max_points, accuracy_pct, mastery_status\n" +
+                        ") VALUES (?, ?, ?, ?, ?, ?, ?)";
                 try (PreparedStatement ps = conn.prepareStatement(insertMetric)) {
                     for (TopicMetric m : topicMetrics) {
                         ps.setObject(1, m.id());
@@ -662,12 +648,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public Optional<Attempt> findAttemptById(UUID attemptId) {
         Objects.requireNonNull(attemptId, "attemptId must not be null");
         return withConnection(conn -> {
-            String sql = """
-                    SELECT id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds,
-                           auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band
-                    FROM attempts
-                    WHERE id = ?
-                    """;
+            String sql = 
+                    "SELECT id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds,\n" +
+                    "       auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band\n" +
+                    "FROM attempts\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, attemptId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -681,13 +666,12 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public List<Attempt> findAttemptsByUser(UUID userId) {
         Objects.requireNonNull(userId, "userId must not be null");
         return withConnection(conn -> {
-            String sql = """
-                    SELECT id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds,
-                           auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band
-                    FROM attempts
-                    WHERE user_id = ?
-                    ORDER BY COALESCE(submitted_at, started_at) DESC, id DESC
-                    """;
+            String sql = 
+                    "SELECT id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds,\n" +
+                    "       auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band\n" +
+                    "FROM attempts\n" +
+                    "WHERE user_id = ?\n" +
+                    "ORDER BY COALESCE(submitted_at, started_at) DESC, id DESC";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, userId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -705,14 +689,13 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public Optional<Attempt> findLatestAttemptByUser(UUID userId) {
         Objects.requireNonNull(userId, "userId must not be null");
         return withConnection(conn -> {
-            String sql = """
-                    SELECT id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds,
-                           auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band
-                    FROM attempts
-                    WHERE user_id = ? AND submitted_at IS NOT NULL
-                    ORDER BY submitted_at DESC, id DESC
-                    LIMIT 1
-                    """;
+            String sql = 
+                    "SELECT id, user_id, blueprint_id, started_at, submitted_at, elapsed_seconds,\n" +
+                    "       auto_submitted, test_score_pct, portfolio_score_pct, composite_pri, readiness_band\n" +
+                    "FROM attempts\n" +
+                    "WHERE user_id = ? AND submitted_at IS NOT NULL\n" +
+                    "ORDER BY submitted_at DESC, id DESC\n" +
+                    "LIMIT 1";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, userId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -726,13 +709,12 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public List<AttemptResponse> findResponsesByAttempt(UUID attemptId) {
         Objects.requireNonNull(attemptId, "attemptId must not be null");
         return withConnection(conn -> {
-            String sql = """
-                    SELECT id, attempt_id, question_id, selected_option_id, raw_text_answer,
-                           earned_weight, max_weight, time_spent_seconds, flagged
-                    FROM attempt_responses
-                    WHERE attempt_id = ?
-                    ORDER BY id ASC
-                    """;
+            String sql = 
+                    "SELECT id, attempt_id, question_id, selected_option_id, raw_text_answer,\n" +
+                    "       earned_weight, max_weight, time_spent_seconds, flagged\n" +
+                    "FROM attempt_responses\n" +
+                    "WHERE attempt_id = ?\n" +
+                    "ORDER BY id ASC";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, attemptId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -760,12 +742,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public List<TopicMetric> findTopicMetricsByAttempt(UUID attemptId) {
         Objects.requireNonNull(attemptId, "attemptId must not be null");
         return withConnection(conn -> {
-            String sql = """
-                    SELECT id, attempt_id, topic_domain, earned_points, max_points, accuracy_pct, mastery_status
-                    FROM attempt_topic_metrics
-                    WHERE attempt_id = ?
-                    ORDER BY topic_domain ASC
-                    """;
+            String sql = 
+                    "SELECT id, attempt_id, topic_domain, earned_points, max_points, accuracy_pct, mastery_status\n" +
+                    "FROM attempt_topic_metrics\n" +
+                    "WHERE attempt_id = ?\n" +
+                    "ORDER BY topic_domain ASC";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, attemptId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -797,11 +778,10 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         Objects.requireNonNull(attemptId, "attemptId must not be null");
         Objects.requireNonNull(readinessBand, "readinessBand must not be null");
         inTransaction(conn -> {
-            String sql = """
-                    UPDATE attempts
-                    SET portfolio_score_pct = ?, composite_pri = ?, readiness_band = ?
-                    WHERE id = ?
-                    """;
+            String sql = 
+                    "UPDATE attempts\n" +
+                    "SET portfolio_score_pct = ?, composite_pri = ?, readiness_band = ?\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setBigDecimal(1, BigDecimal.valueOf(portfolioScorePct));
                 ps.setBigDecimal(2, BigDecimal.valueOf(compositePri));
@@ -870,12 +850,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public PortfolioArtifact createPortfolioProject(PortfolioArtifact artifact) {
         Objects.requireNonNull(artifact, "artifact must not be null");
         return inTransaction(conn -> {
-            String sql = """
-                    INSERT INTO portfolio_projects (
-                        id, user_id, title, project_type, tech_stack, summary, repo_url,
-                        live_demo_url, proof_evidence, complexity_score, verified_by_admin, computed_score, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
+            String sql = 
+                    "INSERT INTO portfolio_projects (\n" +
+                    "    id, user_id, title, project_type, tech_stack, summary, repo_url,\n" +
+                    "    live_demo_url, proof_evidence, complexity_score, verified_by_admin, computed_score, created_at\n" +
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, artifact.id());
                 ps.setObject(2, artifact.userId());
@@ -900,13 +879,12 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public PortfolioArtifact updatePortfolioProject(PortfolioArtifact artifact) {
         Objects.requireNonNull(artifact, "artifact must not be null");
         return inTransaction(conn -> {
-            String sql = """
-                    UPDATE portfolio_projects
-                    SET title = ?, project_type = ?, tech_stack = ?, summary = ?, repo_url = ?,
-                        live_demo_url = ?, proof_evidence = ?, complexity_score = ?,
-                        verified_by_admin = ?, computed_score = ?
-                    WHERE id = ?
-                    """;
+            String sql = 
+                    "UPDATE portfolio_projects\n" +
+                    "SET title = ?, project_type = ?, tech_stack = ?, summary = ?, repo_url = ?,\n" +
+                    "    live_demo_url = ?, proof_evidence = ?, complexity_score = ?,\n" +
+                    "    verified_by_admin = ?, computed_score = ?\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, artifact.title());
                 ps.setString(2, artifact.projectType().code());
@@ -1030,12 +1008,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public Optional<CompanyRole> findCompanyRoleById(UUID roleId) {
         Objects.requireNonNull(roleId, "roleId must not be null");
         return withConnection(conn -> {
-            String sql = """
-                    SELECT id, company_id, role_title, min_pri, min_cgpa, preferred_project_type,
-                           required_stack, ctc_band, recommended_courses
-                    FROM company_roles
-                    WHERE id = ?
-                    """;
+            String sql = 
+                    "SELECT id, company_id, role_title, min_pri, min_cgpa, preferred_project_type,\n" +
+                    "       required_stack, ctc_band, recommended_courses\n" +
+                    "FROM company_roles\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, roleId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -1054,13 +1031,12 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         Objects.requireNonNull(companyId, "companyId must not be null");
         return withConnection(conn -> {
             Map<UUID, List<RoleTopicCutoff>> cutoffsByRole = fetchAllCutoffsGrouped(conn);
-            String sql = """
-                    SELECT id, company_id, role_title, min_pri, min_cgpa, preferred_project_type,
-                           required_stack, ctc_band, recommended_courses
-                    FROM company_roles
-                    WHERE company_id = ?
-                    ORDER BY min_pri DESC, role_title ASC
-                    """;
+            String sql = 
+                    "SELECT id, company_id, role_title, min_pri, min_cgpa, preferred_project_type,\n" +
+                    "       required_stack, ctc_band, recommended_courses\n" +
+                    "FROM company_roles\n" +
+                    "WHERE company_id = ?\n" +
+                    "ORDER BY min_pri DESC, role_title ASC";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, companyId);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -1079,12 +1055,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public List<CompanyRole> findAllCompanyRoles() {
         return withConnection(conn -> {
             Map<UUID, List<RoleTopicCutoff>> cutoffsByRole = fetchAllCutoffsGrouped(conn);
-            String sql = """
-                    SELECT id, company_id, role_title, min_pri, min_cgpa, preferred_project_type,
-                           required_stack, ctc_band, recommended_courses
-                    FROM company_roles
-                    ORDER BY min_pri DESC, role_title ASC
-                    """;
+            String sql = 
+                    "SELECT id, company_id, role_title, min_pri, min_cgpa, preferred_project_type,\n" +
+                    "       required_stack, ctc_band, recommended_courses\n" +
+                    "FROM company_roles\n" +
+                    "ORDER BY min_pri DESC, role_title ASC";
             try (PreparedStatement ps = conn.prepareStatement(sql);
                  ResultSet rs = ps.executeQuery()) {
                 List<CompanyRole> roles = new ArrayList<>();
@@ -1101,12 +1076,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public CompanyRole createCompanyRole(CompanyRole role) {
         Objects.requireNonNull(role, "role must not be null");
         return inTransaction(conn -> {
-            String sql = """
-                    INSERT INTO company_roles (
-                        id, company_id, role_title, min_pri, min_cgpa, preferred_project_type,
-                        required_stack, ctc_band, recommended_courses
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
+            String sql = 
+                    "INSERT INTO company_roles (\n" +
+                    "    id, company_id, role_title, min_pri, min_cgpa, preferred_project_type,\n" +
+                    "    required_stack, ctc_band, recommended_courses\n" +
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, role.id());
                 ps.setObject(2, role.companyId());
@@ -1128,12 +1102,11 @@ public final class JdbcPlacementRepository implements PlacementRepository {
     public CompanyRole updateCompanyRole(CompanyRole role) {
         Objects.requireNonNull(role, "role must not be null");
         return inTransaction(conn -> {
-            String sql = """
-                    UPDATE company_roles
-                    SET company_id = ?, role_title = ?, min_pri = ?, min_cgpa = ?,
-                        preferred_project_type = ?, required_stack = ?, ctc_band = ?, recommended_courses = ?
-                    WHERE id = ?
-                    """;
+            String sql = 
+                    "UPDATE company_roles\n" +
+                    "SET company_id = ?, role_title = ?, min_pri = ?, min_cgpa = ?,\n" +
+                    "    preferred_project_type = ?, required_stack = ?, ctc_band = ?, recommended_courses = ?\n" +
+                    "WHERE id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, role.companyId());
                 ps.setString(2, role.roleTitle());
@@ -1200,36 +1173,35 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         return withConnection(conn -> {
             Set<ProjectType> userProjectTypes = fetchProjectTypesForUser(conn, userId);
 
-            String sql = """
-                    SELECT
-                        c.id AS company_id,
-                        c.name AS company_name,
-                        c.tier,
-                        c.industry,
-                        c.hiring_cycle,
-                        c.overview,
-                        r.id AS role_id,
-                        r.role_title,
-                        r.min_pri,
-                        r.min_cgpa,
-                        r.preferred_project_type,
-                        r.required_stack,
-                        r.ctc_band,
-                        r.recommended_courses,
-                        GREATEST(0.0, r.min_pri - ?) AS pri_gap,
-                        GREATEST(0.0, r.min_cgpa - ?) AS cgpa_gap,
-                        rtc.id AS cutoff_id,
-                        rtc.topic_domain,
-                        rtc.min_topic_pct,
-                        COALESCE(m.accuracy_pct, 0.0) AS candidate_topic_pct,
-                        GREATEST(0.0, rtc.min_topic_pct - COALESCE(m.accuracy_pct, 0.0)) AS topic_deficit_pct
-                    FROM companies c
-                    INNER JOIN company_roles r ON r.company_id = c.id
-                    LEFT JOIN role_topic_cutoffs rtc ON rtc.role_id = r.id
-                    LEFT JOIN attempt_topic_metrics m
-                        ON m.attempt_id = ? AND m.topic_domain = rtc.topic_domain
-                    ORDER BY c.name ASC, r.min_pri DESC, r.role_title ASC, rtc.topic_domain ASC
-                    """;
+            String sql = 
+                    "SELECT\n" +
+                    "    c.id AS company_id,\n" +
+                    "    c.name AS company_name,\n" +
+                    "    c.tier,\n" +
+                    "    c.industry,\n" +
+                    "    c.hiring_cycle,\n" +
+                    "    c.overview,\n" +
+                    "    r.id AS role_id,\n" +
+                    "    r.role_title,\n" +
+                    "    r.min_pri,\n" +
+                    "    r.min_cgpa,\n" +
+                    "    r.preferred_project_type,\n" +
+                    "    r.required_stack,\n" +
+                    "    r.ctc_band,\n" +
+                    "    r.recommended_courses,\n" +
+                    "    GREATEST(0.0, r.min_pri - ?) AS pri_gap,\n" +
+                    "    GREATEST(0.0, r.min_cgpa - ?) AS cgpa_gap,\n" +
+                    "    rtc.id AS cutoff_id,\n" +
+                    "    rtc.topic_domain,\n" +
+                    "    rtc.min_topic_pct,\n" +
+                    "    COALESCE(m.accuracy_pct, 0.0) AS candidate_topic_pct,\n" +
+                    "    GREATEST(0.0, rtc.min_topic_pct - COALESCE(m.accuracy_pct, 0.0)) AS topic_deficit_pct\n" +
+                    "FROM companies c\n" +
+                    "INNER JOIN company_roles r ON r.company_id = c.id\n" +
+                    "LEFT JOIN role_topic_cutoffs rtc ON rtc.role_id = r.id\n" +
+                    "LEFT JOIN attempt_topic_metrics m\n" +
+                    "    ON m.attempt_id = ? AND m.topic_domain = rtc.topic_domain\n" +
+                    "ORDER BY c.name ASC, r.min_pri DESC, r.role_title ASC, rtc.topic_domain ASC";
 
             Map<UUID, CompanyRoleAccumulator> grouped = new LinkedHashMap<>();
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -1294,21 +1266,19 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         return withConnection(conn -> {
             boolean filtered = batchCode != null && !batchCode.isBlank();
             String sql = filtered
-                    ? """
-                    SELECT batch_rank, user_id, roll_number, full_name, batch_code, department, cgpa,
-                           attempt_id, test_score_pct, portfolio_score_pct, composite_pri, readiness_band,
-                           project_count, verified_project_count
-                    FROM v_batch_leaderboard
-                    WHERE batch_code = ?
-                    ORDER BY batch_rank ASC, composite_pri DESC, roll_number ASC
-                    """
-                    : """
-                    SELECT batch_rank, user_id, roll_number, full_name, batch_code, department, cgpa,
-                           attempt_id, test_score_pct, portfolio_score_pct, composite_pri, readiness_band,
-                           project_count, verified_project_count
-                    FROM v_batch_leaderboard
-                    ORDER BY batch_code ASC, batch_rank ASC, composite_pri DESC, roll_number ASC
-                    """;
+                    ? 
+                            "SELECT batch_rank, user_id, roll_number, full_name, batch_code, department, cgpa,\n" +
+                            "       attempt_id, test_score_pct, portfolio_score_pct, composite_pri, readiness_band,\n" +
+                            "       project_count, verified_project_count\n" +
+                            "FROM v_batch_leaderboard\n" +
+                            "WHERE batch_code = ?\n" +
+                            "ORDER BY batch_rank ASC, composite_pri DESC, roll_number ASC"
+                    : 
+                            "SELECT batch_rank, user_id, roll_number, full_name, batch_code, department, cgpa,\n" +
+                            "       attempt_id, test_score_pct, portfolio_score_pct, composite_pri, readiness_band,\n" +
+                            "       project_count, verified_project_count\n" +
+                            "FROM v_batch_leaderboard\n" +
+                            "ORDER BY batch_code ASC, batch_rank ASC, composite_pri DESC, roll_number ASC";
 
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 if (filtered) {
@@ -1345,19 +1315,17 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         return withConnection(conn -> {
             boolean filtered = batchCode != null && !batchCode.isBlank();
             String sql = filtered
-                    ? """
-                    SELECT batch_code, topic_domain, sample_count, avg_accuracy_pct,
-                           min_accuracy_pct, max_accuracy_pct, weakness_count
-                    FROM v_cohort_topic_weakness
-                    WHERE batch_code = ?
-                    ORDER BY avg_accuracy_pct ASC, topic_domain ASC
-                    """
-                    : """
-                    SELECT batch_code, topic_domain, sample_count, avg_accuracy_pct,
-                           min_accuracy_pct, max_accuracy_pct, weakness_count
-                    FROM v_cohort_topic_weakness
-                    ORDER BY batch_code ASC, avg_accuracy_pct ASC, topic_domain ASC
-                    """;
+                    ? 
+                            "SELECT batch_code, topic_domain, sample_count, avg_accuracy_pct,\n" +
+                            "       min_accuracy_pct, max_accuracy_pct, weakness_count\n" +
+                            "FROM v_cohort_topic_weakness\n" +
+                            "WHERE batch_code = ?\n" +
+                            "ORDER BY avg_accuracy_pct ASC, topic_domain ASC"
+                    : 
+                            "SELECT batch_code, topic_domain, sample_count, avg_accuracy_pct,\n" +
+                            "       min_accuracy_pct, max_accuracy_pct, weakness_count\n" +
+                            "FROM v_cohort_topic_weakness\n" +
+                            "ORDER BY batch_code ASC, avg_accuracy_pct ASC, topic_domain ASC";
 
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 if (filtered) {
@@ -1683,8 +1651,8 @@ public final class JdbcPlacementRepository implements PlacementRepository {
         if (value == null) {
             return null;
         }
-        if (value instanceof UUID uuid) {
-            return uuid;
+        if (value instanceof UUID) {
+            return (UUID) value;
         }
         return UUID.fromString(value.toString());
     }

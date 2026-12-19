@@ -86,12 +86,19 @@ public class TactileCopperButton extends Button {
         this.variant = variant == null ? Variant.PRIMARY_COPPER : variant;
         getStyleClass().removeAll("copper-button", "ghost-button", "danger-button");
         switch (this.variant) {
-            case PRIMARY_COPPER -> getStyleClass().add("copper-button");
-            case GHOST -> getStyleClass().add("ghost-button");
-            case DANGER -> getStyleClass().add("danger-button");
-            case SECONDARY_GLASS -> {
+            case PRIMARY_COPPER:
+                getStyleClass().add("copper-button");
+                break;
+            case GHOST:
+                getStyleClass().add("ghost-button");
+                break;
+            case DANGER:
+                getStyleClass().add("danger-button");
+                break;
+            case SECONDARY_GLASS:
+            default:
                 // Uses base .button Obsidian Copper glass styling
-            }
+                break;
         }
     }
 

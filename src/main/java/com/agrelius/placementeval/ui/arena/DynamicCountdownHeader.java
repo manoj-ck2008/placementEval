@@ -210,19 +210,19 @@ public class DynamicCountdownHeader extends RefractiveGlassPane {
         urgencyBadge.getStyleClass().removeAll("badge-emerald", "badge-amber", "badge-crimson");
 
         switch (effectiveUrgency) {
-            case EMERALD -> {
+            case EMERALD:
                 progressBar.getStyleClass().add(ObsidianCopperTokens.TIMER_NORMAL_CLASS);
                 urgencyBadge.getStyleClass().add("badge-emerald");
                 urgencyBadge.setText("On Track");
                 timerLabel.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.EMERALD_SAFE));
-            }
-            case AMBER -> {
+                break;
+            case AMBER:
                 progressBar.getStyleClass().add(ObsidianCopperTokens.TIMER_WARNING_CLASS);
                 urgencyBadge.getStyleClass().add("badge-amber");
                 urgencyBadge.setText("5m Warning");
                 timerLabel.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.AMBER_WARN));
-            }
-            case CRIMSON -> {
+                break;
+            case CRIMSON:
                 progressBar.getStyleClass().add(ObsidianCopperTokens.TIMER_CRITICAL_CLASS);
                 urgencyBadge.getStyleClass().add("badge-crimson");
                 urgencyBadge.setText("Critical");
@@ -232,7 +232,9 @@ public class DynamicCountdownHeader extends RefractiveGlassPane {
                     pulseChannel.setTarget(1.0);
                     springEngine.start();
                 }
-            }
+                break;
+            default:
+                break;
         }
     }
 

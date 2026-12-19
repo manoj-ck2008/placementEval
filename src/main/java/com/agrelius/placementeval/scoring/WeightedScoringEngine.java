@@ -179,9 +179,10 @@ public final class WeightedScoringEngine {
             EnumMap<TraitAxis, Double> axisEarned,
             EnumMap<TraitAxis, Double> axisMax
     ) {
-        if (!(question instanceof RubricQuestion rubricQuestion)) {
+        if (!(question instanceof RubricQuestion)) {
             return;
         }
+        RubricQuestion rubricQuestion = (RubricQuestion) question;
         Optional<TraitAxis> resolvedAxis = Optional.empty();
         if (response.hasSelection()) {
             resolvedAxis = rubricQuestion.resolveTraitAxis(response.selectedOptionId());

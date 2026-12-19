@@ -191,7 +191,9 @@ public final class PortfolioHubView extends VBox {
                 toastBanner.show(ToastBanner.Tone.INFO_COPPER, "Artifact Removed",
                         "Portfolio score and Placement Readiness Index recalculated.");
             }
-        } catch (PortfolioValidationException | RuntimeException ex) {
+        } catch (PortfolioValidationException ex) {
+            showInlineError(ex.getMessage());
+        } catch (RuntimeException ex) {
             showInlineError(ex.getMessage());
         }
     }

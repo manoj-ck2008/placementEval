@@ -164,29 +164,38 @@ public abstract class AssessmentQuestion implements WeightedGradable {
             List<QuestionOption> options
     ) throws InvalidRubricWeightException {
         Objects.requireNonNull(questionType, "questionType must not be null");
-        return switch (questionType) {
-            case MULTIPLE_CHOICE -> new MultipleChoiceQuestion(
-                    id, topicDomain, techStack, difficultyTier, baseWeight, negativePenalty,
-                    prompt, explanation, active, createdAt, options);
-            case TRUE_FALSE -> new TrueFalseQuestion(
-                    id, topicDomain, techStack, difficultyTier, baseWeight, negativePenalty,
-                    prompt, explanation, active, createdAt, options);
-            case FILL_IN_BLANK -> new FillInBlankQuestion(
-                    id, topicDomain, techStack, difficultyTier, baseWeight, negativePenalty,
-                    prompt, acceptedAnswer, explanation, active, createdAt);
-            case LIKERT_AGREEMENT -> new LikertAgreementQuestion(
-                    id, topicDomain, techStack, difficultyTier, baseWeight,
-                    prompt, explanation, active, createdAt, options);
-            case PERSONALITY_TRAIT -> new PersonalityTraitQuestion(
-                    id, topicDomain, techStack, difficultyTier, baseWeight,
-                    prompt, explanation, active, createdAt, options);
-            case BEHAVIORAL_SCENARIO -> new BehavioralScenarioQuestion(
-                    id, topicDomain, techStack, difficultyTier, baseWeight,
-                    prompt, explanation, active, createdAt, options);
-            case TECH_STACK_CASE -> new TechStackCaseQuestion(
-                    id, topicDomain, techStack, difficultyTier, baseWeight,
-                    prompt, explanation, active, createdAt, options);
-        };
+        switch (questionType) {
+            case MULTIPLE_CHOICE:
+                return new MultipleChoiceQuestion(
+                        id, topicDomain, techStack, difficultyTier, baseWeight, negativePenalty,
+                        prompt, explanation, active, createdAt, options);
+            case TRUE_FALSE:
+                return new TrueFalseQuestion(
+                        id, topicDomain, techStack, difficultyTier, baseWeight, negativePenalty,
+                        prompt, explanation, active, createdAt, options);
+            case FILL_IN_BLANK:
+                return new FillInBlankQuestion(
+                        id, topicDomain, techStack, difficultyTier, baseWeight, negativePenalty,
+                        prompt, acceptedAnswer, explanation, active, createdAt);
+            case LIKERT_AGREEMENT:
+                return new LikertAgreementQuestion(
+                        id, topicDomain, techStack, difficultyTier, baseWeight,
+                        prompt, explanation, active, createdAt, options);
+            case PERSONALITY_TRAIT:
+                return new PersonalityTraitQuestion(
+                        id, topicDomain, techStack, difficultyTier, baseWeight,
+                        prompt, explanation, active, createdAt, options);
+            case BEHAVIORAL_SCENARIO:
+                return new BehavioralScenarioQuestion(
+                        id, topicDomain, techStack, difficultyTier, baseWeight,
+                        prompt, explanation, active, createdAt, options);
+            case TECH_STACK_CASE:
+                return new TechStackCaseQuestion(
+                        id, topicDomain, techStack, difficultyTier, baseWeight,
+                        prompt, explanation, active, createdAt, options);
+            default:
+                throw new IllegalArgumentException("Unsupported questionType: " + questionType);
+        }
     }
 
     public UUID id() {

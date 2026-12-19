@@ -254,53 +254,55 @@ public class AppShell extends StackPane {
             return;
         }
 
-        Node targetView = switch (destination) {
-            case DASHBOARD -> {
+        Node targetView;
+        switch (destination) {
+            case DASHBOARD:
                 dashboardView.refresh();
-                yield dashboardView;
-            }
-            case ASSESSMENT_ARENA -> {
+                targetView = dashboardView;
+                break;
+            case ASSESSMENT_ARENA:
                 arenaView.loadBlueprintSelector();
-                yield arenaView;
-            }
-            case SCORECARD -> {
+                targetView = arenaView;
+                break;
+            case SCORECARD:
                 scorecardView.render(activeReport);
-                yield scorecardView;
-            }
-            case SOLUTION_REVIEW -> {
+                targetView = scorecardView;
+                break;
+            case SOLUTION_REVIEW:
                 solutionReviewView.render(activeReport);
-                yield solutionReviewView;
-            }
-            case COMPANY_MATCHER -> {
+                targetView = solutionReviewView;
+                break;
+            case COMPANY_MATCHER:
                 companyMatcherView.loadForUser(user.id(), activeAttemptId);
-                yield companyMatcherView;
-            }
-            case PORTFOLIO_HUB -> {
+                targetView = companyMatcherView;
+                break;
+            case PORTFOLIO_HUB:
                 portfolioHubView.loadForUser(user.id());
-                yield portfolioHubView;
-            }
-            case LEADERBOARD -> {
+                targetView = portfolioHubView;
+                break;
+            case LEADERBOARD:
                 String batch = initialBatchFilter != null ? initialBatchFilter : user.batchCode();
                 leaderboardView.loadLeaderboard(user.id(), user.role().isEvaluator() ? BatchLeaderboardView.ALL_BATCHES : batch);
-                yield leaderboardView;
-            }
-            case ATTEMPT_HISTORY -> {
+                targetView = leaderboardView;
+                break;
+            case ATTEMPT_HISTORY:
                 historyView.loadForUser(user);
-                yield historyView;
-            }
-            case ADMIN_STUDIO -> {
+                targetView = historyView;
+                break;
+            case ADMIN_STUDIO:
                 adminStudioView.refresh(AdminStudioView.TAB_QUESTIONS);
-                yield adminStudioView;
-            }
-            case ADMIN_HEATMAP -> {
+                targetView = adminStudioView;
+                break;
+            case ADMIN_HEATMAP:
                 adminStudioView.refresh(AdminStudioView.TAB_ANALYTICS);
-                yield adminStudioView;
-            }
-            case ADMIN_VERIFICATION -> {
+                targetView = adminStudioView;
+                break;
+            case ADMIN_VERIFICATION:
+            default:
                 adminStudioView.refresh(AdminStudioView.TAB_PORTFOLIO);
-                yield adminStudioView;
-            }
-        };
+                targetView = adminStudioView;
+                break;
+        }
 
         contentHost.showPopulated(targetView);
         startDestinationVisuals(destination);
@@ -348,15 +350,37 @@ public class AppShell extends StackPane {
             return;
         }
         switch (destination) {
-            case DASHBOARD -> dashboardView.startVisuals();
-            case ASSESSMENT_ARENA -> arenaView.startVisuals();
-            case SCORECARD -> scorecardView.startVisuals();
-            case SOLUTION_REVIEW -> solutionReviewView.startVisuals();
-            case COMPANY_MATCHER -> companyMatcherView.startVisuals();
-            case PORTFOLIO_HUB -> portfolioHubView.startVisuals();
-            case LEADERBOARD -> leaderboardView.startVisuals();
-            case ATTEMPT_HISTORY -> historyView.startVisuals();
-            case ADMIN_STUDIO, ADMIN_HEATMAP, ADMIN_VERIFICATION -> adminStudioView.startVisuals();
+            case DASHBOARD:
+                dashboardView.startVisuals();
+                break;
+            case ASSESSMENT_ARENA:
+                arenaView.startVisuals();
+                break;
+            case SCORECARD:
+                scorecardView.startVisuals();
+                break;
+            case SOLUTION_REVIEW:
+                solutionReviewView.startVisuals();
+                break;
+            case COMPANY_MATCHER:
+                companyMatcherView.startVisuals();
+                break;
+            case PORTFOLIO_HUB:
+                portfolioHubView.startVisuals();
+                break;
+            case LEADERBOARD:
+                leaderboardView.startVisuals();
+                break;
+            case ATTEMPT_HISTORY:
+                historyView.startVisuals();
+                break;
+            case ADMIN_STUDIO:
+            case ADMIN_HEATMAP:
+            case ADMIN_VERIFICATION:
+                adminStudioView.startVisuals();
+                break;
+            default:
+                break;
         }
     }
 

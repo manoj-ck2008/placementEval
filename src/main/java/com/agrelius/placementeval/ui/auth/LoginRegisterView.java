@@ -313,7 +313,10 @@ public class LoginRegisterView extends StackPane {
             UserProfile user = authService.signIn(identifier, password);
             completeAuth(user);
             return true;
-        } catch (AuthenticationException | UnauthorizedRoleException ex) {
+        } catch (AuthenticationException ex) {
+            showError(ex.getMessage());
+            return false;
+        } catch (UnauthorizedRoleException ex) {
             showError(ex.getMessage());
             return false;
         } catch (RuntimeException ex) {

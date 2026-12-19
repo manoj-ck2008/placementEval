@@ -69,11 +69,17 @@ public final class CompanyMatcherView extends VBox {
 
         this.bucketTabs = new GooeyTabStrip(backdrop, buildTabSpecs(0, 0, 0));
         this.bucketTabs.setOnTabSelected(tabId -> {
-            activeBucket = switch (tabId) {
-                case TAB_REACH -> MatchBucket.WITHIN_REACH;
-                case TAB_ROADMAP -> MatchBucket.TARGET_ROADMAP;
-                default -> MatchBucket.ELIGIBLE_NOW;
-            };
+            switch (tabId) {
+                case TAB_REACH:
+                    activeBucket = MatchBucket.WITHIN_REACH;
+                    break;
+                case TAB_ROADMAP:
+                    activeBucket = MatchBucket.TARGET_ROADMAP;
+                    break;
+                default:
+                    activeBucket = MatchBucket.ELIGIBLE_NOW;
+                    break;
+            }
             renderActiveBucket();
         });
 
@@ -122,11 +128,19 @@ public final class CompanyMatcherView extends VBox {
 
     public void selectBucket(MatchBucket bucket) {
         this.activeBucket = bucket == null ? MatchBucket.ELIGIBLE_NOW : bucket;
-        String tabId = switch (this.activeBucket) {
-            case ELIGIBLE_NOW -> TAB_ELIGIBLE;
-            case WITHIN_REACH -> TAB_REACH;
-            case TARGET_ROADMAP -> TAB_ROADMAP;
-        };
+        String tabId;
+        switch (this.activeBucket) {
+            case ELIGIBLE_NOW:
+                tabId = TAB_ELIGIBLE;
+                break;
+            case WITHIN_REACH:
+                tabId = TAB_REACH;
+                break;
+            case TARGET_ROADMAP:
+            default:
+                tabId = TAB_ROADMAP;
+                break;
+        }
         bucketTabs.selectTab(tabId);
         renderActiveBucket();
     }
@@ -136,11 +150,15 @@ public final class CompanyMatcherView extends VBox {
     }
 
     public List<CompanyRecommendation> visibleRecommendations() {
-        return switch (activeBucket) {
-            case ELIGIBLE_NOW -> dashboard.eligibleNow();
-            case WITHIN_REACH -> dashboard.withinReach();
-            case TARGET_ROADMAP -> dashboard.targetRoadmap();
-        };
+        switch (activeBucket) {
+            case ELIGIBLE_NOW:
+                return dashboard.eligibleNow();
+            case WITHIN_REACH:
+                return dashboard.withinReach();
+            case TARGET_ROADMAP:
+            default:
+                return dashboard.targetRoadmap();
+        }
     }
 
     public CompanyRecommendation selectedRecommendation() {
@@ -380,18 +398,26 @@ public final class CompanyMatcherView extends VBox {
     }
 
     private static String formatBucketBadgeText(CompanyRecommendation rec) {
-        return switch (rec.bucket()) {
-            case ELIGIBLE_NOW -> "ELIGIBLE NOW";
-            case WITHIN_REACH -> String.format(Locale.ROOT, "GAP %.1f%%", rec.match().maxOverallDeficitPct());
-            case TARGET_ROADMAP -> String.format(Locale.ROOT, "DEFICIT %.1f%%", rec.match().maxOverallDeficitPct());
-        };
+        switch (rec.bucket()) {
+            case ELIGIBLE_NOW:
+                return "ELIGIBLE NOW";
+            case WITHIN_REACH:
+                return String.format(Locale.ROOT, "GAP %.1f%%", rec.match().maxOverallDeficitPct());
+            case TARGET_ROADMAP:
+            default:
+                return String.format(Locale.ROOT, "DEFICIT %.1f%%", rec.match().maxOverallDeficitPct());
+        }
     }
 
     private static String badgeClassForBucket(MatchBucket bucket) {
-        return switch (bucket) {
-            case ELIGIBLE_NOW -> "badge-emerald";
-            case WITHIN_REACH -> "badge-amber";
-            case TARGET_ROADMAP -> "badge-copper";
-        };
+        switch (bucket) {
+            case ELIGIBLE_NOW:
+                return "badge-emerald";
+            case WITHIN_REACH:
+                return "badge-amber";
+            case TARGET_ROADMAP:
+            default:
+                return "badge-copper";
+        }
     }
 }

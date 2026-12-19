@@ -263,12 +263,17 @@ public class ScorecardView extends StackPane {
     }
 
     private static String badgeClassForBand(ReadinessBand band) {
-        return switch (band) {
-            case ELITE_READY -> "badge-emerald";
-            case PLACEMENT_READY -> "badge-copper";
-            case DEVELOPING -> "badge-amber";
-            case NEEDS_INTERVENTION -> "badge-crimson";
-        };
+        switch (band) {
+            case ELITE_READY:
+                return "badge-emerald";
+            case PLACEMENT_READY:
+                return "badge-copper";
+            case DEVELOPING:
+                return "badge-amber";
+            case NEEDS_INTERVENTION:
+            default:
+                return "badge-crimson";
+        }
     }
 
     private static MetricGaugeCard.Tone toneForScore(double score) {

@@ -28,9 +28,16 @@ public final class ConcentricRadius {
     }
 
     /**
+     * Applies two concentric inset padding layers from outermost container inward.
+     */
+    public static double nested(double outerRadius, double padding1, double padding2) {
+        return nested(outerRadius, new double[]{padding1, padding2});
+    }
+
+    /**
      * Applies multiple concentric inset padding layers from outermost container inward.
      */
-    public static double nested(double outerRadius, double... paddings) {
+    public static double nested(double outerRadius, double[] paddings) {
         requireNonNegativeFinite(outerRadius, "outerRadius");
         double current = outerRadius;
         if (paddings != null) {

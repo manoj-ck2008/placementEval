@@ -325,12 +325,22 @@ public final class AttemptHistoryView extends VBox {
 
     private void selectAttempt(Attempt attempt) {
         this.selectedAttempt = attempt;
-        MetricGaugeCard.Tone tone = switch (attempt.readinessBand()) {
-            case ELITE_READY -> MetricGaugeCard.Tone.EMERALD;
-            case PLACEMENT_READY -> MetricGaugeCard.Tone.COPPER;
-            case DEVELOPING -> MetricGaugeCard.Tone.AMBER;
-            case NEEDS_INTERVENTION -> MetricGaugeCard.Tone.CRIMSON;
-        };
+        MetricGaugeCard.Tone tone;
+        switch (attempt.readinessBand()) {
+            case ELITE_READY:
+                tone = MetricGaugeCard.Tone.EMERALD;
+                break;
+            case PLACEMENT_READY:
+                tone = MetricGaugeCard.Tone.COPPER;
+                break;
+            case DEVELOPING:
+                tone = MetricGaugeCard.Tone.AMBER;
+                break;
+            case NEEDS_INTERVENTION:
+            default:
+                tone = MetricGaugeCard.Tone.CRIMSON;
+                break;
+        }
         priGaugeCard.setMetric(attempt.compositePri(), 100.0, "", attempt.readinessBand().displayName(), tone);
         String rawId = attempt.id().toString();
         String shortAttemptId = rawId.substring(0, 4) + ".." + rawId.substring(rawId.length() - 4);
@@ -374,7 +384,9 @@ public final class AttemptHistoryView extends VBox {
             if (target != null) {
                 exportSelectedAttempt(exporter, target);
             }
-        } catch (IOException | RuntimeException ex) {
+        } catch (IOException ex) {
+            toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Export Failed", ex.getMessage());
+        } catch (RuntimeException ex) {
             toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Export Failed", ex.getMessage());
         }
     }
@@ -393,7 +405,9 @@ public final class AttemptHistoryView extends VBox {
             if (target != null) {
                 saveSelectedSnapshot(target);
             }
-        } catch (IOException | RuntimeException ex) {
+        } catch (IOException ex) {
+            toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Snapshot Save Failed", ex.getMessage());
+        } catch (RuntimeException ex) {
             toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Snapshot Save Failed", ex.getMessage());
         }
     }
@@ -416,7 +430,9 @@ public final class AttemptHistoryView extends VBox {
             if (source != null) {
                 loadSnapshot(source);
             }
-        } catch (IOException | RuntimeException ex) {
+        } catch (IOException ex) {
+            toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Snapshot Load Failed", ex.getMessage());
+        } catch (RuntimeException ex) {
             toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Snapshot Load Failed", ex.getMessage());
         }
     }

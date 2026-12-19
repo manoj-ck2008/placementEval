@@ -309,9 +309,11 @@ public class GooeyNavRail extends RefractiveGlassPane {
                     active ? ObsidianCopperTokens.COPPER_HIGHLIGHT : ObsidianCopperTokens.TEXT_STONE);
 
             for (Node child : row.getChildren()) {
-                if (child instanceof Label lbl) {
+                if (child instanceof Label) {
+                    Label lbl = (Label) child;
                     lbl.setTextFill(textColor);
-                } else if (child instanceof javafx.scene.shape.SVGPath svg) {
+                } else if (child instanceof javafx.scene.shape.SVGPath) {
+                    javafx.scene.shape.SVGPath svg = (javafx.scene.shape.SVGPath) child;
                     svg.setFill(iconColor);
                 }
             }

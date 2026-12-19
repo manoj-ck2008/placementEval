@@ -446,7 +446,8 @@ public class AssessmentArenaView extends StackPane {
             likertBar.setAlignment(Pos.CENTER_LEFT);
             for (QuestionOption opt : q.options()) {
                 Node card = buildOptionCard(q, opt, true);
-                if (card instanceof VBox vCard) {
+                if (card instanceof VBox) {
+                    VBox vCard = (VBox) card;
                     vCard.setPrefWidth(0);
                     vCard.setMaxWidth(Double.MAX_VALUE);
                 }
@@ -461,7 +462,8 @@ public class AssessmentArenaView extends StackPane {
             tfRow.setAlignment(Pos.CENTER_LEFT);
             for (QuestionOption opt : q.options()) {
                 Node card = buildOptionCard(q, opt, false);
-                if (card instanceof VBox vCard) {
+                if (card instanceof VBox) {
+                    VBox vCard = (VBox) card;
                     vCard.setPrefWidth(0);
                     vCard.setMaxWidth(Double.MAX_VALUE);
                 }
@@ -694,7 +696,13 @@ public class AssessmentArenaView extends StackPane {
             if (onAttemptSubmitted != null) {
                 onAttemptSubmitted.accept(outcome);
             }
-        } catch (InvalidRubricWeightException | PortfolioValidationException | RuntimeException ex) {
+        } catch (InvalidRubricWeightException ex) {
+            submitting = false;
+            toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Submission Failed", ex.getMessage());
+        } catch (PortfolioValidationException ex) {
+            submitting = false;
+            toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Submission Failed", ex.getMessage());
+        } catch (RuntimeException ex) {
             submitting = false;
             toastBanner.show(ToastBanner.Tone.ERROR_CRIMSON, "Submission Failed", ex.getMessage());
         }

@@ -35,11 +35,10 @@ class DatabaseConfigAndMigrationTest {
     @Test
     void loadsH2ConfigFromDotEnvWithPostgresModeFlags() throws Exception {
         Path envFile = tempDir.resolve(".env");
-        Files.writeString(envFile, """
-                # Comment line
-                PLACEMENTEVAL_MODE=h2
-                H2_DB_URL=jdbc:h2:mem:cfg_test_db
-                """);
+        Files.writeString(envFile, 
+                "# Comment line\n" +
+                "PLACEMENTEVAL_MODE=h2\n" +
+                "H2_DB_URL=jdbc:h2:mem:cfg_test_db");
 
         DatabaseConfig config = DatabaseConfig.load(envFile, Map.of());
 
@@ -52,12 +51,11 @@ class DatabaseConfigAndMigrationTest {
     @Test
     void enforcesSslModeRequireAndEnvOverrideForPostgres() throws Exception {
         Path envFile = tempDir.resolve(".env");
-        Files.writeString(envFile, """
-                PLACEMENTEVAL_MODE=h2
-                SUPABASE_DB_URL="jdbc:postgresql://db.example.supabase.co:5432/postgres"
-                SUPABASE_DB_USER=postgres
-                SUPABASE_DB_PASSWORD=secret-pass
-                """);
+        Files.writeString(envFile, 
+                "PLACEMENTEVAL_MODE=h2\n" +
+                "SUPABASE_DB_URL=\"jdbc:postgresql://db.example.supabase.co:5432/postgres\"\n" +
+                "SUPABASE_DB_USER=postgres\n" +
+                "SUPABASE_DB_PASSWORD=secret-pass");
 
         DatabaseConfig config = DatabaseConfig.load(
                 envFile,
@@ -73,20 +71,18 @@ class DatabaseConfigAndMigrationTest {
     @Test
     void rejectsInsecureSslModeOrMissingCredentialsInPostgresMode() throws Exception {
         Path envFile = tempDir.resolve(".env");
-        Files.writeString(envFile, """
-                PLACEMENTEVAL_MODE=postgres
-                SUPABASE_DB_URL=jdbc:postgresql://db.example.supabase.co:5432/postgres?sslmode=disable
-                SUPABASE_DB_USER=postgres
-                SUPABASE_DB_PASSWORD=secret-pass
-                """);
+        Files.writeString(envFile, 
+                "PLACEMENTEVAL_MODE=postgres\n" +
+                "SUPABASE_DB_URL=jdbc:postgresql://db.example.supabase.co:5432/postgres?sslmode=disable\n" +
+                "SUPABASE_DB_USER=postgres\n" +
+                "SUPABASE_DB_PASSWORD=secret-pass");
 
         assertThrows(DatabaseConnectionException.class, () -> DatabaseConfig.load(envFile, Map.of()));
 
-        Files.writeString(envFile, """
-                PLACEMENTEVAL_MODE=postgres
-                SUPABASE_DB_URL=jdbc:postgresql://db.example.supabase.co:5432/postgres
-                SUPABASE_DB_USER=postgres
-                """);
+        Files.writeString(envFile, 
+                "PLACEMENTEVAL_MODE=postgres\n" +
+                "SUPABASE_DB_URL=jdbc:postgresql://db.example.supabase.co:5432/postgres\n" +
+                "SUPABASE_DB_USER=postgres");
         assertThrows(DatabaseConnectionException.class, () -> DatabaseConfig.load(envFile, Map.of()));
     }
 

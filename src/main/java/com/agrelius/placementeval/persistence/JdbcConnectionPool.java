@@ -103,7 +103,9 @@ public final class JdbcConnectionPool implements AutoCloseable {
                  ResultSet rs = st.executeQuery("SELECT 1")) {
                 return rs.next() && rs.getInt(1) == 1;
             }
-        } catch (SQLException | RuntimeException ex) {
+        } catch (SQLException ex) {
+            return false;
+        } catch (RuntimeException ex) {
             return false;
         } finally {
             release(conn);

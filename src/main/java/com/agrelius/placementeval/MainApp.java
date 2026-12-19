@@ -154,11 +154,16 @@ public class MainApp extends Application {
             AdminStudioService adminService = new AdminStudioService(repository, sessionContext);
 
             switch (cliArguments.mode()) {
-                case ADMIN -> sessionContext.startSession(authService.signInDemoEvaluator());
-                case STUDENT -> sessionContext.startSession(authService.signInDemoCandidate());
-                case INTERACTIVE -> {
+                case ADMIN:
+                    sessionContext.startSession(authService.signInDemoEvaluator());
+                    break;
+                case STUDENT:
+                    sessionContext.startSession(authService.signInDemoCandidate());
+                    break;
+                case INTERACTIVE:
+                default:
                     // User will authenticate via LoginRegisterView
-                }
+                    break;
             }
 
             return new AppRuntime(
@@ -188,7 +193,7 @@ public class MainApp extends Application {
         primaryStage.setTitle("Meridian Placement Eval - Obsidian Copper Atelier");
         primaryStage.setMinWidth(1140);
         primaryStage.setMinHeight(740);
-        var iconStream = MainApp.class.getResourceAsStream("/icons/meridian-icon.png");
+        java.io.InputStream iconStream = MainApp.class.getResourceAsStream("/icons/meridian-icon.png");
         if (iconStream != null) {
             primaryStage.getIcons().add(new Image(iconStream));
         }

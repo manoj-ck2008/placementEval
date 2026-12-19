@@ -25,6 +25,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
@@ -247,8 +248,9 @@ public class DashboardOverviewView extends VBox {
                 eligibleCount > 0 ? MetricGaugeCard.Tone.EMERALD : MetricGaugeCard.Tone.AMBER);
 
         HBox kpiRow = new HBox(14, priCard, testCard, portfolioCard, roleCard);
-        for (var node : kpiRow.getChildren()) {
-            if (node instanceof MetricGaugeCard card) {
+        for (Node node : kpiRow.getChildren()) {
+            if (node instanceof MetricGaugeCard) {
+                MetricGaugeCard card = (MetricGaugeCard) node;
                 card.setPrefWidth(0);
                 card.setMinWidth(155);
                 card.setMaxWidth(Double.MAX_VALUE);
@@ -369,12 +371,17 @@ public class DashboardOverviewView extends VBox {
     }
 
     private static String badgeClassForBand(ReadinessBand band) {
-        return switch (band) {
-            case ELITE_READY -> "badge-emerald";
-            case PLACEMENT_READY -> "badge-copper";
-            case DEVELOPING -> "badge-amber";
-            case NEEDS_INTERVENTION -> "badge-crimson";
-        };
+        switch (band) {
+            case ELITE_READY:
+                return "badge-emerald";
+            case PLACEMENT_READY:
+                return "badge-copper";
+            case DEVELOPING:
+                return "badge-amber";
+            case NEEDS_INTERVENTION:
+            default:
+                return "badge-crimson";
+        }
     }
 
     private static Region spacer() {

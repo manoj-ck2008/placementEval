@@ -286,13 +286,24 @@ public class AdminStudioView extends StackPane {
             return;
         }
         String safeTab = tabId == null ? TAB_QUESTIONS : tabId;
-        Node target = switch (safeTab) {
-            case TAB_BLUEPRINTS -> blueprintTabNode;
-            case TAB_CUTOFFS -> cutoffsTabNode;
-            case TAB_PORTFOLIO -> portfolioTabNode;
-            case TAB_ANALYTICS -> analyticsTabNode;
-            default -> questionTabNode;
-        };
+        Node target;
+        switch (safeTab) {
+            case TAB_BLUEPRINTS:
+                target = blueprintTabNode;
+                break;
+            case TAB_CUTOFFS:
+                target = cutoffsTabNode;
+                break;
+            case TAB_PORTFOLIO:
+                target = portfolioTabNode;
+                break;
+            case TAB_ANALYTICS:
+                target = analyticsTabNode;
+                break;
+            default:
+                target = questionTabNode;
+                break;
+        }
         tabContent.getChildren().setAll(target);
         if (!safeTab.equals(tabStrip.getSelectedTabId())) {
             syncingTabSelection = true;
@@ -1306,12 +1317,23 @@ public class AdminStudioView extends StackPane {
             int count = cohortSummary.bandDistribution().getOrDefault(band, 0);
             Label pill = new Label(band.displayName() + ": " + count);
             pill.setMinWidth(Region.USE_PREF_SIZE);
-            pill.getStyleClass().add(switch (band) {
-                case ELITE_READY -> "badge-emerald";
-                case PLACEMENT_READY -> "badge-copper";
-                case DEVELOPING -> "badge-amber";
-                case NEEDS_INTERVENTION -> "badge-crimson";
-            });
+            String bandClass;
+            switch (band) {
+                case ELITE_READY:
+                    bandClass = "badge-emerald";
+                    break;
+                case PLACEMENT_READY:
+                    bandClass = "badge-copper";
+                    break;
+                case DEVELOPING:
+                    bandClass = "badge-amber";
+                    break;
+                case NEEDS_INTERVENTION:
+                default:
+                    bandClass = "badge-crimson";
+                    break;
+            }
+            pill.getStyleClass().add(bandClass);
             bandsRow.getChildren().add(pill);
         }
 

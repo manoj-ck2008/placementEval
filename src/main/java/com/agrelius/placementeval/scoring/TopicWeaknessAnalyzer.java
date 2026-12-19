@@ -93,9 +93,17 @@ public final class TopicWeaknessAnalyzer {
             metricsByTopic.put(topic, metric);
 
             switch (status) {
-                case STRENGTH -> strengths.add(metric);
-                case DEVELOPING -> developing.add(metric);
-                case WEAKNESS -> weaknesses.add(metric);
+                case STRENGTH:
+                    strengths.add(metric);
+                    break;
+                case DEVELOPING:
+                    developing.add(metric);
+                    break;
+                case WEAKNESS:
+                    weaknesses.add(metric);
+                    break;
+                default:
+                    break;
             }
 
             double targetPct = customTargetByTopic != null
@@ -122,14 +130,22 @@ public final class TopicWeaknessAnalyzer {
     }
 
     private static String recommendedStudyFocus(TopicDomain topic) {
-        return switch (topic) {
-            case DSA -> "Practice graph shortest paths, trees/LCA, and complexity edge cases.";
-            case CORE_JAVA -> "Drill Java 21 virtual threads, collections internals, and JDBC safety.";
-            case DBMS -> "Focus on composite B-Tree index prefixes, MVCC isolation, and window SQL.";
-            case OPERATING_SYSTEMS -> "Review Coffman deadlock conditions, virtual memory paging, and synchronization.";
-            case SYSTEM_DESIGN -> "Study write-ahead buffering, connection pool sizing, and consistent hashing.";
-            case WEB_BACKEND -> "Reinforce HTTP idempotency semantics, HikariCP diagnostics, and PBKDF2 hashing.";
-            case BEHAVIORAL -> "Apply ownership, reproducible root-cause debugging, and collaborative trade-offs.";
-        };
+        switch (topic) {
+            case DSA:
+                return "Practice graph shortest paths, trees/LCA, and complexity edge cases.";
+            case CORE_JAVA:
+                return "Drill Java 21 virtual threads, collections internals, and JDBC safety.";
+            case DBMS:
+                return "Focus on composite B-Tree index prefixes, MVCC isolation, and window SQL.";
+            case OPERATING_SYSTEMS:
+                return "Review Coffman deadlock conditions, virtual memory paging, and synchronization.";
+            case SYSTEM_DESIGN:
+                return "Study write-ahead buffering, connection pool sizing, and consistent hashing.";
+            case WEB_BACKEND:
+                return "Reinforce HTTP idempotency semantics, HikariCP diagnostics, and PBKDF2 hashing.";
+            case BEHAVIORAL:
+            default:
+                return "Apply ownership, reproducible root-cause debugging, and collaborative trade-offs.";
+        }
     }
 }

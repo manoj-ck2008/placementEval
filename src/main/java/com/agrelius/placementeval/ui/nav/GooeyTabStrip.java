@@ -288,10 +288,12 @@ public class GooeyTabStrip extends RefractiveGlassPane {
             boolean active = entry.getKey().equals(current);
             HBox cell = entry.getValue();
             for (Node child : cell.getChildren()) {
-                if (child instanceof Label lbl) {
+                if (child instanceof Label) {
+                    Label lbl = (Label) child;
                     lbl.setTextFill(ObsidianCopperTokens.color(
                             active ? ObsidianCopperTokens.TEXT_IVORY : "#B6AEA2"));
-                } else if (child instanceof javafx.scene.shape.SVGPath svg) {
+                } else if (child instanceof javafx.scene.shape.SVGPath) {
+                    javafx.scene.shape.SVGPath svg = (javafx.scene.shape.SVGPath) child;
                     svg.setFill(ObsidianCopperTokens.color(
                             active ? ObsidianCopperTokens.COPPER_HIGHLIGHT : ObsidianCopperTokens.TEXT_STONE));
                 }

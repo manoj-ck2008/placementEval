@@ -3,8 +3,9 @@ package com.agrelius.placementeval.ui.theme;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -13,7 +14,7 @@ import javafx.scene.text.FontWeight;
  */
 public final class FontRegistry {
 
-    private static final List<String> FONT_RESOURCES = List.of(
+    private static final List<String> FONT_RESOURCES = Collections.unmodifiableList(Arrays.asList(
             "/fonts/fraunces_light.ttf",
             "/fonts/fraunces_regular.ttf",
             "/fonts/fraunces_semibold.ttf",
@@ -25,10 +26,10 @@ public final class FontRegistry {
             "/fonts/manrope_bold.ttf",
             "/fonts/JetBrainsMono-Regular.ttf",
             "/fonts/JetBrainsMono-Bold.ttf"
-    );
+    ));
 
     private static final String STYLESHEET_PATH = "/styles/obsidian-copper.css";
-    private static final AtomicBoolean LOADED = new AtomicBoolean(false);
+    private static boolean loaded = false;
 
     private FontRegistry() {
     }
@@ -36,21 +37,19 @@ public final class FontRegistry {
     /**
      * Verifies and loads all bundled TTF resources into JavaFX Font registry (idempotent and headless-safe).
      */
-    public static List<String> loadAll() {
-        if (LOADED.compareAndSet(false, true)) {
+    public static synchronized List<String> loadAll() {
+        if (!loaded) {
             for (String resourcePath : FONT_RESOURCES) {
                 try (InputStream stream = FontRegistry.class.getResourceAsStream(resourcePath)) {
                     if (stream == null) {
-                        LOADED.set(false);
                         throw new IllegalStateException("Missing bundled font resource: " + resourcePath);
                     }
-                    // Load font face when JavaFX font subsystem is available; returns null harmlessly if headless
                     Font.loadFont(stream, 14.0);
                 } catch (IOException e) {
-                    LOADED.set(false);
                     throw new IllegalStateException("Failed to read bundled font resource: " + resourcePath, e);
                 }
             }
+            loaded = true;
         }
         return FONT_RESOURCES;
     }
@@ -72,12 +71,22 @@ public final class FontRegistry {
 
     public static Font display(double size, FontWeight weight) {
         loadAll();
-        return switch (weight) {
-            case THIN, EXTRA_LIGHT, LIGHT -> Font.font("Fraunces 72pt Light NonWonky", size);
-            case NORMAL -> Font.font("Fraunces 72pt NonWonky", FontWeight.NORMAL, size);
-            case MEDIUM, SEMI_BOLD -> Font.font("Fraunces 72pt SemiBold NonWonky", size);
-            case BOLD, EXTRA_BOLD, BLACK -> Font.font("Fraunces 72pt NonWonky", FontWeight.BOLD, size);
-        };
+        switch (weight) {
+            case THIN:
+            case EXTRA_LIGHT:
+            case LIGHT:
+                return Font.font("Fraunces 72pt Light NonWonky", size);
+            case NORMAL:
+                return Font.font("Fraunces 72pt NonWonky", FontWeight.NORMAL, size);
+            case MEDIUM:
+            case SEMI_BOLD:
+                return Font.font("Fraunces 72pt SemiBold NonWonky", size);
+            case BOLD:
+            case EXTRA_BOLD:
+            case BLACK:
+            default:
+                return Font.font("Fraunces 72pt NonWonky", FontWeight.BOLD, size);
+        }
     }
 
     public static Font ui(double size) {
@@ -86,13 +95,23 @@ public final class FontRegistry {
 
     public static Font ui(double size, FontWeight weight) {
         loadAll();
-        return switch (weight) {
-            case THIN, EXTRA_LIGHT, LIGHT -> Font.font("Manrope Light", size);
-            case NORMAL -> Font.font(ObsidianCopperTokens.FONT_UI, FontWeight.NORMAL, size);
-            case MEDIUM -> Font.font("Manrope Medium", size);
-            case SEMI_BOLD -> Font.font("Manrope SemiBold", size);
-            case BOLD, EXTRA_BOLD, BLACK -> Font.font(ObsidianCopperTokens.FONT_UI, FontWeight.BOLD, size);
-        };
+        switch (weight) {
+            case THIN:
+            case EXTRA_LIGHT:
+            case LIGHT:
+                return Font.font("Manrope Light", size);
+            case NORMAL:
+                return Font.font(ObsidianCopperTokens.FONT_UI, FontWeight.NORMAL, size);
+            case MEDIUM:
+                return Font.font("Manrope Medium", size);
+            case SEMI_BOLD:
+                return Font.font("Manrope SemiBold", size);
+            case BOLD:
+            case EXTRA_BOLD:
+            case BLACK:
+            default:
+                return Font.font(ObsidianCopperTokens.FONT_UI, FontWeight.BOLD, size);
+        }
     }
 
     public static Font mono(double size) {

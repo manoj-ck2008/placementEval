@@ -119,43 +119,46 @@ public final class PdfReportExporter implements ReportExporter {
         PdfPTable priTable = new PdfPTable(new float[]{1.6f, 1.4f, 1.6f, 1.4f});
         priTable.setWidthPercentage(100);
         priTable.setSpacingAfter(12f);
-        addHeaderRow(priTable, "Metric", "Score", "Classification", "Status");
-        addBodyRow(priTable, 0,
+        addHeaderRow(priTable, new String[]{"Metric", "Score", "Classification", "Status"});
+        addBodyRow(priTable, 0, new String[]{
                 "Composite PRI",
                 ReportExporter.formatScore(report.compositePri()) + " / 100",
                 report.readinessBand().displayName(),
-                report.passedBlueprintThreshold() ? "Passed Blueprint" : "Below Threshold");
-        addBodyRow(priTable, 1,
+                report.passedBlueprintThreshold() ? "Passed Blueprint" : "Below Threshold"});
+        addBodyRow(priTable, 1, new String[]{
                 "Weighted Test Score",
                 ReportExporter.formatScore(report.testScorePct()) + "%",
                 report.reviewEntries().size() + " Questions",
-                report.weaknesses().size() + " Weak Topics");
-        addBodyRow(priTable, 2,
+                report.weaknesses().size() + " Weak Topics"});
+        addBodyRow(priTable, 2, new String[]{
                 "Portfolio Proof Score",
                 ReportExporter.formatScore(report.portfolioScorePct()) + "%",
                 bundle.portfolioArtifacts().size() + " Projects",
-                report.masteredTechStacks().size() + " Tech Stacks");
+                report.masteredTechStacks().size() + " Tech Stacks"});
         document.add(priTable);
 
         addSectionHeading(document, "3. Behavioral & Architectural 5-Axis Trait Profile");
         PdfPTable traitTable = new PdfPTable(new float[]{2.5f, 1.5f, 2.0f});
         traitTable.setWidthPercentage(100);
         traitTable.setSpacingAfter(12f);
-        addHeaderRow(traitTable, "Trait Axis", "Score %", "Signal");
+        addHeaderRow(traitTable, new String[]{"Trait Axis", "Score %", "Signal"});
         int idx = 0;
         for (Map.Entry<TraitAxis, Double> entry : report.traitProfile().entrySet()) {
             String signal = entry.getValue() >= 75.0 ? "Strong" : (entry.getValue() >= 50.0 ? "Developing" : "Focus Needed");
-            addBodyRow(traitTable, idx++, entry.getKey().displayName(), ReportExporter.formatScore(entry.getValue()) + "%", signal);
+            addBodyRow(traitTable, idx++, new String[]{
+                    entry.getKey().displayName(),
+                    ReportExporter.formatScore(entry.getValue()) + "%",
+                    signal});
         }
         if (idx == 0) {
-            addBodyRow(traitTable, 0, "No behavioral rubric axes recorded", "-", "-");
+            addBodyRow(traitTable, 0, new String[]{"No behavioral rubric axes recorded", "-", "-"});
         }
         document.add(traitTable);
 
         addSectionHeading(document, "4. Weighted Test Question Breakdown (Excerpt)");
         PdfPTable reviewTable = new PdfPTable(new float[]{1.6f, 1.5f, 1.1f, 1.0f, 0.8f});
         reviewTable.setWidthPercentage(100);
-        addHeaderRow(reviewTable, "Topic", "Format", "Difficulty", "Earned / Max", "Result");
+        addHeaderRow(reviewTable, new String[]{"Topic", "Format", "Difficulty", "Earned / Max", "Result"});
         List<ReviewEntry> entries = report.reviewEntries();
         int limit = Math.min(12, entries.size());
         for (int i = 0; i < limit; i++) {
@@ -163,15 +166,17 @@ public final class PdfReportExporter implements ReportExporter {
             addBodyRow(
                     reviewTable,
                     i,
-                    entry.topicDomain().displayName(),
-                    entry.questionType().displayName(),
-                    entry.difficultyTier().displayName(),
-                    ReportExporter.formatScore(entry.earnedWeight()) + " / " + ReportExporter.formatScore(entry.maxWeight()),
-                    entry.correct() ? "Optimal" : "Review"
+                    new String[]{
+                            entry.topicDomain().displayName(),
+                            entry.questionType().displayName(),
+                            entry.difficultyTier().displayName(),
+                            ReportExporter.formatScore(entry.earnedWeight()) + " / " + ReportExporter.formatScore(entry.maxWeight()),
+                            entry.correct() ? "Optimal" : "Review"
+                    }
             );
         }
         if (entries.isEmpty()) {
-            addBodyRow(reviewTable, 0, "No question responses recorded", "-", "-", "0.00 / 0.00", "-");
+            addBodyRow(reviewTable, 0, new String[]{"No question responses recorded", "-", "-", "0.00 / 0.00", "-"});
         }
         document.add(reviewTable);
     }
@@ -183,14 +188,14 @@ public final class PdfReportExporter implements ReportExporter {
         PdfPTable topicTable = new PdfPTable(new float[]{2.0f, 1.2f, 1.2f, 1.0f, 1.2f});
         topicTable.setWidthPercentage(100);
         topicTable.setSpacingAfter(12f);
-        addHeaderRow(topicTable, "Topic Domain", "Earned", "Max", "Accuracy %", "Mastery Band");
+        addHeaderRow(topicTable, new String[]{"Topic Domain", "Earned", "Max", "Accuracy %", "Mastery Band"});
 
         int row = 0;
         row = appendTopicRows(topicTable, report.strengths(), row);
         row = appendTopicRows(topicTable, report.developing(), row);
         row = appendTopicRows(topicTable, report.weaknesses(), row);
         if (row == 0) {
-            addBodyRow(topicTable, 0, "No topic metrics available", "0.00", "0.00", "0.00%", "-");
+            addBodyRow(topicTable, 0, new String[]{"No topic metrics available", "0.00", "0.00", "0.00%", "-"});
         }
         document.add(topicTable);
 
@@ -198,41 +203,45 @@ public final class PdfReportExporter implements ReportExporter {
         PdfPTable roadmapTable = new PdfPTable(new float[]{1.6f, 1.0f, 1.0f, 3.0f});
         roadmapTable.setWidthPercentage(100);
         roadmapTable.setSpacingAfter(12f);
-        addHeaderRow(roadmapTable, "Topic Domain", "Current %", "Deficit %", "Recommended Focus");
+        addHeaderRow(roadmapTable, new String[]{"Topic Domain", "Current %", "Deficit %", "Recommended Focus"});
         int remIdx = 0;
         for (RemediationAction action : report.remediationRoadmap()) {
             addBodyRow(
                     roadmapTable,
                     remIdx++,
-                    action.topicDomain().displayName(),
-                    ReportExporter.formatScore(action.currentAccuracyPct()) + "%",
-                    ReportExporter.formatScore(action.deficitPct()) + "%",
-                    action.recommendedFocus()
+                    new String[]{
+                            action.topicDomain().displayName(),
+                            ReportExporter.formatScore(action.currentAccuracyPct()) + "%",
+                            ReportExporter.formatScore(action.deficitPct()) + "%",
+                            action.recommendedFocus()
+                    }
             );
         }
         if (remIdx == 0) {
-            addBodyRow(roadmapTable, 0, "All evaluated topics meet Strength threshold (>= 75%).", "-", "-", "Maintain mastery.");
+            addBodyRow(roadmapTable, 0, new String[]{"All evaluated topics meet Strength threshold (>= 75%).", "-", "-", "Maintain mastery."});
         }
         document.add(roadmapTable);
 
         addSectionHeading(document, "7. Verified Portfolio Proof-of-Work Artifacts");
         PdfPTable pfTable = new PdfPTable(new float[]{1.8f, 1.3f, 1.6f, 0.8f, 0.9f});
         pfTable.setWidthPercentage(100);
-        addHeaderRow(pfTable, "Project Title", "Type", "Tech Stack", "Complexity", "Status");
+        addHeaderRow(pfTable, new String[]{"Project Title", "Type", "Tech Stack", "Complexity", "Status"});
         int pfIdx = 0;
         for (PortfolioArtifact artifact : bundle.portfolioArtifacts()) {
             addBodyRow(
                     pfTable,
                     pfIdx++,
-                    artifact.title(),
-                    artifact.projectType().displayName(),
-                    artifact.techStack(),
-                    artifact.complexityScore() + "/10",
-                    artifact.verifiedByEvaluator() ? "Verified" : "Pending"
+                    new String[]{
+                            artifact.title(),
+                            artifact.projectType().displayName(),
+                            artifact.techStack(),
+                            artifact.complexityScore() + "/10",
+                            artifact.verifiedByEvaluator() ? "Verified" : "Pending"
+                    }
             );
         }
         if (pfIdx == 0) {
-            addBodyRow(pfTable, 0, "No portfolio projects submitted", "-", "-", "-", "-");
+            addBodyRow(pfTable, 0, new String[]{"No portfolio projects submitted", "-", "-", "-", "-"});
         }
         document.add(pfTable);
     }
@@ -242,7 +251,7 @@ public final class PdfReportExporter implements ReportExporter {
         PdfPTable companyTable = new PdfPTable(new float[]{1.4f, 1.6f, 0.9f, 0.9f, 1.8f});
         companyTable.setWidthPercentage(100);
         companyTable.setSpacingAfter(12f);
-        addHeaderRow(companyTable, "Company", "Role Title", "Min PRI", "Max Deficit", "Eligibility Bucket");
+        addHeaderRow(companyTable, new String[]{"Company", "Role Title", "Min PRI", "Max Deficit", "Eligibility Bucket"});
         int matchIdx = 0;
         for (CompanyRoleMatch match : bundle.companyMatches()) {
             String bucket = match.eligibleNow()
@@ -251,37 +260,41 @@ public final class PdfReportExporter implements ReportExporter {
             addBodyRow(
                     companyTable,
                     matchIdx++,
-                    match.company().name(),
-                    match.role().roleTitle(),
-                    ReportExporter.formatScore(match.role().minPri()),
-                    ReportExporter.formatScore(match.maxOverallDeficitPct()) + "%",
-                    bucket
+                    new String[]{
+                            match.company().name(),
+                            match.role().roleTitle(),
+                            ReportExporter.formatScore(match.role().minPri()),
+                            ReportExporter.formatScore(match.maxOverallDeficitPct()) + "%",
+                            bucket
+                    }
             );
         }
         if (matchIdx == 0) {
-            addBodyRow(companyTable, 0, "No company cutoff profiles evaluated", "-", "-", "-", "-");
+            addBodyRow(companyTable, 0, new String[]{"No company cutoff profiles evaluated", "-", "-", "-", "-"});
         }
         document.add(companyTable);
 
         addSectionHeading(document, "9. Batch Cohort Leaderboard");
         PdfPTable lbTable = new PdfPTable(new float[]{0.6f, 1.1f, 1.7f, 1.0f, 1.0f, 1.3f});
         lbTable.setWidthPercentage(100);
-        addHeaderRow(lbTable, "Rank", "Roll No", "Candidate", "Test %", "PRI", "Readiness Band");
+        addHeaderRow(lbTable, new String[]{"Rank", "Roll No", "Candidate", "Test %", "PRI", "Readiness Band"});
         int lbIdx = 0;
         for (LeaderboardEntry entry : bundle.leaderboard()) {
             addBodyRow(
                     lbTable,
                     lbIdx++,
-                    "#" + entry.batchRank(),
-                    entry.rollNumber(),
-                    entry.fullName(),
-                    ReportExporter.formatScore(entry.testScorePct()) + "%",
-                    ReportExporter.formatScore(entry.compositePri()),
-                    entry.readinessBand().displayName()
+                    new String[]{
+                            "#" + entry.batchRank(),
+                            entry.rollNumber(),
+                            entry.fullName(),
+                            ReportExporter.formatScore(entry.testScorePct()) + "%",
+                            ReportExporter.formatScore(entry.compositePri()),
+                            entry.readinessBand().displayName()
+                    }
             );
         }
         if (lbIdx == 0) {
-            addBodyRow(lbTable, 0, "-", "-", "No leaderboard entries available", "-", "-", "-");
+            addBodyRow(lbTable, 0, new String[]{"-", "-", "No leaderboard entries available", "-", "-", "-"});
         }
         document.add(lbTable);
     }
@@ -289,11 +302,19 @@ public final class PdfReportExporter implements ReportExporter {
     private int appendTopicRows(PdfPTable table, List<TopicMetric> metrics, int startRow) {
         int row = startRow;
         for (TopicMetric metric : metrics) {
-            Color statusColor = switch (metric.masteryStatus()) {
-                case STRENGTH -> EMERALD;
-                case DEVELOPING -> AMBER;
-                case WEAKNESS -> CRIMSON;
-            };
+            Color statusColor;
+            switch (metric.masteryStatus()) {
+                case STRENGTH:
+                    statusColor = EMERALD;
+                    break;
+                case DEVELOPING:
+                    statusColor = AMBER;
+                    break;
+                case WEAKNESS:
+                default:
+                    statusColor = CRIMSON;
+                    break;
+            }
             Font statusFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, statusColor);
             Color bg = (row % 2 == 1) ? SUBTLE_ROW : Color.WHITE;
             table.addCell(bodyCell(metric.topicDomain().displayName(), BODY_FONT, bg, Element.ALIGN_LEFT));
@@ -320,7 +341,7 @@ public final class PdfReportExporter implements ReportExporter {
         table.addCell(bodyCell(v2, BODY_FONT, Color.WHITE, Element.ALIGN_LEFT));
     }
 
-    private static void addHeaderRow(PdfPTable table, String... headers) {
+    private static void addHeaderRow(PdfPTable table, String[] headers) {
         for (String h : headers) {
             PdfPCell cell = new PdfPCell(new Phrase(h, HEADER_CELL_FONT));
             cell.setBackgroundColor(OBSIDIAN_HEADER);
@@ -330,7 +351,7 @@ public final class PdfReportExporter implements ReportExporter {
         }
     }
 
-    private static void addBodyRow(PdfPTable table, int rowIdx, String... values) {
+    private static void addBodyRow(PdfPTable table, int rowIdx, String[] values) {
         Color bg = (rowIdx % 2 == 1) ? SUBTLE_ROW : Color.WHITE;
         for (String value : values) {
             table.addCell(bodyCell(value != null ? value : "-", BODY_FONT, bg, Element.ALIGN_LEFT));

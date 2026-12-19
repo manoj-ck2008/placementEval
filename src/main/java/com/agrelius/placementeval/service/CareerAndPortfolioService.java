@@ -226,9 +226,17 @@ public final class CareerAndPortfolioService {
             List<String> actions = buildActionItems(match);
             CompanyRecommendation rec = new CompanyRecommendation(match, bucket, actions);
             switch (bucket) {
-                case ELIGIBLE_NOW -> eligible.add(rec);
-                case WITHIN_REACH -> withinReach.add(rec);
-                case TARGET_ROADMAP -> targetRoadmap.add(rec);
+                case ELIGIBLE_NOW:
+                    eligible.add(rec);
+                    break;
+                case WITHIN_REACH:
+                    withinReach.add(rec);
+                    break;
+                case TARGET_ROADMAP:
+                    targetRoadmap.add(rec);
+                    break;
+                default:
+                    break;
             }
         }
 

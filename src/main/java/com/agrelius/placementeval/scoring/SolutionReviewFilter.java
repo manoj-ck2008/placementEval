@@ -44,12 +44,18 @@ public final class SolutionReviewFilter {
     }
 
     private static boolean matches(ReviewEntry entry, ReviewFilterMode mode, Set<TopicDomain> weakTopics) {
-        return switch (mode) {
-            case ALL -> true;
-            case INCORRECT -> !entry.correct();
-            case FLAGGED -> entry.flagged();
-            case WEAK_TOPICS -> weakTopics.contains(entry.topicDomain())
-                    || entry.topicMasteryStatus() == MasteryStatus.WEAKNESS;
-        };
+        switch (mode) {
+            case ALL:
+                return true;
+            case INCORRECT:
+                return !entry.correct();
+            case FLAGGED:
+                return entry.flagged();
+            case WEAK_TOPICS:
+                return weakTopics.contains(entry.topicDomain())
+                        || entry.topicMasteryStatus() == MasteryStatus.WEAKNESS;
+            default:
+                return false;
+        }
     }
 }
