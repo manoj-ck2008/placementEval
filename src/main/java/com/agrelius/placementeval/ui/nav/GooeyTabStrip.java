@@ -30,14 +30,33 @@ import javafx.scene.text.FontWeight;
  */
 public class GooeyTabStrip extends RefractiveGlassPane {
 
-    public record TabSpec(String id, String label, VectorIcons.IconId iconId) {
-        public TabSpec {
+    public static final class TabSpec {
+        private final String id;
+        private final String label;
+        private final VectorIcons.IconId iconId;
+
+        public TabSpec(String id, String label, VectorIcons.IconId iconId) {
             if (id == null || id.isBlank()) {
                 throw new IllegalArgumentException("Tab id must not be blank");
             }
             if (label == null || label.isBlank()) {
                 throw new IllegalArgumentException("Tab label must not be blank");
             }
+            this.id = id;
+            this.label = label;
+            this.iconId = iconId;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        public String label() {
+            return label;
+        }
+
+        public VectorIcons.IconId iconId() {
+            return iconId;
         }
     }
 

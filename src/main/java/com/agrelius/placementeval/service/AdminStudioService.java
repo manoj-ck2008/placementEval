@@ -29,16 +29,49 @@ public final class AdminStudioService {
     /**
      * Aggregated cohort metrics for the Evaluator Analytics dashboard.
      */
-    public record CohortAnalyticsSummary(
-            String batchCode,
-            int candidateCount,
-            double averagePri,
-            Map<ReadinessBand, Integer> bandDistribution,
-            List<CohortTopicWeakness> topicHeatmap
-    ) {
-        public CohortAnalyticsSummary {
-            bandDistribution = bandDistribution != null ? Map.copyOf(bandDistribution) : Map.of();
-            topicHeatmap = topicHeatmap != null ? List.copyOf(topicHeatmap) : List.of();
+    public static final class CohortAnalyticsSummary {
+        private final String batchCode;
+        private final int candidateCount;
+        private final double averagePri;
+        private final Map<ReadinessBand, Integer> bandDistribution;
+        private final List<CohortTopicWeakness> topicHeatmap;
+
+        public CohortAnalyticsSummary(
+                String batchCode,
+                int candidateCount,
+                double averagePri,
+                Map<ReadinessBand, Integer> bandDistribution,
+                List<CohortTopicWeakness> topicHeatmap
+        ) {
+            this.batchCode = batchCode;
+            this.candidateCount = candidateCount;
+            this.averagePri = averagePri;
+            this.bandDistribution = bandDistribution != null
+                    ? java.util.Collections.unmodifiableMap(new java.util.HashMap<>(bandDistribution))
+                    : java.util.Collections.emptyMap();
+            this.topicHeatmap = topicHeatmap != null
+                    ? java.util.Collections.unmodifiableList(new java.util.ArrayList<>(topicHeatmap))
+                    : java.util.Collections.emptyList();
+        }
+
+        public String batchCode() {
+            return batchCode;
+        }
+
+        public int candidateCount() {
+            return candidateCount;
+        }
+
+        public double averagePri() {
+            return averagePri;
+        }
+
+        public Map<ReadinessBand, Integer> bandDistribution() {
+            return bandDistribution;
+        }
+
+        public List<CohortTopicWeakness> topicHeatmap() {
+            return topicHeatmap;
         }
     }
 

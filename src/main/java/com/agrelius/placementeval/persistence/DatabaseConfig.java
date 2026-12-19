@@ -14,13 +14,8 @@ import java.util.Objects;
 /**
  * Immutable JDBC connection configuration supporting embedded H2 PostgreSQL mode and Supabase PostgreSQL.
  */
-public record DatabaseConfig(
-        AdapterMode mode,
-        String jdbcUrl,
-        String username,
-        String password,
-        int maxPoolSize
-) {
+public final class DatabaseConfig {
+
     public static final int DEFAULT_MAX_POOL_SIZE = 8;
     public static final Path DEFAULT_ENV_PATH = Path.of(".env");
     public static final Path USER_HOME_APP_DIR = Path.of(
@@ -37,16 +32,50 @@ public record DatabaseConfig(
         POSTGRES
     }
 
-    public DatabaseConfig {
-        Objects.requireNonNull(mode, "mode must not be null");
+    private final AdapterMode mode;
+    private final String jdbcUrl;
+    private final String username;
+    private final String password;
+    private final int maxPoolSize;
+
+    public DatabaseConfig(
+            AdapterMode mode,
+            String jdbcUrl,
+            String username,
+            String password,
+            int maxPoolSize
+    ) {
+        this.mode = Objects.requireNonNull(mode, "mode must not be null");
         if (jdbcUrl == null || jdbcUrl.isBlank()) {
             throw new IllegalArgumentException("jdbcUrl must not be blank");
         }
-        Objects.requireNonNull(username, "username must not be null");
-        Objects.requireNonNull(password, "password must not be null");
+        this.jdbcUrl = jdbcUrl;
+        this.username = Objects.requireNonNull(username, "username must not be null");
+        this.password = Objects.requireNonNull(password, "password must not be null");
         if (maxPoolSize < 1) {
             throw new IllegalArgumentException("maxPoolSize must be >= 1: " + maxPoolSize);
         }
+        this.maxPoolSize = maxPoolSize;
+    }
+
+    public AdapterMode mode() {
+        return mode;
+    }
+
+    public String jdbcUrl() {
+        return jdbcUrl;
+    }
+
+    public String username() {
+        return username;
+    }
+
+    public String password() {
+        return password;
+    }
+
+    public int maxPoolSize() {
+        return maxPoolSize;
     }
 
     public static DatabaseConfig load() {
@@ -70,19 +99,29 @@ public record DatabaseConfig(
             merged.putAll(parseDotEnv(envFile));
         }
         if (envOverrides != null) {
-            envOverrides.forEach((k, v) -> {
-                if (k != null && v != null) {
-                    merged.put(k, v);
+            for (Map.Entry<String, String> entry : envOverrides.entrySet()) {
+                if (entry.getKey() != null && entry.getValue() != null) {
+                    merged.put(entry.getKey(), entry.getValue());
                 }
-            });
+            }
         }
 
-        String rawMode = merged.getOrDefault("PLACEMENTEVAL_MODE", "h2").trim().toLowerCase(Locale.ROOT);
-        AdapterMode mode = switch (rawMode) {
-            case "h2", "offline" -> AdapterMode.H2;
-            case "postgres", "postgresql", "supabase" -> AdapterMode.POSTGRES;
-            default -> throw new DatabaseConnectionException("Unsupported PLACEMENTEVAL_MODE: " + rawMode);
-        };
+        String modeVal = merged.get("PLACEMENTEVAL_MODE");
+        String rawMode = (modeVal != null ? modeVal : "h2").trim().toLowerCase(Locale.ROOT);
+        AdapterMode mode;
+        switch (rawMode) {
+            case "h2":
+            case "offline":
+                mode = AdapterMode.H2;
+                break;
+            case "postgres":
+            case "postgresql":
+            case "supabase":
+                mode = AdapterMode.POSTGRES;
+                break;
+            default:
+                throw new DatabaseConnectionException("Unsupported PLACEMENTEVAL_MODE: " + rawMode);
+        }
 
         int poolSize = parsePoolSize(merged.get("PLACEMENTEVAL_POOL_SIZE"));
 
@@ -91,11 +130,13 @@ public record DatabaseConfig(
             if (rawH2Url == null || rawH2Url.isBlank()) {
                 return h2File(DEFAULT_H2_FILE, poolSize);
             }
+            String h2User = merged.get("H2_DB_USER");
+            String h2Pass = merged.get("H2_DB_PASSWORD");
             return new DatabaseConfig(
                     AdapterMode.H2,
                     ensureH2PostgresFlags(rawH2Url.trim()),
-                    merged.getOrDefault("H2_DB_USER", "sa"),
-                    merged.getOrDefault("H2_DB_PASSWORD", ""),
+                    h2User != null ? h2User : "sa",
+                    h2Pass != null ? h2Pass : "",
                     poolSize
             );
         }
@@ -206,5 +247,31 @@ public record DatabaseConfig(
             throw new DatabaseConnectionException("Missing required database configuration property: " + name);
         }
         return value;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof DatabaseConfig)) {
+            return false;
+        }
+        DatabaseConfig that = (DatabaseConfig) other;
+        return maxPoolSize == that.maxPoolSize
+                && mode == that.mode
+                && Objects.equals(jdbcUrl, that.jdbcUrl)
+                && Objects.equals(username, that.username)
+                && Objects.equals(password, that.password);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(mode, jdbcUrl, username, password, maxPoolSize);
+    }
+
+    @Override
+    public String toString() {
+        return "DatabaseConfig[mode=" + mode + ", maxPoolSize=" + maxPoolSize + "]";
     }
 }

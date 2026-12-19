@@ -22,10 +22,44 @@ public final class PasswordHasher {
     /**
      * Encoded PBKDF2 hash and salt pair.
      */
-    public record HashedPassword(String hashBase64, String saltBase64) {
-        public HashedPassword {
-            Objects.requireNonNull(hashBase64, "hashBase64 must not be null");
-            Objects.requireNonNull(saltBase64, "saltBase64 must not be null");
+    public static final class HashedPassword {
+        private final String hashBase64;
+        private final String saltBase64;
+
+        public HashedPassword(String hashBase64, String saltBase64) {
+            this.hashBase64 = Objects.requireNonNull(hashBase64, "hashBase64 must not be null");
+            this.saltBase64 = Objects.requireNonNull(saltBase64, "saltBase64 must not be null");
+        }
+
+        public String hashBase64() {
+            return hashBase64;
+        }
+
+        public String saltBase64() {
+            return saltBase64;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof HashedPassword)) {
+                return false;
+            }
+            HashedPassword that = (HashedPassword) other;
+            return Objects.equals(hashBase64, that.hashBase64)
+                    && Objects.equals(saltBase64, that.saltBase64);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(hashBase64, saltBase64);
+        }
+
+        @Override
+        public String toString() {
+            return "HashedPassword[saltBase64=" + saltBase64 + "]";
         }
     }
 

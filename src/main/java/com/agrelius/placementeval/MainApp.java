@@ -38,17 +38,75 @@ public class MainApp extends Application {
     /**
      * Self-contained backend runtime container supporting clean initialization and teardown.
      */
-    public record AppRuntime(
-            CliArguments cliArguments,
-            DatabaseConfig.AdapterMode databaseMode,
-            JdbcConnectionPool connectionPool,
-            PlacementRepository repository,
-            AuthService authService,
-            SessionContext sessionContext,
-            AssessmentExecutionService assessmentService,
-            CareerAndPortfolioService careerService,
-            AdminStudioService adminService
-    ) implements AutoCloseable {
+    public static final class AppRuntime implements AutoCloseable {
+        private final CliArguments cliArguments;
+        private final DatabaseConfig.AdapterMode databaseMode;
+        private final JdbcConnectionPool connectionPool;
+        private final PlacementRepository repository;
+        private final AuthService authService;
+        private final SessionContext sessionContext;
+        private final AssessmentExecutionService assessmentService;
+        private final CareerAndPortfolioService careerService;
+        private final AdminStudioService adminService;
+
+        public AppRuntime(
+                CliArguments cliArguments,
+                DatabaseConfig.AdapterMode databaseMode,
+                JdbcConnectionPool connectionPool,
+                PlacementRepository repository,
+                AuthService authService,
+                SessionContext sessionContext,
+                AssessmentExecutionService assessmentService,
+                CareerAndPortfolioService careerService,
+                AdminStudioService adminService
+        ) {
+            this.cliArguments = cliArguments;
+            this.databaseMode = databaseMode;
+            this.connectionPool = connectionPool;
+            this.repository = repository;
+            this.authService = authService;
+            this.sessionContext = sessionContext;
+            this.assessmentService = assessmentService;
+            this.careerService = careerService;
+            this.adminService = adminService;
+        }
+
+        public CliArguments cliArguments() {
+            return cliArguments;
+        }
+
+        public DatabaseConfig.AdapterMode databaseMode() {
+            return databaseMode;
+        }
+
+        public JdbcConnectionPool connectionPool() {
+            return connectionPool;
+        }
+
+        public PlacementRepository repository() {
+            return repository;
+        }
+
+        public AuthService authService() {
+            return authService;
+        }
+
+        public SessionContext sessionContext() {
+            return sessionContext;
+        }
+
+        public AssessmentExecutionService assessmentService() {
+            return assessmentService;
+        }
+
+        public CareerAndPortfolioService careerService() {
+            return careerService;
+        }
+
+        public AdminStudioService adminService() {
+            return adminService;
+        }
+
         @Override
         public void close() {
             if (connectionPool != null) {

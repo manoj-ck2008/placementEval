@@ -22,23 +22,43 @@ import java.util.Objects;
  */
 public final class SchemaMigrationRunner {
 
-    private record MigrationSpec(String version, String description, String resourcePath) {
+    private static final class MigrationSpec {
+        private final String version;
+        private final String description;
+        private final String resourcePath;
+
+        private MigrationSpec(String version, String description, String resourcePath) {
+            this.version = version;
+            this.description = description;
+            this.resourcePath = resourcePath;
+        }
+
+        private String version() {
+            return version;
+        }
+
+        private String description() {
+            return description;
+        }
+
+        private String resourcePath() {
+            return resourcePath;
+        }
     }
 
-    private static final List<MigrationSpec> MIGRATIONS = List.of(
+    private static final List<MigrationSpec> MIGRATIONS = java.util.Arrays.asList(
             new MigrationSpec("V001", "Initial normalized schema and analytical views", "/db/migrations/V001__initial_schema.sql"),
             new MigrationSpec("V002", "Seed catalog for users, questions, companies, and attempts", "/db/migrations/V002__seed_catalog.sql"),
             new MigrationSpec("V003", "Seed Object-Oriented Programming (26CS3PCOOP) syllabus assessment", "/db/migrations/V003__oop_syllabus_assessment.sql")
     );
 
-    private static final String CREATE_MIGRATIONS_TABLE_SQL = """
-            CREATE TABLE IF NOT EXISTS schema_migrations (
-                version VARCHAR(32) PRIMARY KEY,
-                description VARCHAR(160) NOT NULL,
-                checksum VARCHAR(64) NOT NULL,
-                applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-            )
-            """;
+    private static final String CREATE_MIGRATIONS_TABLE_SQL =
+            "CREATE TABLE IF NOT EXISTS schema_migrations (\n"
+            + "    version VARCHAR(32) PRIMARY KEY,\n"
+            + "    description VARCHAR(160) NOT NULL,\n"
+            + "    checksum VARCHAR(64) NOT NULL,\n"
+            + "    applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n"
+            + ")";
 
     private static final String CHECK_APPLIED_SQL =
             "SELECT checksum FROM schema_migrations WHERE version = ?";

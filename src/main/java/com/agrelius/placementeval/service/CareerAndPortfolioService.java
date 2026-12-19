@@ -27,15 +27,33 @@ public final class CareerAndPortfolioService {
     /**
      * Categorized company role match entry paired with actionable preparation guidance.
      */
-    public record CompanyRecommendation(
-            CompanyRoleMatch match,
-            MatchBucket bucket,
-            List<String> actionItems
-    ) {
-        public CompanyRecommendation {
-            Objects.requireNonNull(match, "match must not be null");
-            Objects.requireNonNull(bucket, "bucket must not be null");
-            actionItems = actionItems != null ? List.copyOf(actionItems) : List.of();
+    public static final class CompanyRecommendation {
+        private final CompanyRoleMatch match;
+        private final MatchBucket bucket;
+        private final List<String> actionItems;
+
+        public CompanyRecommendation(
+                CompanyRoleMatch match,
+                MatchBucket bucket,
+                List<String> actionItems
+        ) {
+            this.match = Objects.requireNonNull(match, "match must not be null");
+            this.bucket = Objects.requireNonNull(bucket, "bucket must not be null");
+            this.actionItems = actionItems != null
+                    ? java.util.Collections.unmodifiableList(new ArrayList<>(actionItems))
+                    : java.util.Collections.emptyList();
+        }
+
+        public CompanyRoleMatch match() {
+            return match;
+        }
+
+        public MatchBucket bucket() {
+            return bucket;
+        }
+
+        public List<String> actionItems() {
+            return actionItems;
         }
     }
 
@@ -51,15 +69,37 @@ public final class CareerAndPortfolioService {
     /**
      * Aggregated company cutoff matching dashboard grouped into the 3 eligibility buckets.
      */
-    public record CompanyEligibilityDashboard(
-            List<CompanyRecommendation> eligibleNow,
-            List<CompanyRecommendation> withinReach,
-            List<CompanyRecommendation> targetRoadmap
-    ) {
-        public CompanyEligibilityDashboard {
-            eligibleNow = eligibleNow != null ? List.copyOf(eligibleNow) : List.of();
-            withinReach = withinReach != null ? List.copyOf(withinReach) : List.of();
-            targetRoadmap = targetRoadmap != null ? List.copyOf(targetRoadmap) : List.of();
+    public static final class CompanyEligibilityDashboard {
+        private final List<CompanyRecommendation> eligibleNow;
+        private final List<CompanyRecommendation> withinReach;
+        private final List<CompanyRecommendation> targetRoadmap;
+
+        public CompanyEligibilityDashboard(
+                List<CompanyRecommendation> eligibleNow,
+                List<CompanyRecommendation> withinReach,
+                List<CompanyRecommendation> targetRoadmap
+        ) {
+            this.eligibleNow = eligibleNow != null
+                    ? java.util.Collections.unmodifiableList(new ArrayList<>(eligibleNow))
+                    : java.util.Collections.emptyList();
+            this.withinReach = withinReach != null
+                    ? java.util.Collections.unmodifiableList(new ArrayList<>(withinReach))
+                    : java.util.Collections.emptyList();
+            this.targetRoadmap = targetRoadmap != null
+                    ? java.util.Collections.unmodifiableList(new ArrayList<>(targetRoadmap))
+                    : java.util.Collections.emptyList();
+        }
+
+        public List<CompanyRecommendation> eligibleNow() {
+            return eligibleNow;
+        }
+
+        public List<CompanyRecommendation> withinReach() {
+            return withinReach;
+        }
+
+        public List<CompanyRecommendation> targetRoadmap() {
+            return targetRoadmap;
         }
     }
 

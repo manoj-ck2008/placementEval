@@ -45,10 +45,21 @@ public final class AssessmentExecutionService {
     /**
      * Combined result of persisting a newly submitted attempt and its full diagnostic report.
      */
-    public record SubmittedAttemptOutcome(Attempt attempt, PlacementReadinessReport report) {
-        public SubmittedAttemptOutcome {
-            Objects.requireNonNull(attempt, "attempt must not be null");
-            Objects.requireNonNull(report, "report must not be null");
+    public static final class SubmittedAttemptOutcome {
+        private final Attempt attempt;
+        private final PlacementReadinessReport report;
+
+        public SubmittedAttemptOutcome(Attempt attempt, PlacementReadinessReport report) {
+            this.attempt = Objects.requireNonNull(attempt, "attempt must not be null");
+            this.report = Objects.requireNonNull(report, "report must not be null");
+        }
+
+        public Attempt attempt() {
+            return attempt;
+        }
+
+        public PlacementReadinessReport report() {
+            return report;
         }
     }
 

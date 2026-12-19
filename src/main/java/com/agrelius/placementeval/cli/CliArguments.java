@@ -6,13 +6,8 @@ import java.util.Objects;
 /**
  * Command-line argument parser supporting launch mode, offline H2 adapter, and demo seed flags.
  */
-public record CliArguments(
-        LaunchMode mode,
-        boolean offline,
-        boolean seedDemo,
-        boolean helpRequested,
-        String batchFilter
-) {
+public final class CliArguments {
+
     /**
      * Supported desktop application startup modes.
      */
@@ -22,8 +17,44 @@ public record CliArguments(
         ADMIN
     }
 
-    public CliArguments {
-        Objects.requireNonNull(mode, "mode must not be null");
+    private final LaunchMode mode;
+    private final boolean offline;
+    private final boolean seedDemo;
+    private final boolean helpRequested;
+    private final String batchFilter;
+
+    public CliArguments(
+            LaunchMode mode,
+            boolean offline,
+            boolean seedDemo,
+            boolean helpRequested,
+            String batchFilter
+    ) {
+        this.mode = Objects.requireNonNull(mode, "mode must not be null");
+        this.offline = offline;
+        this.seedDemo = seedDemo;
+        this.helpRequested = helpRequested;
+        this.batchFilter = batchFilter;
+    }
+
+    public LaunchMode mode() {
+        return mode;
+    }
+
+    public boolean offline() {
+        return offline;
+    }
+
+    public boolean seedDemo() {
+        return seedDemo;
+    }
+
+    public boolean helpRequested() {
+        return helpRequested;
+    }
+
+    public String batchFilter() {
+        return batchFilter;
     }
 
     public static CliArguments parse(String[] args) {
@@ -77,12 +108,19 @@ public record CliArguments(
         if (rawMode == null || rawMode.isBlank()) {
             throw new IllegalArgumentException("Mode must not be blank. " + usageText());
         }
-        return switch (rawMode.trim().toLowerCase(Locale.ROOT)) {
-            case "interactive" -> LaunchMode.INTERACTIVE;
-            case "student", "candidate" -> LaunchMode.STUDENT;
-            case "admin", "evaluator" -> LaunchMode.ADMIN;
-            default -> throw new IllegalArgumentException("Invalid --mode value: " + rawMode + ". " + usageText());
-        };
+        String normalized = rawMode.trim().toLowerCase(Locale.ROOT);
+        switch (normalized) {
+            case "interactive":
+                return LaunchMode.INTERACTIVE;
+            case "student":
+            case "candidate":
+                return LaunchMode.STUDENT;
+            case "admin":
+            case "evaluator":
+                return LaunchMode.ADMIN;
+            default:
+                throw new IllegalArgumentException("Invalid --mode value: " + rawMode + ". " + usageText());
+        }
     }
 
     private static String requireBatchValue(String rawBatch) {
@@ -90,5 +128,35 @@ public record CliArguments(
             throw new IllegalArgumentException("Batch filter must not be blank. " + usageText());
         }
         return rawBatch.trim();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof CliArguments)) {
+            return false;
+        }
+        CliArguments that = (CliArguments) other;
+        return offline == that.offline
+                && seedDemo == that.seedDemo
+                && helpRequested == that.helpRequested
+                && mode == that.mode
+                && Objects.equals(batchFilter, that.batchFilter);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(mode, offline, seedDemo, helpRequested, batchFilter);
+    }
+
+    @Override
+    public String toString() {
+        return "CliArguments[mode=" + mode
+                + ", offline=" + offline
+                + ", seedDemo=" + seedDemo
+                + ", helpRequested=" + helpRequested
+                + ", batchFilter=" + batchFilter + "]";
     }
 }
