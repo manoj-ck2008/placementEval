@@ -2,12 +2,12 @@ package com.agrelius.placementeval.scoring;
 
 import com.agrelius.placementeval.domain.AssessmentQuestion;
 import com.agrelius.placementeval.domain.AttemptResponse;
-import com.agrelius.placementeval.domain.InvalidRubricWeightException;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
 import com.agrelius.placementeval.domain.MasteryStatus;
 import com.agrelius.placementeval.domain.QuestionOption;
 import com.agrelius.placementeval.domain.RubricQuestion;
 import com.agrelius.placementeval.domain.TraitAxis;
-import com.agrelius.placementeval.domain.WeightedGradable;
+import com.agrelius.placementeval.interfaces.WeightedGradable;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;

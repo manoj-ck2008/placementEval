@@ -1,5 +1,7 @@
 package com.agrelius.placementeval.domain;
 
+import com.agrelius.placementeval.interfaces.CodedEnum;
+
 /**
  * Portfolio artifact project classifications aligned with V001 and company role preferences.
  */

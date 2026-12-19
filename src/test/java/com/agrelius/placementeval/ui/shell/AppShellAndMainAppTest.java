@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.agrelius.placementeval.MainApp;
 import com.agrelius.placementeval.cli.CliArguments;
 import com.agrelius.placementeval.domain.UserRole;
-import com.agrelius.placementeval.persistence.DatabaseConfig;
+import com.agrelius.placementeval.db.DatabaseConfig;
 import com.agrelius.placementeval.ui.FxToolkitSupport;
 import com.agrelius.placementeval.ui.components.FiveStatePane;
 import com.agrelius.placementeval.ui.nav.NavDestination;

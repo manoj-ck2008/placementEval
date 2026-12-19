@@ -1,6 +1,7 @@
 package com.agrelius.placementeval.domain;
 
 import java.util.Locale;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
 
 /**
  * Character-level URL validator for candidate repository and live demo proof-of-work links.

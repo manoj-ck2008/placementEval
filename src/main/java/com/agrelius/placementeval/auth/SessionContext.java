@@ -3,6 +3,7 @@ package com.agrelius.placementeval.auth;
 import com.agrelius.placementeval.domain.UserProfile;
 import com.agrelius.placementeval.domain.UserRole;
 import java.util.Objects;
+import com.agrelius.placementeval.exceptions.UnauthorizedRoleException;
 
 /**
  * Thread-safe active user session context with role-based access control guards.

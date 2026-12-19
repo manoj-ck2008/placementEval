@@ -5,7 +5,7 @@ import com.agrelius.placementeval.domain.AttemptResponse;
 import com.agrelius.placementeval.domain.MasteryStatus;
 import com.agrelius.placementeval.domain.TopicDomain;
 import com.agrelius.placementeval.domain.TopicMetric;
-import com.agrelius.placementeval.domain.WeightedGradable;
+import com.agrelius.placementeval.interfaces.WeightedGradable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;

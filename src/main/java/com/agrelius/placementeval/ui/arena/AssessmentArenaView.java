@@ -1,15 +1,15 @@
 package com.agrelius.placementeval.ui.arena;
 
-import com.agrelius.placementeval.concurrency.AutosaveSnapshot;
-import com.agrelius.placementeval.concurrency.AutosaveSyncThread;
-import com.agrelius.placementeval.concurrency.CountdownTimerThread;
+import com.agrelius.placementeval.threads.AutosaveSnapshot;
+import com.agrelius.placementeval.threads.AutosaveSyncThread;
+import com.agrelius.placementeval.threads.CountdownTimerThread;
 import com.agrelius.placementeval.domain.AssessmentBlueprint;
 import com.agrelius.placementeval.domain.AssessmentQuestion;
 import com.agrelius.placementeval.domain.AttemptResponse;
 import com.agrelius.placementeval.domain.FillInBlankQuestion;
-import com.agrelius.placementeval.domain.InvalidRubricWeightException;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
 import com.agrelius.placementeval.domain.LikertAgreementQuestion;
-import com.agrelius.placementeval.domain.PortfolioValidationException;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
 import com.agrelius.placementeval.domain.QuestionOption;
 import com.agrelius.placementeval.domain.TrueFalseQuestion;
 import com.agrelius.placementeval.io.OfflineSnapshotStore;

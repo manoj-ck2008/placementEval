@@ -1,9 +1,9 @@
 package com.agrelius.placementeval.ui.auth;
 
 import com.agrelius.placementeval.auth.AuthService;
-import com.agrelius.placementeval.auth.AuthenticationException;
+import com.agrelius.placementeval.exceptions.AuthenticationException;
 import com.agrelius.placementeval.auth.SessionContext;
-import com.agrelius.placementeval.auth.UnauthorizedRoleException;
+import com.agrelius.placementeval.exceptions.UnauthorizedRoleException;
 import com.agrelius.placementeval.domain.UserProfile;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
 import com.agrelius.placementeval.ui.components.ToastBanner;

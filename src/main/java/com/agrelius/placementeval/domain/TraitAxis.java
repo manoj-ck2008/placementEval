@@ -1,5 +1,7 @@
 package com.agrelius.placementeval.domain;
 
+import com.agrelius.placementeval.interfaces.CodedEnum;
+
 /**
  * Five behavioral and architectural trait axes scored across rubric questions.
  */

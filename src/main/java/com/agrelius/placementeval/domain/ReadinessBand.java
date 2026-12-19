@@ -1,5 +1,7 @@
 package com.agrelius.placementeval.domain;
 
+import com.agrelius.placementeval.interfaces.CodedEnum;
+
 /**
  * Readiness band derived from a candidate's composite Placement Readiness Index (PRI).
  */

@@ -1,12 +1,12 @@
 package com.agrelius.placementeval.service;
 
 import com.agrelius.placementeval.domain.PortfolioArtifact;
-import com.agrelius.placementeval.domain.PortfolioValidationException;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
 import com.agrelius.placementeval.domain.ProjectType;
-import com.agrelius.placementeval.persistence.CompanyRoleMatch;
-import com.agrelius.placementeval.persistence.LeaderboardEntry;
-import com.agrelius.placementeval.persistence.PlacementRepository;
-import com.agrelius.placementeval.persistence.TopicCutoffGap;
+import com.agrelius.placementeval.db.CompanyRoleMatch;
+import com.agrelius.placementeval.db.LeaderboardEntry;
+import com.agrelius.placementeval.interfaces.PlacementRepository;
+import com.agrelius.placementeval.db.TopicCutoffGap;
 import com.agrelius.placementeval.scoring.PortfolioEvaluationSummary;
 import com.agrelius.placementeval.scoring.PortfolioEvaluator;
 import java.time.Instant;

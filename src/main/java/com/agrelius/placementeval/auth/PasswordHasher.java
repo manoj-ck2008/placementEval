@@ -8,6 +8,7 @@ import java.util.Base64;
 import java.util.Objects;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import com.agrelius.placementeval.exceptions.AuthenticationException;
 
 /**
  * PBKDF2WithHmacSHA256 password hasher using 16-byte random salts and constant-time comparison.

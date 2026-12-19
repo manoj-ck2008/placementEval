@@ -1,14 +1,14 @@
 package com.agrelius.placementeval.ui.admin;
 
 import com.agrelius.placementeval.auth.SessionContext;
-import com.agrelius.placementeval.auth.UnauthorizedRoleException;
+import com.agrelius.placementeval.exceptions.UnauthorizedRoleException;
 import com.agrelius.placementeval.domain.AssessmentBlueprint;
 import com.agrelius.placementeval.domain.AssessmentQuestion;
 import com.agrelius.placementeval.domain.Company;
 import com.agrelius.placementeval.domain.CompanyRole;
 import com.agrelius.placementeval.domain.DifficultyTier;
 import com.agrelius.placementeval.domain.PortfolioArtifact;
-import com.agrelius.placementeval.domain.PortfolioValidationException;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
 import com.agrelius.placementeval.domain.ProjectType;
 import com.agrelius.placementeval.domain.QuestionOption;
 import com.agrelius.placementeval.domain.QuestionType;
@@ -16,7 +16,7 @@ import com.agrelius.placementeval.domain.ReadinessBand;
 import com.agrelius.placementeval.domain.RoleTopicCutoff;
 import com.agrelius.placementeval.domain.TopicDomain;
 import com.agrelius.placementeval.domain.TraitAxis;
-import com.agrelius.placementeval.persistence.CohortTopicWeakness;
+import com.agrelius.placementeval.db.CohortTopicWeakness;
 import com.agrelius.placementeval.service.AdminStudioService;
 import com.agrelius.placementeval.ui.components.FiveStatePane;
 import com.agrelius.placementeval.ui.components.MetricGaugeCard;

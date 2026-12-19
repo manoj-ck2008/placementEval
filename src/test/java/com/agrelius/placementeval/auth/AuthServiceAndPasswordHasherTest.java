@@ -8,14 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.agrelius.placementeval.domain.UserProfile;
 import com.agrelius.placementeval.domain.UserRole;
-import com.agrelius.placementeval.persistence.DatabaseConfig;
-import com.agrelius.placementeval.persistence.JdbcConnectionPool;
-import com.agrelius.placementeval.persistence.JdbcPlacementRepository;
-import com.agrelius.placementeval.persistence.SchemaMigrationRunner;
+import com.agrelius.placementeval.db.DatabaseConfig;
+import com.agrelius.placementeval.db.JdbcConnectionPool;
+import com.agrelius.placementeval.db.JdbcPlacementRepository;
+import com.agrelius.placementeval.db.SchemaMigrationRunner;
 import java.util.Arrays;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.agrelius.placementeval.exceptions.AuthenticationException;
+import com.agrelius.placementeval.exceptions.UnauthorizedRoleException;
 
 /**
  * Unit and integration tests for PasswordHasher, AuthService, and SessionContext.

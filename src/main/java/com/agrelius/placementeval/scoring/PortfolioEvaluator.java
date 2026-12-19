@@ -1,7 +1,7 @@
 package com.agrelius.placementeval.scoring;
 
 import com.agrelius.placementeval.domain.PortfolioArtifact;
-import com.agrelius.placementeval.domain.PortfolioValidationException;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
 import com.agrelius.placementeval.domain.ProofUrlValidator;
 import java.util.ArrayList;
 import java.util.Collections;

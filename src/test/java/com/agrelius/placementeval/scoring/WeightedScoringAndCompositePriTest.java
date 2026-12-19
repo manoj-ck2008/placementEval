@@ -11,13 +11,13 @@ import com.agrelius.placementeval.domain.AttemptResponse;
 import com.agrelius.placementeval.domain.BehavioralScenarioQuestion;
 import com.agrelius.placementeval.domain.DifficultyTier;
 import com.agrelius.placementeval.domain.FillInBlankQuestion;
-import com.agrelius.placementeval.domain.InvalidRubricWeightException;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
 import com.agrelius.placementeval.domain.LikertAgreementQuestion;
 import com.agrelius.placementeval.domain.MasteryStatus;
 import com.agrelius.placementeval.domain.MultipleChoiceQuestion;
 import com.agrelius.placementeval.domain.PersonalityTraitQuestion;
 import com.agrelius.placementeval.domain.PortfolioArtifact;
-import com.agrelius.placementeval.domain.PortfolioValidationException;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
 import com.agrelius.placementeval.domain.ProjectType;
 import com.agrelius.placementeval.domain.QuestionOption;
 import com.agrelius.placementeval.domain.ReadinessBand;
@@ -34,6 +34,7 @@ import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import com.agrelius.placementeval.collections.SolutionReviewFilter;
 
 class WeightedScoringAndCompositePriTest {
 

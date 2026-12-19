@@ -3,6 +3,8 @@ package com.agrelius.placementeval.domain;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
+import com.agrelius.placementeval.interfaces.WeightedGradable;
 
 /**
  * Intermediate abstract branch for objective assessment questions supporting negative marking.

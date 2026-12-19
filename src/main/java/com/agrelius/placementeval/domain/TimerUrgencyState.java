@@ -1,5 +1,7 @@
 package com.agrelius.placementeval.domain;
 
+import com.agrelius.placementeval.interfaces.CodedEnum;
+
 /**
  * Countdown urgency states driving the dynamic assessment timer header.
  */

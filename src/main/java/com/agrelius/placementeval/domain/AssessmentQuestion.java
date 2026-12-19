@@ -6,6 +6,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
+import com.agrelius.placementeval.interfaces.WeightedGradable;
 
 /**
  * Abstract polymorphic root of the 7 assessment question formats.

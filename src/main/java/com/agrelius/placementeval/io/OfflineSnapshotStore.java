@@ -1,6 +1,6 @@
 package com.agrelius.placementeval.io;
 
-import com.agrelius.placementeval.concurrency.AutosaveSnapshot;
+import com.agrelius.placementeval.threads.AutosaveSnapshot;
 import com.agrelius.placementeval.domain.AttemptResponse;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;

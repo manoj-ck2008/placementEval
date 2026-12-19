@@ -10,6 +10,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import com.agrelius.placementeval.exceptions.AssessmentTimeExpiredException;
+import com.agrelius.placementeval.exceptions.DatabaseConnectionException;
+import com.agrelius.placementeval.exceptions.DuplicateAttemptException;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
+import com.agrelius.placementeval.interfaces.WeightedGradable;
 
 class PolymorphicQuestionHierarchyTest {
 

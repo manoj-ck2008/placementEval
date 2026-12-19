@@ -3,6 +3,7 @@ package com.agrelius.placementeval.domain;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
 
 /**
  * Situational judgment behavioral scenario question with partial rubric option weights.

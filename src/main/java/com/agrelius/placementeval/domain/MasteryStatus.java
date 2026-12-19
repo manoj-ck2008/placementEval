@@ -1,5 +1,7 @@
 package com.agrelius.placementeval.domain;
 
+import com.agrelius.placementeval.interfaces.CodedEnum;
+
 /**
  * Per-topic mastery classification used in diagnostic scorecards and SQL views.
  */

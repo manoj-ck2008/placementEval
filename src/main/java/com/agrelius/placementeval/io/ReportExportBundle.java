@@ -2,8 +2,8 @@ package com.agrelius.placementeval.io;
 
 import com.agrelius.placementeval.domain.PortfolioArtifact;
 import com.agrelius.placementeval.domain.UserProfile;
-import com.agrelius.placementeval.persistence.CompanyRoleMatch;
-import com.agrelius.placementeval.persistence.LeaderboardEntry;
+import com.agrelius.placementeval.db.CompanyRoleMatch;
+import com.agrelius.placementeval.db.LeaderboardEntry;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
 import java.time.Instant;
 import java.util.ArrayList;

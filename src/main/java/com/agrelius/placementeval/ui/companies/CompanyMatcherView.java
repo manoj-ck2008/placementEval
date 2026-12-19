@@ -1,7 +1,7 @@
 package com.agrelius.placementeval.ui.companies;
 
-import com.agrelius.placementeval.persistence.CompanyRoleMatch;
-import com.agrelius.placementeval.persistence.TopicCutoffGap;
+import com.agrelius.placementeval.db.CompanyRoleMatch;
+import com.agrelius.placementeval.db.TopicCutoffGap;
 import com.agrelius.placementeval.service.CareerAndPortfolioService;
 import com.agrelius.placementeval.service.CareerAndPortfolioService.CompanyEligibilityDashboard;
 import com.agrelius.placementeval.service.CareerAndPortfolioService.CompanyRecommendation;

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.agrelius.placementeval.concurrency.AutosaveSnapshot;
+import com.agrelius.placementeval.threads.AutosaveSnapshot;
 import com.agrelius.placementeval.domain.AssessmentBlueprint;
 import com.agrelius.placementeval.domain.AssessmentQuestion;
 import com.agrelius.placementeval.domain.BehavioralScenarioQuestion;

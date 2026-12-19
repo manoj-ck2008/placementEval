@@ -4,8 +4,8 @@ import com.agrelius.placementeval.domain.PortfolioArtifact;
 import com.agrelius.placementeval.domain.TopicMetric;
 import com.agrelius.placementeval.domain.TraitAxis;
 import com.agrelius.placementeval.domain.UserProfile;
-import com.agrelius.placementeval.persistence.CompanyRoleMatch;
-import com.agrelius.placementeval.persistence.LeaderboardEntry;
+import com.agrelius.placementeval.db.CompanyRoleMatch;
+import com.agrelius.placementeval.db.LeaderboardEntry;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
 import com.agrelius.placementeval.scoring.RemediationAction;
 import java.io.BufferedOutputStream;
@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
+import com.agrelius.placementeval.interfaces.ReportExporter;
 
 /**
  * Exports multi-section Obsidian Copper HTML and RFC-4180 CSV reports over BufferedOutputStream / FileOutputStream.

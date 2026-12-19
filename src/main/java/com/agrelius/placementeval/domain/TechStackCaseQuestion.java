@@ -3,6 +3,7 @@ package com.agrelius.placementeval.domain;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
 
 /**
  * Applied architecture and tech-stack case study question evaluated via partial option weights.

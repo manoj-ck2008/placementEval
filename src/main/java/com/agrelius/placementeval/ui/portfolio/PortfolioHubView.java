@@ -1,7 +1,7 @@
 package com.agrelius.placementeval.ui.portfolio;
 
 import com.agrelius.placementeval.domain.PortfolioArtifact;
-import com.agrelius.placementeval.domain.PortfolioValidationException;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
 import com.agrelius.placementeval.domain.ProjectType;
 import com.agrelius.placementeval.scoring.PortfolioEvaluationSummary;
 import com.agrelius.placementeval.service.CareerAndPortfolioService;

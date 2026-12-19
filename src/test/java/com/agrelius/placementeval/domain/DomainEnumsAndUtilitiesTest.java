@@ -9,6 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.NoSuchElementException;
 import org.junit.jupiter.api.Test;
+import com.agrelius.placementeval.collections.QuestionNavigationStack;
+import com.agrelius.placementeval.generics.Pair;
+import com.agrelius.placementeval.generics.RankedBucket;
+import com.agrelius.placementeval.generics.Result;
 
 class DomainEnumsAndUtilitiesTest {
 

@@ -4,8 +4,8 @@ import com.agrelius.placementeval.domain.PortfolioArtifact;
 import com.agrelius.placementeval.domain.TopicMetric;
 import com.agrelius.placementeval.domain.TraitAxis;
 import com.agrelius.placementeval.domain.UserProfile;
-import com.agrelius.placementeval.persistence.CompanyRoleMatch;
-import com.agrelius.placementeval.persistence.LeaderboardEntry;
+import com.agrelius.placementeval.db.CompanyRoleMatch;
+import com.agrelius.placementeval.db.LeaderboardEntry;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
 import com.agrelius.placementeval.scoring.RemediationAction;
 import com.agrelius.placementeval.scoring.ReviewEntry;
@@ -29,6 +29,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import com.agrelius.placementeval.interfaces.ReportExporter;
 
 /**
  * Multi-page standardized OpenPDF report exporter writing over BufferedOutputStream / FileOutputStream.

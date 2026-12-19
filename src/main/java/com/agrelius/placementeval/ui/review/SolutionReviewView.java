@@ -3,7 +3,7 @@ package com.agrelius.placementeval.ui.review;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
 import com.agrelius.placementeval.scoring.ReviewEntry;
 import com.agrelius.placementeval.scoring.ReviewFilterMode;
-import com.agrelius.placementeval.scoring.SolutionReviewFilter;
+import com.agrelius.placementeval.collections.SolutionReviewFilter;
 import com.agrelius.placementeval.ui.components.FiveStatePane;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
 import com.agrelius.placementeval.ui.nav.GooeyTabStrip;

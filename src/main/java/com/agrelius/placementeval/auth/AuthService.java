@@ -1,14 +1,16 @@
 package com.agrelius.placementeval.auth;
 
-import com.agrelius.placementeval.domain.DuplicateAttemptException;
+import com.agrelius.placementeval.exceptions.DuplicateAttemptException;
 import com.agrelius.placementeval.domain.UserProfile;
 import com.agrelius.placementeval.domain.UserRole;
-import com.agrelius.placementeval.persistence.PlacementRepository;
+import com.agrelius.placementeval.interfaces.PlacementRepository;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
+import com.agrelius.placementeval.exceptions.AuthenticationException;
+import com.agrelius.placementeval.exceptions.UnauthorizedRoleException;
 
 /**
  * Application authentication service backed by PlacementRepository and PBKDF2 password verification.

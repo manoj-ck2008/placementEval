@@ -1,6 +1,6 @@
 package com.agrelius.placementeval.ui.leaderboard;
 
-import com.agrelius.placementeval.persistence.LeaderboardEntry;
+import com.agrelius.placementeval.db.LeaderboardEntry;
 import com.agrelius.placementeval.service.CareerAndPortfolioService;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
 import com.agrelius.placementeval.ui.components.UiFactory;

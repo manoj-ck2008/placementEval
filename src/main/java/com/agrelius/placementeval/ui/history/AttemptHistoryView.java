@@ -1,6 +1,6 @@
 package com.agrelius.placementeval.ui.history;
 
-import com.agrelius.placementeval.concurrency.AutosaveSnapshot;
+import com.agrelius.placementeval.threads.AutosaveSnapshot;
 import com.agrelius.placementeval.domain.Attempt;
 import com.agrelius.placementeval.domain.AttemptResponse;
 import com.agrelius.placementeval.domain.PortfolioArtifact;
@@ -9,9 +9,9 @@ import com.agrelius.placementeval.io.HtmlCsvReportExporter;
 import com.agrelius.placementeval.io.OfflineSnapshotStore;
 import com.agrelius.placementeval.io.PdfReportExporter;
 import com.agrelius.placementeval.io.ReportExportBundle;
-import com.agrelius.placementeval.io.ReportExporter;
-import com.agrelius.placementeval.persistence.CompanyRoleMatch;
-import com.agrelius.placementeval.persistence.LeaderboardEntry;
+import com.agrelius.placementeval.interfaces.ReportExporter;
+import com.agrelius.placementeval.db.CompanyRoleMatch;
+import com.agrelius.placementeval.db.LeaderboardEntry;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
 import com.agrelius.placementeval.scoring.ReviewEntry;
 import com.agrelius.placementeval.service.AssessmentExecutionService;

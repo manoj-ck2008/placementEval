@@ -3,6 +3,7 @@ package com.agrelius.placementeval.domain;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
+import com.agrelius.placementeval.exceptions.PortfolioValidationException;
 
 /**
  * Candidate-submitted proof-of-work project entry aligned with the portfolio_projects table.

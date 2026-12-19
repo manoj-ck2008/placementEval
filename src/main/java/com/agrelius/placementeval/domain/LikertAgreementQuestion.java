@@ -3,6 +3,7 @@ package com.agrelius.placementeval.domain;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
 
 /**
  * 5-point Agree/Disagree Likert rubric question measuring engineering habits.

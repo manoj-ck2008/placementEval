@@ -1,10 +1,10 @@
 package com.agrelius.placementeval.ui.arena;
 
-import com.agrelius.placementeval.concurrency.AutosaveSnapshot;
+import com.agrelius.placementeval.threads.AutosaveSnapshot;
 import com.agrelius.placementeval.domain.AssessmentBlueprint;
 import com.agrelius.placementeval.domain.AssessmentQuestion;
 import com.agrelius.placementeval.domain.AttemptResponse;
-import com.agrelius.placementeval.domain.QuestionNavigationStack;
+import com.agrelius.placementeval.collections.QuestionNavigationStack;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;

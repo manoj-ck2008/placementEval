@@ -1,6 +1,6 @@
 package com.agrelius.placementeval;
 
-import com.agrelius.placementeval.persistence.DatabaseConfig;
+import com.agrelius.placementeval.db.DatabaseConfig;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;

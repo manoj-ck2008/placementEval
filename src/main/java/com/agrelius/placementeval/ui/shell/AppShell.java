@@ -3,7 +3,7 @@ package com.agrelius.placementeval.ui.shell;
 import com.agrelius.placementeval.auth.SessionContext;
 import com.agrelius.placementeval.domain.Attempt;
 import com.agrelius.placementeval.domain.UserProfile;
-import com.agrelius.placementeval.persistence.DatabaseConfig;
+import com.agrelius.placementeval.db.DatabaseConfig;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
 import com.agrelius.placementeval.service.AdminStudioService;
 import com.agrelius.placementeval.service.AssessmentExecutionService;

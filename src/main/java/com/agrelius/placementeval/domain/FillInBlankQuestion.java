@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.UUID;
+import com.agrelius.placementeval.exceptions.InvalidRubricWeightException;
+import com.agrelius.placementeval.interfaces.WeightedGradable;
 
 /**
  * Objective short-answer question graded via character-level StringNormalizer fuzzy matching.
