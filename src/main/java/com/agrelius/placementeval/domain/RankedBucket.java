@@ -2,6 +2,7 @@ package com.agrelius.placementeval.domain;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -20,18 +21,28 @@ public final class RankedBucket<T extends Comparable<T>> {
     }
 
     public static <T extends Comparable<T>> RankedBucket<T> natural() {
-        return new RankedBucket<>(Comparable::compareTo);
+        return new RankedBucket<>(new Comparator<T>() {
+            @Override
+            public int compare(T left, T right) {
+                return left.compareTo(right);
+            }
+        });
     }
 
     public static <T extends Comparable<T>> RankedBucket<T> descending() {
-        return new RankedBucket<>((left, right) -> right.compareTo(left));
+        return new RankedBucket<>(new Comparator<T>() {
+            @Override
+            public int compare(T left, T right) {
+                return right.compareTo(left);
+            }
+        });
     }
 
     public void add(T item) {
         items.add(Objects.requireNonNull(item, "RankedBucket item must not be null"));
     }
 
-    public void addAll(Collection<? extends T> additions) {
+    public void addAll(Collection<T> additions) {
         Objects.requireNonNull(additions, "additions must not be null");
         for (T item : additions) {
             add(item);
@@ -48,8 +59,8 @@ public final class RankedBucket<T extends Comparable<T>> {
 
     public List<T> sortedItems() {
         List<T> copy = new ArrayList<>(items);
-        copy.sort(comparator);
-        return List.copyOf(copy);
+        Collections.sort(copy, comparator);
+        return Collections.unmodifiableList(copy);
     }
 
     public Optional<T> top() {
@@ -65,6 +76,6 @@ public final class RankedBucket<T extends Comparable<T>> {
         }
         List<T> sorted = sortedItems();
         int count = Math.min(limit, sorted.size());
-        return List.copyOf(sorted.subList(0, count));
+        return Collections.unmodifiableList(new ArrayList<>(sorted.subList(0, count)));
     }
 }

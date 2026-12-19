@@ -49,6 +49,6 @@ public enum ReadinessBand implements CodedEnum {
     }
 
     public static ReadinessBand fromCode(String rawCode) {
-        return CodedEnum.fromCode(ReadinessBand.class, rawCode);
+        return (ReadinessBand) CodedEnum.lookup("ReadinessBand", values(), rawCode);
     }
 }

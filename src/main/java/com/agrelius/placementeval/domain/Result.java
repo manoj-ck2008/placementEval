@@ -2,12 +2,18 @@ package com.agrelius.placementeval.domain;
 
 import java.util.NoSuchElementException;
 import java.util.Objects;
-import java.util.function.Function;
 
 /**
  * Immutable sum type representing either a success value {@code T} or a typed failure {@code E}.
  */
 public final class Result<T, E> {
+
+    /**
+     * Simple generic transformation interface without wildcard bounds.
+     */
+    public interface ValueMapper<A, B> {
+        B apply(A input);
+    }
 
     private final T value;
     private final E error;
@@ -53,17 +59,17 @@ public final class Result<T, E> {
         return ok ? value : fallback;
     }
 
-    public <U> Result<U, E> map(Function<? super T, ? extends U> mapper) {
+    public <U> Result<U, E> map(ValueMapper<T, U> mapper) {
         Objects.requireNonNull(mapper, "mapper must not be null");
         return ok ? ok(mapper.apply(value)) : err(error);
     }
 
-    public <U> Result<U, E> flatMap(Function<? super T, Result<U, E>> mapper) {
+    public <U> Result<U, E> flatMap(ValueMapper<T, Result<U, E>> mapper) {
         Objects.requireNonNull(mapper, "mapper must not be null");
         return ok ? Objects.requireNonNull(mapper.apply(value), "flatMap returned null") : err(error);
     }
 
-    public <F> Result<T, F> mapError(Function<? super E, ? extends F> mapper) {
+    public <F> Result<T, F> mapError(ValueMapper<E, F> mapper) {
         Objects.requireNonNull(mapper, "mapper must not be null");
         return ok ? ok(value) : err(mapper.apply(error));
     }
@@ -73,9 +79,10 @@ public final class Result<T, E> {
         if (this == other) {
             return true;
         }
-        if (!(other instanceof Result<?, ?> that)) {
+        if (!(other instanceof Result<?, ?>)) {
             return false;
         }
+        Result<?, ?> that = (Result<?, ?>) other;
         return ok == that.ok && Objects.equals(value, that.value) && Objects.equals(error, that.error);
     }
 

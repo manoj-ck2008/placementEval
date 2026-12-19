@@ -3,6 +3,7 @@ package com.agrelius.placementeval.ui.scorecard;
 import com.agrelius.placementeval.domain.ReadinessBand;
 import com.agrelius.placementeval.domain.TraitAxis;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
+import com.agrelius.placementeval.scoring.ReviewEntry;
 import com.agrelius.placementeval.ui.components.FiveStatePane;
 import com.agrelius.placementeval.ui.components.MetricGaugeCard;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
@@ -106,10 +107,11 @@ public class ScorecardView extends StackPane {
         thresholdBadge.getStyleClass().add(report.passedBlueprintThreshold() ? "badge-emerald" : "badge-amber");
 
         int itemCount = report.reviewEntries().size();
-        long formatCount = report.reviewEntries().stream()
-                .map(entry -> entry.questionType())
-                .distinct()
-                .count();
+        java.util.Set<com.agrelius.placementeval.domain.QuestionType> distinctFormats = new java.util.HashSet<>();
+        for (ReviewEntry entry : report.reviewEntries()) {
+            distinctFormats.add(entry.questionType());
+        }
+        long formatCount = distinctFormats.size();
         String testSub = itemCount == 0
                 ? "Blueprint summary metrics reconstructed"
                 : String.format("%d evaluated question%s across %d format%s",

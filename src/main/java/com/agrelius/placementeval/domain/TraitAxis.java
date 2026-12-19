@@ -28,6 +28,6 @@ public enum TraitAxis implements CodedEnum {
     }
 
     public static TraitAxis fromCode(String rawCode) {
-        return CodedEnum.fromCode(TraitAxis.class, rawCode);
+        return (TraitAxis) CodedEnum.lookup("TraitAxis", values(), rawCode);
     }
 }

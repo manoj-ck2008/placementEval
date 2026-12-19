@@ -45,6 +45,6 @@ public enum MasteryStatus implements CodedEnum {
     }
 
     public static MasteryStatus fromCode(String rawCode) {
-        return CodedEnum.fromCode(MasteryStatus.class, rawCode);
+        return (MasteryStatus) CodedEnum.lookup("MasteryStatus", values(), rawCode);
     }
 }

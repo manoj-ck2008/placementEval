@@ -40,6 +40,6 @@ public enum QuestionType implements CodedEnum {
     }
 
     public static QuestionType fromCode(String rawCode) {
-        return CodedEnum.fromCode(QuestionType.class, rawCode);
+        return (QuestionType) CodedEnum.lookup("QuestionType", values(), rawCode);
     }
 }

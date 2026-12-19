@@ -14,19 +14,19 @@ public interface CodedEnum {
     String code();
 
     /**
-     * Resolves an enum constant by its canonical code (case-insensitive, trimmed).
+     * Resolves an enum constant from an explicit array of constants by canonical code.
      */
-    static <E extends Enum<E> & CodedEnum> E fromCode(Class<E> enumType, String rawCode) {
-        Objects.requireNonNull(enumType, "enumType must not be null");
+    static CodedEnum lookup(String typeName, CodedEnum[] constants, String rawCode) {
+        Objects.requireNonNull(constants, "constants must not be null");
         if (rawCode == null || rawCode.isBlank()) {
-            throw new IllegalArgumentException(enumType.getSimpleName() + " code must not be blank");
+            throw new IllegalArgumentException(typeName + " code must not be blank");
         }
         String normalized = rawCode.trim().toUpperCase(Locale.ROOT);
-        for (E constant : enumType.getEnumConstants()) {
+        for (CodedEnum constant : constants) {
             if (constant.code().equals(normalized)) {
                 return constant;
             }
         }
-        throw new IllegalArgumentException("Unknown " + enumType.getSimpleName() + " code: " + rawCode);
+        throw new IllegalArgumentException("Unknown " + typeName + " code: " + rawCode);
     }
 }

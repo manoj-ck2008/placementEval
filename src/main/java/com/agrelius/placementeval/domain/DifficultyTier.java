@@ -32,6 +32,6 @@ public enum DifficultyTier implements CodedEnum {
     }
 
     public static DifficultyTier fromCode(String rawCode) {
-        return CodedEnum.fromCode(DifficultyTier.class, rawCode);
+        return (DifficultyTier) CodedEnum.lookup("DifficultyTier", values(), rawCode);
     }
 }

@@ -90,7 +90,9 @@ class ObsidianCopperThemeTest {
             String d = path.getContent();
             assertNotNull(d);
             assertFalse(d.isBlank(), "Empty SVGPath data for " + id);
-            assertFalse(d.codePoints().anyMatch(cp -> cp > 0x2600), "Unexpected symbol/emoji in SVGPath for " + id);
+            for (int i = 0; i < d.length(); i++) {
+                assertTrue(d.charAt(i) <= 0x2600, "Unexpected symbol/emoji in SVGPath for " + id);
+            }
 
             Node iconNode = VectorIcons.icon(id, 18.0, ObsidianCopperTokens.COPPER_PRIMARY);
             assertNotNull(iconNode);

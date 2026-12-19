@@ -467,10 +467,13 @@ public class AdminStudioView extends StackPane {
         allArtifacts = adminService.listAllPortfolioArtifacts();
         portfolioTable.setItems(FXCollections.observableArrayList(allArtifacts));
         if (selectedId != null) {
-            PortfolioArtifact refreshed = allArtifacts.stream()
-                    .filter(a -> a.id().equals(selectedId))
-                    .findFirst()
-                    .orElse(null);
+            PortfolioArtifact refreshed = null;
+            for (PortfolioArtifact a : allArtifacts) {
+                if (a.id().equals(selectedId)) {
+                    refreshed = a;
+                    break;
+                }
+            }
             if (refreshed != null) {
                 portfolioTable.getSelectionModel().select(refreshed);
             } else {
@@ -857,10 +860,12 @@ public class AdminStudioView extends StackPane {
     }
 
     private void rebuildBlueprintQuestionCheckboxes() {
-        java.util.Set<UUID> prevSelected = bpQuestionChecks.stream()
-                .filter(CheckBox::isSelected)
-                .map(cb -> (UUID) cb.getUserData())
-                .collect(java.util.stream.Collectors.toSet());
+        java.util.Set<UUID> prevSelected = new java.util.HashSet<>();
+        for (CheckBox cb : bpQuestionChecks) {
+            if (cb.isSelected()) {
+                prevSelected.add((UUID) cb.getUserData());
+            }
+        }
         bpQuestionSelectorBox.getChildren().clear();
         bpQuestionChecks.clear();
         for (AssessmentQuestion q : allQuestions) {
@@ -899,10 +904,12 @@ public class AdminStudioView extends StackPane {
             if (!validateWeightSplit(t, p)) {
                 throw new IllegalArgumentException("Test and Portfolio weights must sum to 100%.");
             }
-            List<UUID> selectedIds = bpQuestionChecks.stream()
-                    .filter(CheckBox::isSelected)
-                    .map(cb -> (UUID) cb.getUserData())
-                    .toList();
+            List<UUID> selectedIds = new ArrayList<>();
+            for (CheckBox cb : bpQuestionChecks) {
+                if (cb.isSelected()) {
+                    selectedIds.add((UUID) cb.getUserData());
+                }
+            }
 
             AssessmentBlueprint bp = new AssessmentBlueprint(
                     id,
@@ -1096,7 +1103,12 @@ public class AdminStudioView extends StackPane {
             return;
         }
         editingRoleId = role.id();
-        allCompanies.stream().filter(c -> c.id().equals(role.companyId())).findFirst().ifPresent(roleCompanyBox::setValue);
+        for (Company c : allCompanies) {
+            if (c.id().equals(role.companyId())) {
+                roleCompanyBox.setValue(c);
+                break;
+            }
+        }
         roleTitleField.setText(role.roleTitle());
         roleMinPriField.setText(String.valueOf(role.minPri()));
         roleMinCgpaField.setText(String.valueOf(role.minCgpa()));
@@ -1105,11 +1117,13 @@ public class AdminStudioView extends StackPane {
         roleCtcField.setText(role.ctcBand());
         roleCoursesField.setText(role.recommendedCourses());
         for (TopicDomain d : TopicDomain.values()) {
-            double pct = role.topicCutoffs().stream()
-                    .filter(tc -> tc.topicDomain() == d)
-                    .mapToDouble(RoleTopicCutoff::minTopicPct)
-                    .findFirst()
-                    .orElse(0.0);
+            double pct = 0.0;
+            for (RoleTopicCutoff tc : role.topicCutoffs()) {
+                if (tc.topicDomain() == d) {
+                    pct = tc.minTopicPct();
+                    break;
+                }
+            }
             topicCutoffFields.get(d).setText(String.valueOf(pct));
         }
     }

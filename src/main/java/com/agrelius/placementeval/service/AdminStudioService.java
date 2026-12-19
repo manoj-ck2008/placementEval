@@ -15,7 +15,6 @@ import com.agrelius.placementeval.persistence.CohortTopicWeakness;
 import com.agrelius.placementeval.persistence.LeaderboardEntry;
 import com.agrelius.placementeval.persistence.PlacementRepository;
 import com.agrelius.placementeval.scoring.PortfolioEvaluator;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -216,7 +215,7 @@ public final class AdminStudioService {
     // Cohort Analytics
     public List<String> listDistinctBatches() {
         sessionContext.requireEvaluator();
-        java.util.LinkedHashSet<String> batches = new java.util.LinkedHashSet<>();
+        java.util.TreeSet<String> batches = new java.util.TreeSet<>();
         for (LeaderboardEntry entry : repository.findBatchLeaderboard(null)) {
             if (entry.batchCode() != null && !entry.batchCode().isBlank()) {
                 batches.add(entry.batchCode());
@@ -227,7 +226,7 @@ public final class AdminStudioService {
                 batches.add(w.batchCode());
             }
         }
-        return batches.stream().sorted().toList();
+        return java.util.Collections.unmodifiableList(new java.util.ArrayList<>(batches));
     }
 
     public List<CohortTopicWeakness> getCohortWeaknessHeatmap(String batchCode) {
@@ -240,7 +239,7 @@ public final class AdminStudioService {
         List<LeaderboardEntry> entries = repository.findBatchLeaderboard(batchCode);
         List<CohortTopicWeakness> heatmap = repository.findCohortTopicWeakness(batchCode);
 
-        EnumMap<ReadinessBand, Integer> bandCounts = new EnumMap<>(ReadinessBand.class);
+        Map<ReadinessBand, Integer> bandCounts = new java.util.HashMap<>();
         for (ReadinessBand band : ReadinessBand.values()) {
             bandCounts.put(band, 0);
         }
@@ -248,7 +247,9 @@ public final class AdminStudioService {
         double priSum = 0.0;
         for (LeaderboardEntry entry : entries) {
             priSum += entry.compositePri();
-            bandCounts.merge(entry.readinessBand(), 1, Integer::sum);
+            ReadinessBand band = entry.readinessBand();
+            Integer prev = bandCounts.get(band);
+            bandCounts.put(band, (prev != null ? prev : 0) + 1);
         }
         double avgPri = entries.isEmpty() ? 0.0 : PriSynchronizer.clampPercentage(priSum / entries.size());
         return new CohortAnalyticsSummary(batchCode, entries.size(), avgPri, bandCounts, heatmap);

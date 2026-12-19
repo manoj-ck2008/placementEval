@@ -30,6 +30,6 @@ public enum TopicDomain implements CodedEnum {
     }
 
     public static TopicDomain fromCode(String rawCode) {
-        return CodedEnum.fromCode(TopicDomain.class, rawCode);
+        return (TopicDomain) CodedEnum.lookup("TopicDomain", values(), rawCode);
     }
 }

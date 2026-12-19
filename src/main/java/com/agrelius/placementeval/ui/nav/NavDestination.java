@@ -1,7 +1,8 @@
 package com.agrelius.placementeval.ui.nav;
 
 import com.agrelius.placementeval.ui.theme.VectorIcons;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -66,15 +67,23 @@ public enum NavDestination {
     }
 
     public static List<NavDestination> forCandidate() {
-        return Arrays.stream(values())
-                .filter(NavDestination::supportsCandidate)
-                .toList();
+        List<NavDestination> list = new ArrayList<>();
+        for (NavDestination dest : values()) {
+            if (dest.supportsCandidate()) {
+                list.add(dest);
+            }
+        }
+        return Collections.unmodifiableList(list);
     }
 
     public static List<NavDestination> forEvaluator() {
-        return Arrays.stream(values())
-                .filter(NavDestination::supportsEvaluator)
-                .toList();
+        List<NavDestination> list = new ArrayList<>();
+        for (NavDestination dest : values()) {
+            if (dest.supportsEvaluator()) {
+                list.add(dest);
+            }
+        }
+        return Collections.unmodifiableList(list);
     }
 
     public static List<NavDestination> forMode(boolean evaluatorMode) {
@@ -85,8 +94,11 @@ public enum NavDestination {
         if (id == null) {
             return Optional.empty();
         }
-        return Arrays.stream(values())
-                .filter(dest -> dest.id.equalsIgnoreCase(id))
-                .findFirst();
+        for (NavDestination dest : values()) {
+            if (dest.id.equalsIgnoreCase(id)) {
+                return Optional.of(dest);
+            }
+        }
+        return Optional.empty();
     }
 }

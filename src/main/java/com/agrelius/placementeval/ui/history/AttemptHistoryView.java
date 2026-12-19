@@ -13,6 +13,7 @@ import com.agrelius.placementeval.io.ReportExporter;
 import com.agrelius.placementeval.persistence.CompanyRoleMatch;
 import com.agrelius.placementeval.persistence.LeaderboardEntry;
 import com.agrelius.placementeval.scoring.PlacementReadinessReport;
+import com.agrelius.placementeval.scoring.ReviewEntry;
 import com.agrelius.placementeval.service.AssessmentExecutionService;
 import com.agrelius.placementeval.service.CareerAndPortfolioService;
 import com.agrelius.placementeval.ui.components.MetricGaugeCard;
@@ -176,21 +177,23 @@ public final class AttemptHistoryView extends VBox {
         if (activeCandidate == null || selectedAttempt == null) {
             throw new IllegalStateException("Select an attempt before saving snapshot.");
         }
-        List<AttemptResponse> responses = executionService.reconstructReport(selectedAttempt.id())
-                .map(r -> r.reviewEntries().stream()
-                        .map(entry -> new AttemptResponse(
-                                java.util.UUID.randomUUID(),
-                                selectedAttempt.id(),
-                                entry.questionId(),
-                                null,
-                                entry.candidateAnswerDisplay(),
-                                entry.earnedWeight(),
-                                entry.maxWeight(),
-                                entry.timeSpentSeconds(),
-                                entry.flagged()
-                        ))
-                        .toList())
-                .orElse(List.of());
+        List<AttemptResponse> responses = new ArrayList<>();
+        PlacementReadinessReport reconstructed = executionService.reconstructReport(selectedAttempt.id()).orElse(null);
+        if (reconstructed != null) {
+            for (ReviewEntry entry : reconstructed.reviewEntries()) {
+                responses.add(new AttemptResponse(
+                        java.util.UUID.randomUUID(),
+                        selectedAttempt.id(),
+                        entry.questionId(),
+                        null,
+                        entry.candidateAnswerDisplay(),
+                        entry.earnedWeight(),
+                        entry.maxWeight(),
+                        entry.timeSpentSeconds(),
+                        entry.flagged()
+                ));
+            }
+        }
 
         AutosaveSnapshot snapshot = new AutosaveSnapshot(
                 selectedAttempt.id(),
@@ -456,9 +459,15 @@ public final class AttemptHistoryView extends VBox {
         CareerAndPortfolioService.CompanyEligibilityDashboard companies =
                 careerService.evaluateCompanyMatches(activeCandidate.id(), attempt.id());
         List<CompanyRoleMatch> companyMatches = new ArrayList<>();
-        companies.eligibleNow().stream().map(CareerAndPortfolioService.CompanyRecommendation::match).forEach(companyMatches::add);
-        companies.withinReach().stream().map(CareerAndPortfolioService.CompanyRecommendation::match).forEach(companyMatches::add);
-        companies.targetRoadmap().stream().map(CareerAndPortfolioService.CompanyRecommendation::match).forEach(companyMatches::add);
+        for (CareerAndPortfolioService.CompanyRecommendation rec : companies.eligibleNow()) {
+            companyMatches.add(rec.match());
+        }
+        for (CareerAndPortfolioService.CompanyRecommendation rec : companies.withinReach()) {
+            companyMatches.add(rec.match());
+        }
+        for (CareerAndPortfolioService.CompanyRecommendation rec : companies.targetRoadmap()) {
+            companyMatches.add(rec.match());
+        }
         List<LeaderboardEntry> leaderboard = new ArrayList<>(careerService.getBatchLeaderboard(activeCandidate.batchCode()));
         return new ReportExportBundle(activeCandidate, report, portfolio, companyMatches, leaderboard);
     }

@@ -29,6 +29,6 @@ public enum UserRole implements CodedEnum {
     }
 
     public static UserRole fromCode(String rawCode) {
-        return CodedEnum.fromCode(UserRole.class, rawCode);
+        return (UserRole) CodedEnum.lookup("UserRole", values(), rawCode);
     }
 }

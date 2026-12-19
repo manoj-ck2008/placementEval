@@ -29,6 +29,6 @@ public enum ProjectType implements CodedEnum {
     }
 
     public static ProjectType fromCode(String rawCode) {
-        return CodedEnum.fromCode(ProjectType.class, rawCode);
+        return (ProjectType) CodedEnum.lookup("ProjectType", values(), rawCode);
     }
 }

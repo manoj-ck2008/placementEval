@@ -51,6 +51,6 @@ public enum TimerUrgencyState implements CodedEnum {
     }
 
     public static TimerUrgencyState fromCode(String rawCode) {
-        return CodedEnum.fromCode(TimerUrgencyState.class, rawCode);
+        return (TimerUrgencyState) CodedEnum.lookup("TimerUrgencyState", values(), rawCode);
     }
 }
