@@ -72,7 +72,12 @@ public final class FontRegistry {
 
     public static Font display(double size, FontWeight weight) {
         loadAll();
-        return Font.font(ObsidianCopperTokens.FONT_DISPLAY, weight, size);
+        return switch (weight) {
+            case THIN, EXTRA_LIGHT, LIGHT -> Font.font("Fraunces 72pt Light NonWonky", size);
+            case NORMAL -> Font.font("Fraunces 72pt NonWonky", FontWeight.NORMAL, size);
+            case MEDIUM, SEMI_BOLD -> Font.font("Fraunces 72pt SemiBold NonWonky", size);
+            case BOLD, EXTRA_BOLD, BLACK -> Font.font("Fraunces 72pt NonWonky", FontWeight.BOLD, size);
+        };
     }
 
     public static Font ui(double size) {
@@ -81,7 +86,13 @@ public final class FontRegistry {
 
     public static Font ui(double size, FontWeight weight) {
         loadAll();
-        return Font.font(ObsidianCopperTokens.FONT_UI, weight, size);
+        return switch (weight) {
+            case THIN, EXTRA_LIGHT, LIGHT -> Font.font("Manrope Light", size);
+            case NORMAL -> Font.font(ObsidianCopperTokens.FONT_UI, FontWeight.NORMAL, size);
+            case MEDIUM -> Font.font("Manrope Medium", size);
+            case SEMI_BOLD -> Font.font("Manrope SemiBold", size);
+            case BOLD, EXTRA_BOLD, BLACK -> Font.font(ObsidianCopperTokens.FONT_UI, FontWeight.BOLD, size);
+        };
     }
 
     public static Font mono(double size) {

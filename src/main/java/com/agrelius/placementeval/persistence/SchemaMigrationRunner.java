@@ -27,7 +27,8 @@ public final class SchemaMigrationRunner {
 
     private static final List<MigrationSpec> MIGRATIONS = List.of(
             new MigrationSpec("V001", "Initial normalized schema and analytical views", "/db/migrations/V001__initial_schema.sql"),
-            new MigrationSpec("V002", "Seed catalog for users, questions, companies, and attempts", "/db/migrations/V002__seed_catalog.sql")
+            new MigrationSpec("V002", "Seed catalog for users, questions, companies, and attempts", "/db/migrations/V002__seed_catalog.sql"),
+            new MigrationSpec("V003", "Seed Object-Oriented Programming (26CS3PCOOP) syllabus assessment", "/db/migrations/V003__oop_syllabus_assessment.sql")
     );
 
     private static final String CREATE_MIGRATIONS_TABLE_SQL = """

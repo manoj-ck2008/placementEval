@@ -178,7 +178,8 @@ public class MainApp extends Application {
         details.setStyle("-fx-font-size: 14px; -fx-text-fill: " + ObsidianCopperTokens.TEXT_STONE + ";");
 
         Button offlineBtn = new Button("Launch in Offline H2 Mode");
-        offlineBtn.getStyleClass().add("copper-primary-btn");
+        offlineBtn.getStyleClass().add("copper-button");
+        offlineBtn.setDefaultButton(true);
         offlineBtn.setOnAction(e -> {
             CliArguments offlineArgs = new CliArguments(
                     cliArgs.mode(), true, cliArgs.seedDemo(), false, cliArgs.batchFilter());
@@ -191,7 +192,7 @@ public class MainApp extends Application {
         });
 
         Button retryBtn = new Button("Retry Connection");
-        retryBtn.getStyleClass().add("copper-ghost-btn");
+        retryBtn.getStyleClass().add("ghost-button");
         retryBtn.setOnAction(e -> {
             try {
                 launchWithRuntime(primaryStage, bootstrapRuntime(cliArgs));

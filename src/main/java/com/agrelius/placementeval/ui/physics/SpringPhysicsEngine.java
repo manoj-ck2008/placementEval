@@ -41,6 +41,7 @@ public final class SpringPhysicsEngine {
 
     private final List<SpringChannel> channels = new CopyOnWriteArrayList<>();
     private volatile boolean reducedMotion = false;
+    private volatile boolean autoStopWhenSettled = false;
     private volatile boolean running = false;
     private Runnable onFrameCallback;
     private AnimationTimer timer;
@@ -85,6 +86,10 @@ public final class SpringPhysicsEngine {
         }
     }
 
+    public void setAutoStopWhenSettled(boolean autoStopWhenSettled) {
+        this.autoStopWhenSettled = autoStopWhenSettled;
+    }
+
     public boolean isRunning() {
         return running;
     }
@@ -110,6 +115,9 @@ public final class SpringPhysicsEngine {
                     Runnable callback = onFrameCallback;
                     if (callback != null) {
                         callback.run();
+                    }
+                    if (autoStopWhenSettled && allSettled()) {
+                        stop();
                     }
                 }
             };

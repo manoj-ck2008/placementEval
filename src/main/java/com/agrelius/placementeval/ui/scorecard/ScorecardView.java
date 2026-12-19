@@ -32,6 +32,7 @@ import javafx.scene.text.FontWeight;
 public class ScorecardView extends StackPane {
 
     private final AmbientObsidianBackdrop backdrop;
+    private final RefractiveGlassPane heroGlass;
     private final FiveStatePane statePane = new FiveStatePane();
     private final Label priScoreLabel = new Label("0.0");
     private final Label readinessBandBadge = new Label("Pending");
@@ -52,7 +53,8 @@ public class ScorecardView extends StackPane {
 
     public ScorecardView(AmbientObsidianBackdrop backdrop) {
         this.backdrop = backdrop;
-        getStyleClass().add("obsidian-shell");
+        this.heroGlass = new RefractiveGlassPane(backdrop, ObsidianCopperTokens.RADIUS_SHELL);
+        this.heroGlass.setPadding(new Insets(22));
         getChildren().add(statePane);
         statePane.showEmpty(
                 VectorIcons.IconId.DASHBOARD,
@@ -73,8 +75,13 @@ public class ScorecardView extends StackPane {
 
     public void setReducedMotion(boolean reducedMotion) {
         statePane.setReducedMotion(reducedMotion);
+        heroGlass.setReducedMotion(reducedMotion);
         testPillarCard.setReducedMotion(reducedMotion);
         portfolioPillarCard.setReducedMotion(reducedMotion);
+    }
+
+    public void startVisuals() {
+        heroGlass.start();
     }
 
     public void render(PlacementReadinessReport report) {
@@ -98,11 +105,21 @@ public class ScorecardView extends StackPane {
         thresholdBadge.getStyleClass().removeAll("badge-emerald", "badge-amber");
         thresholdBadge.getStyleClass().add(report.passedBlueprintThreshold() ? "badge-emerald" : "badge-amber");
 
+        int itemCount = report.reviewEntries().size();
+        long formatCount = report.reviewEntries().stream()
+                .map(entry -> entry.questionType())
+                .distinct()
+                .count();
+        String testSub = itemCount == 0
+                ? "Blueprint summary metrics reconstructed"
+                : String.format("%d evaluated question%s across %d format%s",
+                        itemCount, itemCount == 1 ? "" : "s",
+                        formatCount, formatCount == 1 ? "" : "s");
         testPillarCard.setMetric(
                 report.testScorePct(),
                 100.0,
                 "%",
-                report.reviewEntries().size() + " evaluated questions across 7 formats",
+                testSub,
                 toneForScore(report.testScorePct())
         );
         portfolioPillarCard.setMetric(
@@ -129,6 +146,7 @@ public class ScorecardView extends StackPane {
 
     public void dispose() {
         statePane.dispose();
+        heroGlass.dispose();
         testPillarCard.dispose();
         portfolioPillarCard.dispose();
     }
@@ -138,9 +156,6 @@ public class ScorecardView extends StackPane {
         content.setPadding(new Insets(24));
 
         // Hero RefractiveGlassPane PRI Card
-        RefractiveGlassPane heroGlass = new RefractiveGlassPane(backdrop, ObsidianCopperTokens.RADIUS_SHELL);
-        heroGlass.setPadding(new Insets(22));
-
         Label heroKicker = new Label("PLACEMENT READINESS INDEX (PRI)");
         heroKicker.setFont(FontRegistry.mono(11.5, FontWeight.BOLD));
         heroKicker.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.COPPER_HIGHLIGHT));
@@ -214,26 +229,32 @@ public class ScorecardView extends StackPane {
         }
         for (TraitAxis axis : TraitAxis.values()) {
             Double score = profile.get(axis);
-            if (score == null) {
-                continue;
-            }
             Label nameLbl = new Label(axis.displayName());
-            nameLbl.setPrefWidth(180);
+            nameLbl.setPrefWidth(190);
+            nameLbl.setMinWidth(160);
             nameLbl.setFont(FontRegistry.ui(13.0, FontWeight.SEMI_BOLD));
-            nameLbl.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_IVORY));
+            nameLbl.setTextFill(ObsidianCopperTokens.color(
+                    score != null ? ObsidianCopperTokens.TEXT_IVORY : ObsidianCopperTokens.TEXT_STONE));
 
-            ProgressBar bar = new ProgressBar(Math.max(0.0, Math.min(1.0, score / 100.0)));
+            double pctRatio = score != null ? Math.max(0.0, Math.min(1.0, score / 100.0)) : 0.0;
+            ProgressBar bar = new ProgressBar(pctRatio);
             bar.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(bar, Priority.ALWAYS);
-            bar.getStyleClass().add(score >= 75.0
-                    ? ObsidianCopperTokens.TIMER_NORMAL_CLASS
-                    : (score >= 50.0 ? ObsidianCopperTokens.TIMER_WARNING_CLASS : ObsidianCopperTokens.TIMER_CRITICAL_CLASS));
+            if (score != null) {
+                bar.getStyleClass().add(score >= 75.0
+                        ? ObsidianCopperTokens.TIMER_NORMAL_CLASS
+                        : (score >= 50.0 ? ObsidianCopperTokens.TIMER_WARNING_CLASS : ObsidianCopperTokens.TIMER_CRITICAL_CLASS));
+            } else {
+                bar.setOpacity(0.35);
+            }
 
-            Label pctLbl = new Label(String.format("%.1f%%", score));
-            pctLbl.setPrefWidth(64);
+            Label pctLbl = new Label(score != null ? String.format("%.1f%%", score) : "Not Tested");
+            pctLbl.setMinWidth(74);
+            pctLbl.setPrefWidth(74);
             pctLbl.setAlignment(Pos.CENTER_RIGHT);
-            pctLbl.setFont(FontRegistry.mono(13.0, FontWeight.BOLD));
-            pctLbl.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.COPPER_HIGHLIGHT));
+            pctLbl.setFont(score != null ? FontRegistry.mono(13.0, FontWeight.BOLD) : FontRegistry.ui(11.5, FontWeight.NORMAL));
+            pctLbl.setTextFill(ObsidianCopperTokens.color(
+                    score != null ? ObsidianCopperTokens.COPPER_HIGHLIGHT : ObsidianCopperTokens.TEXT_STONE));
 
             HBox row = new HBox(12, nameLbl, bar, pctLbl);
             row.setAlignment(Pos.CENTER_LEFT);

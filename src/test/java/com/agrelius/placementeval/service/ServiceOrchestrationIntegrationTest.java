@@ -115,7 +115,7 @@ class ServiceOrchestrationIntegrationTest {
 
         // 3. Load Blueprint 2 questions and submit optimal responses through AssessmentExecutionService
         List<AssessmentBlueprint> blueprints = assessmentService.listPublishedBlueprints();
-        assertEquals(2, blueprints.size());
+        assertEquals(3, blueprints.size());
 
         List<AssessmentQuestion> questions = assessmentService.loadOrderedQuestions(BLUEPRINT_2_ID);
         assertEquals(14, questions.size());
@@ -188,6 +188,57 @@ class ServiceOrchestrationIntegrationTest {
         assertEquals(ReadinessBand.PLACEMENT_READY, report.readinessBand());
         assertFalse(report.strengths().isEmpty());
         assertFalse(report.weaknesses().isEmpty());
-        assertFalse(report.reviewEntries().isEmpty());
+        assertEquals(15, report.reviewEntries().size());
+        assertEquals(7, report.reviewEntries().stream().map(r -> r.questionType()).distinct().count());
+        assertTrue(report.traitProfile().size() >= 4);
+
+        UUID earlierAttemptId = UUID.fromString("90000000-0000-4000-8000-000000000012");
+        PlacementReadinessReport earlier = assessmentService.reconstructReport(earlierAttemptId).orElseThrow();
+        assertEquals(14, earlier.reviewEntries().size());
+        assertEquals(65.75, earlier.compositePri(), 0.01);
+    }
+
+    @Test
+    void oopSyllabusBlueprintExecutesAndGradesAcrossAllFiveUnits() throws Exception {
+        UUID oopBlueprintId = UUID.fromString("40000000-0000-4000-8000-000000000003");
+        AssessmentBlueprint blueprint = assessmentService.findBlueprint(oopBlueprintId).orElseThrow();
+        assertTrue(blueprint.title().contains("26CS3PCOOP"));
+
+        List<AssessmentQuestion> questions = assessmentService.loadOrderedQuestions(oopBlueprintId);
+        assertEquals(25, questions.size());
+        for (int unit = 1; unit <= 5; unit++) {
+            String prefix = "Unit " + unit + ":";
+            long count = questions.stream().filter(q -> q.techStack().startsWith(prefix)).count();
+            assertEquals(5, count, "Expected 5 questions for " + prefix);
+        }
+
+        UserProfile demoStudent = authService.signInDemoCandidate();
+        List<AttemptResponse> responses = new ArrayList<>();
+        for (AssessmentQuestion q : questions) {
+            if (q.acceptedAnswer() != null) {
+                responses.add(new AttemptResponse(
+                        UUID.randomUUID(), UUID.randomUUID(), q.id(),
+                        null, q.acceptedAnswer(), 0.0, 0.0, 20, false
+                ));
+            } else {
+                UUID optId = q.findOptimalOption().orElseThrow().id();
+                responses.add(new AttemptResponse(
+                        UUID.randomUUID(), UUID.randomUUID(), q.id(),
+                        optId, null, 0.0, 0.0, 20, false
+                ));
+            }
+        }
+
+        AssessmentExecutionService.SubmittedAttemptOutcome outcome = assessmentService.submitAttempt(
+                demoStudent.id(),
+                oopBlueprintId,
+                Instant.now().minusSeconds(600),
+                Instant.now(),
+                600,
+                false,
+                responses
+        );
+        assertEquals(100.0, outcome.report().testScorePct(), 0.01);
+        assertEquals(25, outcome.report().reviewEntries().size());
     }
 }

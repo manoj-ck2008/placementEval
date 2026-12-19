@@ -60,7 +60,6 @@ public class SolutionReviewView extends StackPane {
             }
         });
 
-        getStyleClass().add("obsidian-shell");
         getChildren().add(statePane);
         statePane.showEmpty(
                 VectorIcons.IconId.REVIEW,
@@ -78,6 +77,10 @@ public class SolutionReviewView extends StackPane {
     public void setReducedMotion(boolean reducedMotion) {
         statePane.setReducedMotion(reducedMotion);
         filterTabs.setReducedMotion(reducedMotion);
+    }
+
+    public void startVisuals() {
+        filterTabs.start();
     }
 
     public void render(PlacementReadinessReport report) {
@@ -196,10 +199,10 @@ public class SolutionReviewView extends StackPane {
 
         HBox topRow = new HBox(8, idxBadge, topicBadge, formatBadge);
         if (entry.flagged()) {
-            HBox flagPill = new HBox(4, VectorIcons.icon(VectorIcons.IconId.FLAG, 12.0, ObsidianCopperTokens.AMBER_WARN),
-                    new Label("Flagged"));
+            Label flagPill = new Label("Flagged",
+                    VectorIcons.icon(VectorIcons.IconId.FLAG, 12.0, ObsidianCopperTokens.AMBER_WARN));
+            flagPill.setGraphicTextGap(5.0);
             flagPill.getStyleClass().add("badge-amber");
-            flagPill.setAlignment(Pos.CENTER_LEFT);
             topRow.getChildren().add(flagPill);
         }
         Region spacer = new Region();

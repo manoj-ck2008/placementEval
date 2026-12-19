@@ -90,6 +90,7 @@ public class ToastBanner extends StackPane {
         card.getChildren().addAll(iconSlot, textBox, closeBtn);
         getChildren().add(card);
 
+        engine.setAutoStopWhenSettled(true);
         this.visibilityChannel = engine.createChannel(0.0, SpringPhysicsEngine.SPRING_BOUNCY, value -> {
             double clamped = Math.max(0.0, Math.min(1.0, value));
             setOpacity(clamped);
@@ -131,6 +132,8 @@ public class ToastBanner extends StackPane {
         if (engine.isReducedMotion()) {
             setVisible(false);
             setManaged(false);
+        } else {
+            engine.start();
         }
     }
 

@@ -63,6 +63,7 @@ public class MetricGaugeCard extends VBox {
         titleLabel.setText(title == null ? "" : title);
         titleLabel.setFont(FontRegistry.ui(12.5, FontWeight.SEMI_BOLD));
         titleLabel.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_STONE));
+        titleLabel.setWrapText(true);
 
         HBox header = new HBox(8);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -85,7 +86,8 @@ public class MetricGaugeCard extends VBox {
         trackPane.setPrefHeight(7.0);
         trackPane.setMinHeight(7.0);
         trackPane.setMaxHeight(7.0);
-        trackPane.setStyle("-fx-background-color: #1D1C24; -fx-background-radius: " + trackRadiusCss + ";");
+        trackPane.setStyle("-fx-background-color: #0D0D12; -fx-background-radius: " + trackRadiusCss
+                + "; -fx-border-color: rgba(244, 239, 230, 0.08); -fx-border-radius: " + trackRadiusCss + ";");
 
         fillBar.setPrefHeight(7.0);
         fillBar.setMinHeight(7.0);
@@ -96,19 +98,36 @@ public class MetricGaugeCard extends VBox {
 
         getChildren().addAll(header, valueLabel, trackPane, subtitleLabel);
 
+        engine.setAutoStopWhenSettled(true);
         this.fillChannel = engine.createChannel(0.0, SpringPhysicsEngine.SPRING_GENTLE, ratio -> updateFillWidth(ratio));
         trackPane.widthProperty().addListener((obs, oldV, newV) -> updateFillWidth(fillChannel.position()));
     }
 
     public void setMetric(double value, double maxValue, String unitSuffix, String subtitle, Tone tone) {
+        setMetric(value, maxValue, "%.1f", unitSuffix, subtitle, tone);
+    }
+
+    public void setIntegerMetric(int value, int maxValue, String unitSuffix, String subtitle, Tone tone) {
+        setMetric(value, maxValue, "%.0f", unitSuffix, subtitle, tone);
+    }
+
+    public void setMetric(
+            double value,
+            double maxValue,
+            String formatPattern,
+            String unitSuffix,
+            String subtitle,
+            Tone tone
+    ) {
         double safeMax = maxValue <= 0.0 ? 100.0 : maxValue;
         double safeVal = Double.isFinite(value) ? Math.max(0.0, value) : 0.0;
         double ratio = Math.max(0.0, Math.min(1.0, safeVal / safeMax));
+        String fmt = (formatPattern == null || formatPattern.isBlank()) ? "%.1f" : formatPattern;
 
         this.unitSuffix = unitSuffix == null ? "" : unitSuffix;
         this.currentTone = tone == null ? Tone.COPPER : tone;
 
-        valueLabel.setText(String.format("%.1f%s", safeVal, this.unitSuffix));
+        valueLabel.setText(String.format(fmt + "%s", safeVal, this.unitSuffix));
         valueLabel.setTextFill(ObsidianCopperTokens.color(this.currentTone.textHex()));
         subtitleLabel.setText(subtitle == null ? "" : subtitle);
 

@@ -105,7 +105,7 @@ public class AppShell extends StackPane {
         this.navRail = new GooeyNavRail(backdrop, sessionContext.isEvaluator());
         this.topBarGlass = new RefractiveGlassPane(backdrop, ObsidianCopperTokens.RADIUS_CARD);
 
-        this.dashboardView = new DashboardOverviewView(sessionContext, assessmentService, careerService);
+        this.dashboardView = new DashboardOverviewView(sessionContext, assessmentService, careerService, backdrop);
         this.arenaView = new AssessmentArenaView(
                 assessmentService,
                 () -> sessionContext.requireSignedIn().id(),
@@ -118,7 +118,7 @@ public class AppShell extends StackPane {
         this.portfolioHubView = new PortfolioHubView(careerService, backdrop);
         this.leaderboardView = new BatchLeaderboardView(careerService, backdrop);
         this.historyView = new AttemptHistoryView(assessmentService, careerService, backdrop);
-        this.adminStudioView = new AdminStudioView(sessionContext, adminService);
+        this.adminStudioView = new AdminStudioView(sessionContext, adminService, backdrop);
 
         buildLayout();
         wireViewCallbacks();
@@ -133,9 +133,13 @@ public class AppShell extends StackPane {
         boolean isPostgres = databaseMode == DatabaseConfig.AdapterMode.POSTGRES;
         dbModePill.setText(isPostgres ? "Supabase PostgreSQL" : "H2 Offline");
         dbModePill.getStyleClass().add(isPostgres ? "badge-emerald" : "badge-amber");
+        dbModePill.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
 
         userProfilePill.getStyleClass().add("badge-copper");
+        userProfilePill.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
 
+        reducedMotionBtn.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        signOutBtn.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         reducedMotionBtn.setOnAction(e -> setReducedMotion(!reducedMotion));
         signOutBtn.setOnAction(e -> triggerSignOut());
 
@@ -144,16 +148,16 @@ public class AppShell extends StackPane {
 
         HBox topBarContent = new HBox(12, routeTitleLabel, spacer, dbModePill, userProfilePill, reducedMotionBtn, signOutBtn);
         topBarContent.setAlignment(Pos.CENTER_LEFT);
-        topBarContent.setPadding(new Insets(10, 16, 10, 16));
+        topBarContent.setPadding(new Insets(9, 16, 9, 16));
         topBarGlass.setContent(topBarContent);
 
         VBox mainColumn = new VBox(14, topBarGlass, contentHost);
         VBox.setVgrow(contentHost, Priority.ALWAYS);
 
         BorderPane workspace = new BorderPane();
-        workspace.setPadding(new Insets(16));
+        workspace.setPadding(new Insets(14));
         workspace.setLeft(navRail);
-        BorderPane.setMargin(navRail, new Insets(0, 16, 0, 0));
+        BorderPane.setMargin(navRail, new Insets(0, 14, 0, 0));
         workspace.setCenter(mainColumn);
 
         getChildren().addAll(backdrop, workspace);
@@ -228,6 +232,10 @@ public class AppShell extends StackPane {
         if (destination == null) {
             return;
         }
+        if (this.currentDestination == NavDestination.ASSESSMENT_ARENA
+                && destination != NavDestination.ASSESSMENT_ARENA) {
+            arenaView.cancelActiveSessionIfAny();
+        }
         this.currentDestination = destination;
         routeTitleLabel.setText(destination.label());
 
@@ -281,25 +289,21 @@ public class AppShell extends StackPane {
                 yield historyView;
             }
             case ADMIN_STUDIO -> {
-                adminStudioView.refresh();
-                adminStudioView.selectTab(AdminStudioView.TAB_QUESTIONS);
+                adminStudioView.refresh(AdminStudioView.TAB_QUESTIONS);
                 yield adminStudioView;
             }
             case ADMIN_HEATMAP -> {
-                adminStudioView.refresh();
-                adminStudioView.tabStrip().selectTab(AdminStudioView.TAB_ANALYTICS);
-                adminStudioView.selectTab(AdminStudioView.TAB_ANALYTICS);
+                adminStudioView.refresh(AdminStudioView.TAB_ANALYTICS);
                 yield adminStudioView;
             }
             case ADMIN_VERIFICATION -> {
-                adminStudioView.refresh();
-                adminStudioView.tabStrip().selectTab(AdminStudioView.TAB_PORTFOLIO);
-                adminStudioView.selectTab(AdminStudioView.TAB_PORTFOLIO);
+                adminStudioView.refresh(AdminStudioView.TAB_PORTFOLIO);
                 yield adminStudioView;
             }
         };
 
         contentHost.showPopulated(targetView);
+        startDestinationVisuals(destination);
     }
 
     public void triggerSignOut() {
@@ -317,9 +321,16 @@ public class AppShell extends StackPane {
         navRail.setReducedMotion(reducedMotion);
         topBarGlass.setReducedMotion(reducedMotion);
         contentHost.setReducedMotion(reducedMotion);
+        reducedMotionBtn.setReducedMotion(reducedMotion);
+        signOutBtn.setReducedMotion(reducedMotion);
         dashboardView.setReducedMotion(reducedMotion);
+        arenaView.setReducedMotion(reducedMotion);
         scorecardView.setReducedMotion(reducedMotion);
         solutionReviewView.setReducedMotion(reducedMotion);
+        companyMatcherView.setReducedMotion(reducedMotion);
+        portfolioHubView.setReducedMotion(reducedMotion);
+        leaderboardView.setReducedMotion(reducedMotion);
+        historyView.setReducedMotion(reducedMotion);
         adminStudioView.setReducedMotion(reducedMotion);
     }
 
@@ -327,6 +338,26 @@ public class AppShell extends StackPane {
         backdrop.start();
         navRail.start();
         topBarGlass.start();
+        if (currentDestination != null) {
+            startDestinationVisuals(currentDestination);
+        }
+    }
+
+    private void startDestinationVisuals(NavDestination destination) {
+        if (reducedMotion || destination == null) {
+            return;
+        }
+        switch (destination) {
+            case DASHBOARD -> dashboardView.startVisuals();
+            case ASSESSMENT_ARENA -> arenaView.startVisuals();
+            case SCORECARD -> scorecardView.startVisuals();
+            case SOLUTION_REVIEW -> solutionReviewView.startVisuals();
+            case COMPANY_MATCHER -> companyMatcherView.startVisuals();
+            case PORTFOLIO_HUB -> portfolioHubView.startVisuals();
+            case LEADERBOARD -> leaderboardView.startVisuals();
+            case ATTEMPT_HISTORY -> historyView.startVisuals();
+            case ADMIN_STUDIO, ADMIN_HEATMAP, ADMIN_VERIFICATION -> adminStudioView.startVisuals();
+        }
     }
 
     public void dispose() {

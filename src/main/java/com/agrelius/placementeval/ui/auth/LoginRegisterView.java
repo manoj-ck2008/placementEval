@@ -169,12 +169,12 @@ public class LoginRegisterView extends StackPane {
         subtitle.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_STONE));
         subtitle.setWrapText(true);
 
-        VBox highlights = new VBox(12,
+        VBox highlights = new VBox(14,
                 featureLine(VectorIcons.IconId.TIMER, "Timed 7-Format Arena", "Weighted rubrics, negative marking, and live Emerald/Amber/Crimson countdown."),
                 featureLine(VectorIcons.IconId.PORTFOLIO, "Portfolio Proof-of-Work", "Repository and live demo verification synchronized with your composite PRI."),
                 featureLine(VectorIcons.IconId.COMPANIES, "Company Cutoff Matcher", "Eligible Now, Within Reach, and Target Roadmap gaps across 18 engineering roles.")
         );
-        highlights.setPadding(new Insets(8, 0, 0, 0));
+        highlights.setPadding(new Insets(10, 0, 0, 0));
 
         VBox hero = new VBox(18, kicker, headline, subtitle, highlights);
         hero.setAlignment(Pos.CENTER_LEFT);
@@ -184,19 +184,18 @@ public class LoginRegisterView extends StackPane {
 
     private HBox featureLine(VectorIcons.IconId iconId, String title, String detail) {
         StackPane badge = new StackPane(VectorIcons.icon(iconId, 18.0, ObsidianCopperTokens.COPPER_HIGHLIGHT));
-        badge.setMinSize(38, 38);
-        badge.setPrefSize(38, 38);
-        badge.setMaxSize(38, 38);
-        badge.setStyle("-fx-background-color: #15151B; -fx-background-radius: 10px; "
-                + "-fx-border-color: rgba(217, 138, 78, 0.32); -fx-border-radius: 10px;");
+        badge.setMinSize(32, 32);
+        badge.setPrefSize(32, 32);
+        badge.setMaxSize(32, 32);
+        badge.setStyle("-fx-background-color: rgba(217, 138, 78, 0.12); -fx-background-radius: 8px;");
 
         Label t = new Label(title);
         t.setFont(FontRegistry.ui(13.5, FontWeight.BOLD));
         t.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_IVORY));
 
         Label d = new Label(detail);
-        d.setFont(FontRegistry.ui(12.0, FontWeight.NORMAL));
-        d.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_STONE));
+        d.setFont(FontRegistry.ui(12.5, FontWeight.NORMAL));
+        d.setTextFill(ObsidianCopperTokens.color("#B6AEA2"));
         d.setWrapText(true);
 
         VBox copy = new VBox(2, t, d);
@@ -206,8 +205,10 @@ public class LoginRegisterView extends StackPane {
     }
 
     private VBox buildSignInForm() {
-        identifierField.setPromptText("Email or Roll Number (e.g. 22CSE001)");
+        identifierField.setPromptText("Email or Roll Number (e.g. CS2026-001)");
         loginPasswordField.setPromptText("Password");
+        identifierField.setOnAction(e -> loginPasswordField.requestFocus());
+        loginPasswordField.setOnAction(e -> attemptSignIn(identifierField.getText(), loginPasswordField.getText()));
 
         TactileCopperButton signInBtn = new TactileCopperButton("Sign In to Workspace", VectorIcons.IconId.LOCK);
         signInBtn.setMaxWidth(Double.MAX_VALUE);
@@ -243,12 +244,21 @@ public class LoginRegisterView extends StackPane {
 
     private VBox buildRegisterForm() {
         regEmailField.setPromptText("student@meridian.edu");
-        regRollField.setPromptText("22CSE104");
+        regRollField.setPromptText("CS2026-104");
         regNameField.setPromptText("Full Name");
-        regBatchField.setPromptText("CSE-2026");
+        regBatchField.setPromptText("CS-2026");
         regDeptField.setPromptText("CSE");
         regCgpaField.setPromptText("8.75");
         regPasswordField.setPromptText("Minimum 6 characters");
+        regPasswordField.setOnAction(e -> attemptRegister(
+                regEmailField.getText(),
+                regRollField.getText(),
+                regNameField.getText(),
+                regBatchField.getText(),
+                regDeptField.getText(),
+                regCgpaField.getText(),
+                regPasswordField.getText()
+        ));
 
         HBox row1 = new HBox(10, labeledField("Roll Number", regRollField), labeledField("Batch", regBatchField));
         HBox row2 = new HBox(10, labeledField("Department", regDeptField), labeledField("CGPA", regCgpaField));

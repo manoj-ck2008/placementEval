@@ -57,7 +57,6 @@ public final class CompanyMatcherView extends VBox {
         super(16);
         this.careerService = Objects.requireNonNull(careerService, "careerService must not be null");
         setPadding(new Insets(20));
-        getStyleClass().add("obsidian-shell");
 
         Label title = new Label("Company Cutoff Matcher");
         title.getStyleClass().add("display-title");
@@ -80,8 +79,8 @@ public final class CompanyMatcherView extends VBox {
 
         ScrollPane listScroll = new ScrollPane(roleListBox);
         listScroll.setFitToWidth(true);
-        listScroll.setPrefWidth(400);
-        listScroll.setMinWidth(330);
+        listScroll.setPrefWidth(360);
+        listScroll.setMinWidth(290);
 
         detailContentBox.setPadding(new Insets(18));
         ScrollPane detailScroll = new ScrollPane(detailContentBox);
@@ -148,6 +147,16 @@ public final class CompanyMatcherView extends VBox {
         return selectedRecommendation;
     }
 
+    public void startVisuals() {
+        bucketTabs.start();
+        detailGlassPane.start();
+    }
+
+    public void setReducedMotion(boolean reducedMotion) {
+        bucketTabs.setReducedMotion(reducedMotion);
+        detailGlassPane.setReducedMotion(reducedMotion);
+    }
+
     public void dispose() {
         bucketTabs.stop();
         detailGlassPane.dispose();
@@ -200,14 +209,14 @@ public final class CompanyMatcherView extends VBox {
         Label companyName = new Label(match.company().name());
         companyName.setFont(FontRegistry.ui(14.0, FontWeight.BOLD));
         companyName.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_IVORY));
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        companyName.setMinWidth(0);
+        companyName.setWrapText(true);
+        HBox.setHgrow(companyName, Priority.ALWAYS);
 
         Label statusBadge = new Label(formatBucketBadgeText(rec));
         statusBadge.setMinWidth(Region.USE_PREF_SIZE);
         statusBadge.getStyleClass().add(badgeClassForBucket(rec.bucket()));
-        topRow.getChildren().addAll(companyName, spacer, statusBadge);
+        topRow.getChildren().addAll(companyName, statusBadge);
 
         Label roleTitle = new Label(match.role().roleTitle() + "  (" + match.role().ctcBand() + ")");
         roleTitle.setWrapText(true);
@@ -224,6 +233,7 @@ public final class CompanyMatcherView extends VBox {
         metaLine.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_STONE));
 
         card.getChildren().addAll(topRow, roleTitle, metaLine);
+        card.setCursor(javafx.scene.Cursor.HAND);
         card.setOnMouseClicked(e -> {
             selectedRecommendation = rec;
             renderActiveBucket();
@@ -259,14 +269,19 @@ public final class CompanyMatcherView extends VBox {
         overview.setWrapText(true);
         overview.getStyleClass().add("ui-muted");
 
-        HBox metricsRow = new HBox(12,
-                buildStatPill("Candidate PRI", String.format(Locale.ROOT, "%.1f / %.1f", match.candidatePri(), match.role().minPri()),
-                        match.priGap() <= 0.0001),
-                buildStatPill("CGPA", String.format(Locale.ROOT, "%.2f / %.2f", match.candidateCgpa(), match.role().minCgpa()),
-                        match.cgpaGap() <= 0.0001),
-                buildStatPill("Preferred Artifact", match.role().preferredProjectType().displayName(),
-                        match.preferredProjectMatched())
-        );
+        VBox priStat = buildStatPill("Candidate PRI", String.format(Locale.ROOT, "%.1f / %.1f", match.candidatePri(), match.role().minPri()),
+                match.priGap() <= 0.0001);
+        VBox cgpaStat = buildStatPill("CGPA", String.format(Locale.ROOT, "%.2f / %.2f", match.candidateCgpa(), match.role().minCgpa()),
+                match.cgpaGap() <= 0.0001);
+        VBox pfStat = buildStatPill("Preferred Artifact", match.role().preferredProjectType().displayName(),
+                match.preferredProjectMatched());
+        for (VBox stat : List.of(priStat, cgpaStat, pfStat)) {
+            stat.setPrefWidth(0);
+            stat.setMinWidth(105);
+            stat.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(stat, Priority.ALWAYS);
+        }
+        HBox metricsRow = new HBox(10, priStat, cgpaStat, pfStat);
 
         Label topicSectionTitle = new Label("Per-Topic Cutoff Breakdown");
         topicSectionTitle.getStyleClass().add("section-heading");
@@ -314,13 +329,15 @@ public final class CompanyMatcherView extends VBox {
     private static VBox buildStatPill(String title, String value, boolean met) {
         VBox box = new VBox(4);
         box.getStyleClass().add("obsidian-card-elevated");
-        box.setPadding(new Insets(10, 14, 10, 14));
+        box.setPadding(new Insets(10, 12, 10, 12));
         Label lblTitle = new Label(title);
         lblTitle.getStyleClass().add("ui-muted");
+        lblTitle.setWrapText(true);
         Label lblValue = new Label(value);
         lblValue.setFont(FontRegistry.mono(13.0, FontWeight.BOLD));
         lblValue.setTextFill(ObsidianCopperTokens.color(
                 met ? ObsidianCopperTokens.EMERALD_SAFE : ObsidianCopperTokens.AMBER_WARN));
+        lblValue.setWrapText(true);
         box.getChildren().addAll(lblTitle, lblValue);
         return box;
     }
@@ -334,13 +351,14 @@ public final class CompanyMatcherView extends VBox {
         Label topicName = new Label(gap.topicDomain().displayName());
         topicName.setFont(FontRegistry.ui(13.0, FontWeight.SEMI_BOLD));
         topicName.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_IVORY));
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        topicName.setMinWidth(0);
+        topicName.setWrapText(true);
+        HBox.setHgrow(topicName, Priority.ALWAYS);
 
         Label scoreLbl = new Label(String.format(
                 Locale.ROOT, "%.1f%% / %.1f%%", gap.candidateAccuracyPct(), gap.minTopicPct()));
         scoreLbl.setFont(FontRegistry.mono(12.5, FontWeight.BOLD));
+        scoreLbl.setMinWidth(Region.USE_PREF_SIZE);
 
         Label deltaLbl = new Label(gap.met()
                 ? "CUTOFF MET"
@@ -349,7 +367,7 @@ public final class CompanyMatcherView extends VBox {
         deltaLbl.getStyleClass().add(gap.met() ? "badge-emerald"
                 : (gap.deficitPct() <= 15.0 ? "badge-amber" : "badge-crimson"));
 
-        row.getChildren().addAll(topicName, spacer, scoreLbl, deltaLbl);
+        row.getChildren().addAll(topicName, scoreLbl, deltaLbl);
         return row;
     }
 

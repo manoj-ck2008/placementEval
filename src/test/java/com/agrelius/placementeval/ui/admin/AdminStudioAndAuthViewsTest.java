@@ -236,7 +236,12 @@ class AdminStudioAndAuthViewsTest {
                 .orElseThrow();
         assertEquals(nextVerified, updatedArtifact.verifiedByEvaluator());
 
-        // 5. Delete cleanup
+        // 5. Batch filter & direct-tab refresh sync
+        assertTrue(adminService.listDistinctBatches().contains("CS-2026"));
+        adminView.refresh(AdminStudioView.TAB_ANALYTICS);
+        assertEquals(AdminStudioView.TAB_ANALYTICS, adminView.tabStrip().getSelectedTabId());
+
+        // 6. Delete cleanup
         assertTrue(adminView.deleteBlueprint(bpId));
         assertTrue(adminView.deleteQuestion(qId));
         assertTrue(adminView.deleteCompanyRole(roleId));

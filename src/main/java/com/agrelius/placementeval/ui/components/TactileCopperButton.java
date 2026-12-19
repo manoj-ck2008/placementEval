@@ -54,6 +54,7 @@ public class TactileCopperButton extends Button {
             setGraphicTextGap(8.0);
         }
 
+        engine.setAutoStopWhenSettled(true);
         this.scaleChannel = engine.createChannel(SCALE_REST, SpringPhysicsEngine.SPRING_SNAPPY, value -> {
             setScaleX(value);
             setScaleY(value);
@@ -63,12 +64,18 @@ public class TactileCopperButton extends Button {
             hovered = true;
             if (!pressedDown) {
                 scaleChannel.setTarget(SCALE_HOVER);
+                if (!engine.isReducedMotion()) {
+                    engine.start();
+                }
             }
         });
         addEventHandler(MouseEvent.MOUSE_EXITED, e -> {
             hovered = false;
             if (!pressedDown) {
                 scaleChannel.setTarget(SCALE_REST);
+                if (!engine.isReducedMotion()) {
+                    engine.start();
+                }
             }
         });
         addEventHandler(MouseEvent.MOUSE_PRESSED, e -> simulatePress());
@@ -91,11 +98,17 @@ public class TactileCopperButton extends Button {
     public void simulatePress() {
         pressedDown = true;
         scaleChannel.setTarget(SCALE_PRESS);
+        if (!engine.isReducedMotion()) {
+            engine.start();
+        }
     }
 
     public void simulateRelease() {
         pressedDown = false;
         scaleChannel.setTarget(hovered ? SCALE_HOVER : SCALE_REST);
+        if (!engine.isReducedMotion()) {
+            engine.start();
+        }
     }
 
     public void setReducedMotion(boolean reducedMotion) {

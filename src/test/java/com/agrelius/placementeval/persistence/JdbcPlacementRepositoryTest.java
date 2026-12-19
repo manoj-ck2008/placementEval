@@ -119,7 +119,7 @@ class JdbcPlacementRepositoryTest {
     @Test
     void questionCrudAndFiltersAcrossTypesTopicsAndOptions() throws Exception {
         List<AssessmentQuestion> seededAll = repository.findAllQuestions();
-        assertEquals(36, seededAll.size());
+        assertEquals(61, seededAll.size());
 
         List<AssessmentQuestion> mcqDsa = repository.findQuestions(QuestionType.MULTIPLE_CHOICE, TopicDomain.DSA, true);
         assertEquals(2, mcqDsa.size());
@@ -185,10 +185,14 @@ class JdbcPlacementRepositoryTest {
     @Test
     void blueprintCrudAndOrderedQuestionRetrieval() {
         List<AssessmentBlueprint> blueprints = repository.findAllBlueprints(true);
-        assertEquals(2, blueprints.size());
+        assertEquals(3, blueprints.size());
 
         List<AssessmentQuestion> bp1Questions = repository.findQuestionsForBlueprint(BLUEPRINT_1_ID);
         assertEquals(30, bp1Questions.size());
+
+        List<AssessmentQuestion> bp3Questions = repository.findQuestionsForBlueprint(
+                UUID.fromString("40000000-0000-4000-8000-000000000003"));
+        assertEquals(25, bp3Questions.size());
 
         UUID bpId = UUID.randomUUID();
         List<UUID> ordered = List.of(

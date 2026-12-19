@@ -181,6 +181,22 @@ public final class AdminStudioService {
     }
 
     // Cohort Analytics
+    public List<String> listDistinctBatches() {
+        sessionContext.requireEvaluator();
+        java.util.LinkedHashSet<String> batches = new java.util.LinkedHashSet<>();
+        for (LeaderboardEntry entry : repository.findBatchLeaderboard(null)) {
+            if (entry.batchCode() != null && !entry.batchCode().isBlank()) {
+                batches.add(entry.batchCode());
+            }
+        }
+        for (CohortTopicWeakness w : repository.findCohortTopicWeakness(null)) {
+            if (w.batchCode() != null && !w.batchCode().isBlank()) {
+                batches.add(w.batchCode());
+            }
+        }
+        return batches.stream().sorted().toList();
+    }
+
     public List<CohortTopicWeakness> getCohortWeaknessHeatmap(String batchCode) {
         sessionContext.requireEvaluator();
         return repository.findCohortTopicWeakness(batchCode);

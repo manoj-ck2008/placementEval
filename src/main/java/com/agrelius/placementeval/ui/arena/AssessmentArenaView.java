@@ -81,6 +81,8 @@ public class AssessmentArenaView extends StackPane {
 
     private FlowPane paletteGrid;
     private VBox questionHost;
+    private RefractiveGlassPane questionGlass;
+    private boolean reducedMotion = false;
     private TactileCopperButton backButton;
     private TactileCopperButton flagButton;
     private TactileCopperButton prevButton;
@@ -110,7 +112,6 @@ public class AssessmentArenaView extends StackPane {
                 : Path.of("exports", "active_attempt_snapshot.bin");
         this.countdownHeader = new DynamicCountdownHeader(backdrop);
 
-        getStyleClass().add("obsidian-shell");
         StackPane.setAlignment(toastBanner, Pos.BOTTOM_RIGHT);
         StackPane.setMargin(toastBanner, new Insets(0, 24, 24, 0));
         getChildren().addAll(statePane, toastBanner);
@@ -185,9 +186,43 @@ public class AssessmentArenaView extends StackPane {
         }
     }
 
+    public void startVisuals() {
+        countdownHeader.start();
+        if (questionGlass != null && !reducedMotion) {
+            questionGlass.start();
+        }
+    }
+
+    public void setReducedMotion(boolean reducedMotion) {
+        this.reducedMotion = reducedMotion;
+        statePane.setReducedMotion(reducedMotion);
+        toastBanner.setReducedMotion(reducedMotion);
+        countdownHeader.setReducedMotion(reducedMotion);
+        if (questionGlass != null) {
+            questionGlass.setReducedMotion(reducedMotion);
+        }
+    }
+
+    public boolean hasActiveAttempt() {
+        return sessionModel != null && !submitting;
+    }
+
+    public void cancelActiveSessionIfAny() {
+        stopBackgroundThreads();
+        countdownHeader.stop();
+        if (questionGlass != null) {
+            questionGlass.dispose();
+        }
+        sessionModel = null;
+    }
+
     public void dispose() {
         stopBackgroundThreads();
         countdownHeader.dispose();
+        if (questionGlass != null) {
+            questionGlass.dispose();
+            questionGlass = null;
+        }
         statePane.dispose();
         toastBanner.dispose();
     }
@@ -203,8 +238,31 @@ public class AssessmentArenaView extends StackPane {
         subtitle.getStyleClass().add("ui-muted");
 
         VBox listBox = new VBox(14);
+        boolean hasOopSyllabus = false;
         for (AssessmentBlueprint bp : blueprints) {
+            if (bp.title() != null && bp.title().contains("26CS3PCOOP")) {
+                hasOopSyllabus = true;
+            }
             listBox.getChildren().add(buildBlueprintCard(bp));
+        }
+        if (hasOopSyllabus) {
+            HBox syllabusBar = new HBox(12);
+            syllabusBar.getStyleClass().add("obsidian-elevated");
+            syllabusBar.setPadding(new Insets(12, 16, 12, 16));
+            syllabusBar.setAlignment(Pos.CENTER_LEFT);
+
+            Label tag = new Label("26CS3PCOOP");
+            tag.getStyleClass().add("badge-copper");
+            tag.setMinWidth(Region.USE_PREF_SIZE);
+
+            Label units = new Label("U1 Basics & Classes  |  U2 Inheritance & Interfaces  |  U3 Exceptions & Strings  |  U4 Threads, I/O & Enums  |  U5 Generics & Collections");
+            units.setFont(FontRegistry.mono(11.5, FontWeight.NORMAL));
+            units.setTextFill(ObsidianCopperTokens.color("#B6AEA2"));
+            units.setWrapText(true);
+            HBox.setHgrow(units, Priority.ALWAYS);
+
+            syllabusBar.getChildren().addAll(tag, units);
+            listBox.getChildren().add(syllabusBar);
         }
 
         ScrollPane scroll = new ScrollPane(listBox);
@@ -216,8 +274,9 @@ public class AssessmentArenaView extends StackPane {
     }
 
     private Node buildBlueprintCard(AssessmentBlueprint bp) {
+        boolean isOopFeatured = bp.title() != null && bp.title().contains("26CS3PCOOP");
         VBox card = new VBox(10);
-        card.getStyleClass().add("obsidian-card");
+        card.getStyleClass().add(isOopFeatured ? "obsidian-card-elevated" : "obsidian-card");
 
         Label title = new Label(bp.title());
         title.setFont(FontRegistry.display(18.0, FontWeight.BOLD));
@@ -293,24 +352,34 @@ public class AssessmentArenaView extends StackPane {
         ScrollPane questionScroll = new ScrollPane(questionHost);
         questionScroll.setFitToWidth(true);
 
-        RefractiveGlassPane questionGlass = new RefractiveGlassPane(backdrop, ObsidianCopperTokens.RADIUS_CARD);
+        if (questionGlass != null) {
+            questionGlass.dispose();
+        }
+        questionGlass = new RefractiveGlassPane(backdrop, ObsidianCopperTokens.RADIUS_CARD);
+        questionGlass.setReducedMotion(reducedMotion);
         questionGlass.setContent(questionScroll);
         workspace.setCenter(questionGlass);
+        startVisuals();
 
         // Bottom Navigation & Submit Bar
         backButton = new TactileCopperButton("Back (Stack)", VectorIcons.IconId.BACK, TactileCopperButton.Variant.GHOST);
+        backButton.setMinWidth(Region.USE_PREF_SIZE);
         backButton.setOnAction(e -> handleBackStack());
 
         flagButton = new TactileCopperButton("Flag", VectorIcons.IconId.FLAG, TactileCopperButton.Variant.SECONDARY_GLASS);
+        flagButton.setMinWidth(Region.USE_PREF_SIZE);
         flagButton.setOnAction(e -> handleToggleFlag());
 
         prevButton = new TactileCopperButton("Previous", VectorIcons.IconId.BACK, TactileCopperButton.Variant.SECONDARY_GLASS);
+        prevButton.setMinWidth(Region.USE_PREF_SIZE);
         prevButton.setOnAction(e -> navigateTo(sessionModel.currentIndex() - 1));
 
         nextButton = new TactileCopperButton("Next", VectorIcons.IconId.FORWARD, TactileCopperButton.Variant.SECONDARY_GLASS);
+        nextButton.setMinWidth(Region.USE_PREF_SIZE);
         nextButton.setOnAction(e -> navigateTo(sessionModel.currentIndex() + 1));
 
         TactileCopperButton submitButton = new TactileCopperButton("Submit Assessment", VectorIcons.IconId.CHECK);
+        submitButton.setMinWidth(Region.USE_PREF_SIZE);
         submitButton.setOnAction(e -> submitActiveAttempt(false));
 
         Region footerSpacer = new Region();
@@ -376,7 +445,13 @@ public class AssessmentArenaView extends StackPane {
             HBox likertBar = new HBox(10);
             likertBar.setAlignment(Pos.CENTER_LEFT);
             for (QuestionOption opt : q.options()) {
-                likertBar.getChildren().add(buildOptionCard(q, opt, true));
+                Node card = buildOptionCard(q, opt, true);
+                if (card instanceof VBox vCard) {
+                    vCard.setPrefWidth(0);
+                    vCard.setMaxWidth(Double.MAX_VALUE);
+                }
+                HBox.setHgrow(card, Priority.ALWAYS);
+                likertBar.getChildren().add(card);
             }
             return likertBar;
         }
@@ -386,6 +461,10 @@ public class AssessmentArenaView extends StackPane {
             tfRow.setAlignment(Pos.CENTER_LEFT);
             for (QuestionOption opt : q.options()) {
                 Node card = buildOptionCard(q, opt, false);
+                if (card instanceof VBox vCard) {
+                    vCard.setPrefWidth(0);
+                    vCard.setMaxWidth(Double.MAX_VALUE);
+                }
                 HBox.setHgrow(card, Priority.ALWAYS);
                 tfRow.getChildren().add(card);
             }
@@ -426,6 +505,8 @@ public class AssessmentArenaView extends StackPane {
 
         if (compact) {
             card.setAlignment(Pos.CENTER);
+            textLbl.setAlignment(Pos.CENTER);
+            textLbl.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
             card.getChildren().addAll(labelBadge, textLbl);
         } else {
             HBox row = new HBox(12, labelBadge, textLbl);
@@ -434,6 +515,16 @@ public class AssessmentArenaView extends StackPane {
             card.getChildren().add(row);
         }
 
+        card.setOnMouseEntered(e -> {
+            if (!isSelected) {
+                card.setStyle(optionCardHoverStyle(radiusCss));
+            }
+        });
+        card.setOnMouseExited(e -> {
+            if (!isSelected) {
+                card.setStyle(optionCardStyle(false, radiusCss));
+            }
+        });
         card.setOnMouseClicked(e -> {
             sessionModel.recordOptionSelection(question.id(), option.id());
             onAnswerUpdated();
@@ -630,18 +721,29 @@ public class AssessmentArenaView extends StackPane {
 
     private static String optionCardStyle(boolean selected, String radiusCss) {
         if (selected) {
-            return "-fx-background-color: rgba(217, 138, 78, 0.16);"
+            return "-fx-background-color: rgba(217, 138, 78, 0.18);"
                     + "-fx-border-color: #D98A4E;"
                     + "-fx-border-width: 1.5px;"
                     + "-fx-background-radius: " + radiusCss + ";"
                     + "-fx-border-radius: " + radiusCss + ";"
+                    + "-fx-effect: dropshadow(gaussian, rgba(217, 138, 78, 0.18), 10, 0.08, 0, 2);"
                     + "-fx-cursor: hand;";
         }
         return "-fx-background-color: #15151B;"
-                + "-fx-border-color: rgba(168, 160, 149, 0.18);"
+                + "-fx-border-color: rgba(244, 239, 230, 0.14);"
                 + "-fx-border-width: 1px;"
                 + "-fx-background-radius: " + radiusCss + ";"
                 + "-fx-border-radius: " + radiusCss + ";"
+                + "-fx-cursor: hand;";
+    }
+
+    private static String optionCardHoverStyle(String radiusCss) {
+        return "-fx-background-color: #1D1C24;"
+                + "-fx-border-color: rgba(217, 138, 78, 0.45);"
+                + "-fx-border-width: 1px;"
+                + "-fx-background-radius: " + radiusCss + ";"
+                + "-fx-border-radius: " + radiusCss + ";"
+                + "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.40), 10, 0.08, 0, 3);"
                 + "-fx-cursor: hand;";
     }
 

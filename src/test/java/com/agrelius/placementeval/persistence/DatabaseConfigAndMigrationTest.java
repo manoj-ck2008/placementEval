@@ -141,7 +141,7 @@ class DatabaseConfigAndMigrationTest {
         try (JdbcConnectionPool pool = new JdbcConnectionPool(config)) {
             SchemaMigrationRunner runner = new SchemaMigrationRunner(pool);
             int firstRunCount = runner.migrate();
-            assertEquals(2, firstRunCount);
+            assertEquals(3, firstRunCount);
 
             int secondRunCount = runner.migrate();
             assertEquals(0, secondRunCount);
@@ -155,8 +155,9 @@ class DatabaseConfigAndMigrationTest {
 
                 try (Statement st = conn.createStatement()) {
                     assertEquals(12, queryInt(st, "SELECT COUNT(*) FROM users"));
-                    assertEquals(36, queryInt(st, "SELECT COUNT(*) FROM questions"));
-                    assertEquals(2, queryInt(st, "SELECT COUNT(*) FROM schema_migrations"));
+                    assertEquals(61, queryInt(st, "SELECT COUNT(*) FROM questions"));
+                    assertEquals(3, queryInt(st, "SELECT COUNT(*) FROM schema_migrations"));
+                    assertEquals(3, queryInt(st, "SELECT COUNT(*) FROM assessment_blueprints"));
                 }
             } finally {
                 pool.release(conn);

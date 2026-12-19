@@ -6,12 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.agrelius.placementeval.ui.FxToolkitSupport;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import javafx.scene.Node;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import org.junit.jupiter.api.Test;
 
 class ObsidianCopperThemeTest {
@@ -69,6 +72,14 @@ class ObsidianCopperThemeTest {
         assertNotNull(FontRegistry.display(22.0));
         assertNotNull(FontRegistry.ui(14.0));
         assertNotNull(FontRegistry.mono(13.0));
+
+        FxToolkitSupport.ensureStarted();
+        Font displayBold = FontRegistry.display(26.0, FontWeight.BOLD);
+        Font displaySemiBold = FontRegistry.display(18.0, FontWeight.SEMI_BOLD);
+        Font uiSemiBold = FontRegistry.ui(13.0, FontWeight.SEMI_BOLD);
+        assertTrue(displayBold.getFamily().contains("Fraunces"), "Expected Fraunces family, got: " + displayBold.getFamily());
+        assertTrue(displaySemiBold.getFamily().contains("Fraunces"), "Expected Fraunces family, got: " + displaySemiBold.getFamily());
+        assertEquals("Manrope SemiBold", uiSemiBold.getFamily());
     }
 
     @Test
@@ -105,6 +116,8 @@ class ObsidianCopperThemeTest {
             assertNotNull(in, "obsidian-copper.css resource missing");
             String css = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             assertFalse(css.contains("\u2014"), "CSS must not contain em-dashes");
+            assertFalse(css.contains("linear-gradient"), "CSS must not contain linear-gradient");
+            assertFalse(css.contains("radial-gradient"), "CSS must not contain radial-gradient");
             assertTrue(css.contains(".timer-normal"));
             assertTrue(css.contains(".timer-warning"));
             assertTrue(css.contains(".timer-critical"));
@@ -113,6 +126,8 @@ class ObsidianCopperThemeTest {
             assertTrue(css.contains(".scroll-pane"));
             assertTrue(css.contains(".text-field"));
             assertTrue(css.contains(".copper-button"));
+            assertTrue(css.contains("Fraunces 72pt NonWonky"));
+            assertTrue(css.contains(".compact-field"));
             assertTrue(css.contains("#070709"));
             assertTrue(css.contains("#D98A4E"));
             assertTrue(css.contains("#F4EFE6"));

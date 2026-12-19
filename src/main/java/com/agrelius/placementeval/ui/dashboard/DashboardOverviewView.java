@@ -11,6 +11,7 @@ import com.agrelius.placementeval.ui.components.FiveStatePane;
 import com.agrelius.placementeval.ui.components.MetricGaugeCard;
 import com.agrelius.placementeval.ui.components.TactileCopperButton;
 import com.agrelius.placementeval.ui.nav.NavDestination;
+import com.agrelius.placementeval.ui.shader.AmbientObsidianBackdrop;
 import com.agrelius.placementeval.ui.shader.RefractiveGlassPane;
 import com.agrelius.placementeval.ui.theme.FontRegistry;
 import com.agrelius.placementeval.ui.theme.ObsidianCopperTokens;
@@ -44,12 +45,16 @@ public class DashboardOverviewView extends VBox {
     private final SessionContext sessionContext;
     private final AssessmentExecutionService assessmentService;
     private final CareerAndPortfolioService careerService;
+    private final AmbientObsidianBackdrop backdrop;
     private final FiveStatePane statePane = new FiveStatePane();
 
     private Runnable onLaunchAssessment;
     private Consumer<NavDestination> onNavigate;
     private Consumer<UUID> onOpenReview;
 
+    private RefractiveGlassPane heroGlass;
+    private final java.util.List<MetricGaugeCard> activeMetricCards = new java.util.ArrayList<>();
+    private boolean reducedMotion = false;
     private double latestCompositePri = 0.0;
     private String latestReadinessBandLabel = "Needs Assessment";
 
@@ -58,9 +63,19 @@ public class DashboardOverviewView extends VBox {
             AssessmentExecutionService assessmentService,
             CareerAndPortfolioService careerService
     ) {
+        this(sessionContext, assessmentService, careerService, null);
+    }
+
+    public DashboardOverviewView(
+            SessionContext sessionContext,
+            AssessmentExecutionService assessmentService,
+            CareerAndPortfolioService careerService,
+            AmbientObsidianBackdrop backdrop
+    ) {
         this.sessionContext = Objects.requireNonNull(sessionContext, "sessionContext must not be null");
         this.assessmentService = Objects.requireNonNull(assessmentService, "assessmentService must not be null");
         this.careerService = Objects.requireNonNull(careerService, "careerService must not be null");
+        this.backdrop = backdrop;
 
         setFillWidth(true);
         VBox.setVgrow(statePane, Priority.ALWAYS);
@@ -92,10 +107,24 @@ public class DashboardOverviewView extends VBox {
     }
 
     public void setReducedMotion(boolean reducedMotion) {
+        this.reducedMotion = reducedMotion;
         statePane.setReducedMotion(reducedMotion);
+        if (heroGlass != null) {
+            heroGlass.setReducedMotion(reducedMotion);
+        }
+        for (MetricGaugeCard card : activeMetricCards) {
+            card.setReducedMotion(reducedMotion);
+        }
+    }
+
+    public void startVisuals() {
+        if (heroGlass != null && !reducedMotion) {
+            heroGlass.start();
+        }
     }
 
     public void refresh() {
+        disposeHeroAndCards();
         statePane.showLoading("Synchronizing Candidate Readiness", 4);
         try {
             UserProfile user = sessionContext.requireSignedIn();
@@ -111,13 +140,26 @@ public class DashboardOverviewView extends VBox {
                     : ReadinessBand.fromPri(latestCompositePri).displayName();
 
             statePane.showPopulated(buildPopulatedContent(user, latest, history.size(), portfolio, companies));
+            startVisuals();
         } catch (Exception ex) {
             statePane.showError("Unable to Load Readiness Hub", ex.getMessage(), this::refresh);
         }
     }
 
     public void dispose() {
+        disposeHeroAndCards();
         statePane.dispose();
+    }
+
+    private void disposeHeroAndCards() {
+        if (heroGlass != null) {
+            heroGlass.dispose();
+            heroGlass = null;
+        }
+        for (MetricGaugeCard card : activeMetricCards) {
+            card.dispose();
+        }
+        activeMetricCards.clear();
     }
 
     private ScrollPane buildPopulatedContent(
@@ -131,8 +173,8 @@ public class DashboardOverviewView extends VBox {
         root.setPadding(new Insets(8, 8, 24, 8));
 
         // Hero Greeting & Launch Card inside RefractiveGlassPane
-        RefractiveGlassPane heroGlass = new RefractiveGlassPane(null, ObsidianCopperTokens.RADIUS_SHELL);
-        heroGlass.setReducedMotion(true);
+        heroGlass = new RefractiveGlassPane(backdrop, ObsidianCopperTokens.RADIUS_SHELL);
+        heroGlass.setReducedMotion(reducedMotion);
 
         Label kicker = new Label("CANDIDATE READINESS HUB  |  " + user.rollNumber() + "  |  " + user.batchCode());
         kicker.setFont(FontRegistry.mono(11.0, FontWeight.BOLD));
@@ -183,9 +225,9 @@ public class DashboardOverviewView extends VBox {
         heroContent.setPadding(new Insets(22));
         heroGlass.setContent(heroContent);
 
-        // 4 KPI Metric Cards
+        // 4 KPI Metric Cards (equal width sharing so titles never truncate at 1140x740)
         MetricGaugeCard priCard = new MetricGaugeCard("Composite PRI", VectorIcons.IconId.DASHBOARD);
-        priCard.setMetric(latestCompositePri, 100.0, "%", latestReadinessBandLabel, MetricGaugeCard.Tone.COPPER);
+        priCard.setMetric(latestCompositePri, 100.0, "", latestReadinessBandLabel, MetricGaugeCard.Tone.COPPER);
 
         double testPct = latest != null ? latest.testScorePct() : 0.0;
         MetricGaugeCard testCard = new MetricGaugeCard("Weighted Test Score", VectorIcons.IconId.TIMER);
@@ -194,24 +236,33 @@ public class DashboardOverviewView extends VBox {
 
         MetricGaugeCard portfolioCard = new MetricGaugeCard("Portfolio Proof Score", VectorIcons.IconId.PORTFOLIO);
         portfolioCard.setMetric(portfolio.portfolioScorePct(), 100.0, "%",
-                portfolio.verifiedProjects() + " of " + portfolio.totalProjects() + " verified",
+                "Live: " + portfolio.verifiedProjects() + " of " + portfolio.totalProjects() + " verified",
                 portfolio.portfolioScorePct() >= 70.0 ? MetricGaugeCard.Tone.EMERALD : MetricGaugeCard.Tone.COPPER);
 
         int eligibleCount = companies.eligibleNow().size();
         int totalRoles = eligibleCount + companies.withinReach().size() + companies.targetRoadmap().size();
         MetricGaugeCard roleCard = new MetricGaugeCard("Eligible Company Roles", VectorIcons.IconId.COMPANIES);
-        roleCard.setMetric(eligibleCount, Math.max(1, totalRoles), "",
+        roleCard.setIntegerMetric(eligibleCount, Math.max(1, totalRoles), "",
                 companies.withinReach().size() + " additional roles within reach",
                 eligibleCount > 0 ? MetricGaugeCard.Tone.EMERALD : MetricGaugeCard.Tone.AMBER);
 
         HBox kpiRow = new HBox(14, priCard, testCard, portfolioCard, roleCard);
         for (var node : kpiRow.getChildren()) {
+            if (node instanceof MetricGaugeCard card) {
+                card.setPrefWidth(0);
+                card.setMinWidth(155);
+                card.setMaxWidth(Double.MAX_VALUE);
+                card.setReducedMotion(reducedMotion);
+                activeMetricCards.add(card);
+            }
             HBox.setHgrow(node, Priority.ALWAYS);
         }
 
         // Bottom 2-column summary: Top Eligible Companies & Portfolio Highlights
         VBox companiesBox = buildCompanySummaryCard(companies);
         VBox portfolioBox = buildPortfolioSummaryCard(portfolio);
+        companiesBox.setPrefWidth(0);
+        portfolioBox.setPrefWidth(0);
         HBox.setHgrow(companiesBox, Priority.ALWAYS);
         HBox.setHgrow(portfolioBox, Priority.ALWAYS);
         HBox lowerRow = new HBox(16, companiesBox, portfolioBox);
@@ -248,17 +299,22 @@ public class DashboardOverviewView extends VBox {
                 Label name = new Label(rec.match().company().name() + " - " + rec.match().role().roleTitle());
                 name.setFont(FontRegistry.ui(13.0, FontWeight.BOLD));
                 name.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_IVORY));
+                name.setMinWidth(0);
+                name.setWrapText(true);
+                HBox.setHgrow(name, Priority.ALWAYS);
 
                 Label status = new Label(rec.bucket() == CareerAndPortfolioService.MatchBucket.ELIGIBLE_NOW
                         ? "Eligible Now"
                         : String.format("Delta %.1f%%", rec.match().maxOverallDeficitPct()));
                 status.getStyleClass().add(rec.bucket() == CareerAndPortfolioService.MatchBucket.ELIGIBLE_NOW
                         ? "badge-emerald" : "badge-amber");
+                status.setMinWidth(Region.USE_PREF_SIZE);
 
                 HBox row = new HBox(10, name, spacer(), status);
                 row.setAlignment(Pos.CENTER_LEFT);
-                row.setPadding(new Insets(8, 10, 8, 10));
-                row.setStyle("-fx-background-color: #1D1C24; -fx-background-radius: 10px;");
+                row.setPadding(new Insets(9, 12, 9, 12));
+                row.setStyle("-fx-background-color: #1D1C24; -fx-background-radius: 10px; "
+                        + "-fx-border-color: rgba(244, 239, 230, 0.08); -fx-border-radius: 10px;");
                 list.getChildren().add(row);
             }
         }
@@ -290,6 +346,7 @@ public class DashboardOverviewView extends VBox {
                 portfolio.uniqueTechStacks().size()));
         stats.setFont(FontRegistry.mono(12.0, FontWeight.NORMAL));
         stats.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.COPPER_HIGHLIGHT));
+        stats.setWrapText(true);
 
         String stackLine = portfolio.uniqueTechStacks().isEmpty()
                 ? "No tech stack tags recorded yet."

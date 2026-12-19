@@ -50,7 +50,9 @@ public final class BatchLeaderboardView extends VBox {
 
     private UUID activeUserId;
     private List<LeaderboardEntry> displayedEntries = List.of();
+    private final List<RefractiveGlassPane> podiumGlassPanes = new ArrayList<>();
     private boolean updatingFilterItems = false;
+    private boolean reducedMotion = false;
 
     public BatchLeaderboardView(CareerAndPortfolioService careerService) {
         this(careerService, null);
@@ -61,7 +63,6 @@ public final class BatchLeaderboardView extends VBox {
         this.careerService = Objects.requireNonNull(careerService, "careerService must not be null");
         this.backdrop = backdrop;
         setPadding(new Insets(20));
-        getStyleClass().add("obsidian-shell");
 
         Label title = new Label("Batch Placement Leaderboard");
         title.getStyleClass().add("display-title");
@@ -131,11 +132,35 @@ public final class BatchLeaderboardView extends VBox {
         return List.copyOf(displayedEntries);
     }
 
+    public void startVisuals() {
+        if (!reducedMotion) {
+            for (RefractiveGlassPane glass : podiumGlassPanes) {
+                glass.start();
+            }
+        }
+    }
+
+    public void setReducedMotion(boolean reducedMotion) {
+        this.reducedMotion = reducedMotion;
+        refreshButton.setReducedMotion(reducedMotion);
+        for (RefractiveGlassPane glass : podiumGlassPanes) {
+            glass.setReducedMotion(reducedMotion);
+        }
+    }
+
     public void dispose() {
         refreshButton.dispose();
+        for (RefractiveGlassPane glass : podiumGlassPanes) {
+            glass.dispose();
+        }
+        podiumGlassPanes.clear();
     }
 
     private void renderPodium(List<LeaderboardEntry> entries) {
+        for (RefractiveGlassPane glass : podiumGlassPanes) {
+            glass.dispose();
+        }
+        podiumGlassPanes.clear();
         podiumRow.getChildren().clear();
         int topCount = Math.min(3, entries.size());
         String[] accentColors = {
@@ -174,10 +199,13 @@ public final class BatchLeaderboardView extends VBox {
             cardContent.getChildren().addAll(rankLbl, nameLbl, rollLbl, priLbl, proofLbl);
 
             RefractiveGlassPane glass = new RefractiveGlassPane(backdrop, ObsidianCopperTokens.RADIUS_CARD);
+            glass.setReducedMotion(reducedMotion);
             glass.setContent(cardContent);
             HBox.setHgrow(glass, Priority.ALWAYS);
+            podiumGlassPanes.add(glass);
             podiumRow.getChildren().add(glass);
         }
+        startVisuals();
     }
 
     private void configureTable() {
@@ -220,9 +248,9 @@ public final class BatchLeaderboardView extends VBox {
         TableColumn<LeaderboardEntry, String> bandCol = new TableColumn<>("Readiness Band");
         bandCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().readinessBand().displayName()));
 
-        tableView.getColumns().addAll(
+        tableView.getColumns().addAll(List.of(
                 rankCol, rollCol, nameCol, batchCol, testCol, portfolioCol, priCol, verifiedCol, bandCol
-        );
+        ));
 
         tableView.setRowFactory(tv -> new TableRow<>() {
             @Override
@@ -231,7 +259,8 @@ public final class BatchLeaderboardView extends VBox {
                 if (empty || item == null) {
                     setStyle("");
                 } else if (activeUserId != null && item.userId().equals(activeUserId)) {
-                    setStyle("-fx-background-color: rgba(217, 138, 78, 0.22); -fx-border-color: rgba(240, 176, 123, 0.45); -fx-border-width: 0 0 0 3;");
+                    setStyle("-fx-background-color: #D98A4E, #241D19; "
+                            + "-fx-background-insets: 0, 0 0 0 3;");
                 } else {
                     setStyle("");
                 }

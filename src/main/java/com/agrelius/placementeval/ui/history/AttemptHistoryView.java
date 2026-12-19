@@ -108,7 +108,6 @@ public final class AttemptHistoryView extends VBox {
         this.executionService = Objects.requireNonNull(executionService, "executionService must not be null");
         this.careerService = Objects.requireNonNull(careerService, "careerService must not be null");
         setPadding(new Insets(20));
-        getStyleClass().add("obsidian-shell");
 
         Label title = new Label("Attempt History & Export Studio");
         title.getStyleClass().add("display-title");
@@ -225,6 +224,22 @@ public final class AttemptHistoryView extends VBox {
         return snapshot;
     }
 
+    public void startVisuals() {
+        detailGlassPane.start();
+    }
+
+    public void setReducedMotion(boolean reducedMotion) {
+        detailGlassPane.setReducedMotion(reducedMotion);
+        priGaugeCard.setReducedMotion(reducedMotion);
+        toastBanner.setReducedMotion(reducedMotion);
+        openReviewBtn.setReducedMotion(reducedMotion);
+        exportPdfBtn.setReducedMotion(reducedMotion);
+        exportHtmlBtn.setReducedMotion(reducedMotion);
+        exportCsvBtn.setReducedMotion(reducedMotion);
+        saveSnapshotBtn.setReducedMotion(reducedMotion);
+        loadSnapshotBtn.setReducedMotion(reducedMotion);
+    }
+
     public void dispose() {
         detailGlassPane.dispose();
         priGaugeCard.dispose();
@@ -269,7 +284,7 @@ public final class AttemptHistoryView extends VBox {
         TableColumn<Attempt, String> bandCol = new TableColumn<>("Readiness Band");
         bandCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().readinessBand().displayName()));
 
-        historyTable.getColumns().addAll(tsCol, modeCol, elapsedCol, testCol, pfCol, priCol, bandCol);
+        historyTable.getColumns().addAll(List.of(tsCol, modeCol, elapsedCol, testCol, pfCol, priCol, bandCol));
         historyTable.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
                 selectAttempt(newV);
@@ -317,10 +332,12 @@ public final class AttemptHistoryView extends VBox {
             case NEEDS_INTERVENTION -> MetricGaugeCard.Tone.CRIMSON;
         };
         priGaugeCard.setMetric(attempt.compositePri(), 100.0, "", attempt.readinessBand().displayName(), tone);
+        String rawId = attempt.id().toString();
+        String shortAttemptId = rawId.substring(0, 4) + ".." + rawId.substring(rawId.length() - 4);
         selectedMetaLabel.setText(String.format(
                 Locale.ROOT,
-                "Attempt %s  |  Test %.1f%%  |  Portfolio %.1f%%  |  Elapsed %s",
-                attempt.id().toString().substring(0, 8),
+                "Attempt #%s  |  Test %.1f%%  |  Portfolio %.1f%%  |  Elapsed %s",
+                shortAttemptId,
                 attempt.testScorePct(),
                 attempt.portfolioScorePct(),
                 formatDuration(attempt.elapsedSeconds())
@@ -420,16 +437,12 @@ public final class AttemptHistoryView extends VBox {
         PlacementReadinessReport report = executionService.reconstructReport(attempt.id())
                 .orElseThrow(() -> new IllegalStateException("Report not found for attempt " + attempt.id()));
         List<PortfolioArtifact> portfolio = careerService.listPortfolioArtifacts(activeCandidate.id());
-        List<CompanyRoleMatch> companyMatches = careerService.evaluateCompanyMatches(activeCandidate.id(), attempt.id())
-                .eligibleNow().stream()
-                .map(CareerAndPortfolioService.CompanyRecommendation::match)
-                .toList();
-        if (companyMatches.isEmpty()) {
-            companyMatches = careerService.evaluateCompanyMatches(activeCandidate.id(), attempt.id())
-                    .withinReach().stream()
-                    .map(CareerAndPortfolioService.CompanyRecommendation::match)
-                    .toList();
-        }
+        CareerAndPortfolioService.CompanyEligibilityDashboard companies =
+                careerService.evaluateCompanyMatches(activeCandidate.id(), attempt.id());
+        List<CompanyRoleMatch> companyMatches = new ArrayList<>();
+        companies.eligibleNow().stream().map(CareerAndPortfolioService.CompanyRecommendation::match).forEach(companyMatches::add);
+        companies.withinReach().stream().map(CareerAndPortfolioService.CompanyRecommendation::match).forEach(companyMatches::add);
+        companies.targetRoadmap().stream().map(CareerAndPortfolioService.CompanyRecommendation::match).forEach(companyMatches::add);
         List<LeaderboardEntry> leaderboard = new ArrayList<>(careerService.getBatchLeaderboard(activeCandidate.batchCode()));
         return new ReportExportBundle(activeCandidate, report, portfolio, companyMatches, leaderboard);
     }

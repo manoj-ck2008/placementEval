@@ -11,8 +11,9 @@ import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
 
 /**
- * Shared PixelBuffer<IntBuffer> metaball iso-surface renderer for GooeyNavRail and GooeyTabStrip.
- * Renders the molten Burnished Copper and Warm Ivory droplet bridge from GooeyCapsuleModel.
+ * Shared PixelBuffer<IntBuffer> sliding pill indicator renderer for GooeyNavRail and GooeyTabStrip.
+ * Renders a crisp rounded surface pill with a sharp Burnished Copper accent bar driven by
+ * GooeyCapsuleModel spring positions, with zero circular metaball blobs.
  */
 final class GooeyMetaballLayer extends ImageView {
 
@@ -51,6 +52,10 @@ final class GooeyMetaballLayer extends ImageView {
     }
 
     void render(GooeyCapsuleModel model, double width, double height) {
+        renderPill(model, width, height, 0.0, 0.0);
+    }
+
+    void renderPill(GooeyCapsuleModel model, double width, double height, double majorHalfSpan, double minorHalfSpan) {
         int w = (int) Math.round(width);
         int h = (int) Math.round(height);
         if (w <= 2 || h <= 2 || model == null) {
@@ -61,50 +66,88 @@ final class GooeyMetaballLayer extends ImageView {
         }
         Arrays.fill(pixels, 0);
 
-        double t = model.isoThreshold();
-        double minField = t - 0.16;
-        double maxField = t + 0.16;
-        double pad = model.radius() * 1.8;
+        boolean vertical = model.axis() == GooeyCapsuleModel.Axis.VERTICAL;
+        double centerAxis = model.centerAxisPosition();
+        double crossCenter = model.crossCenter();
 
-        int xStart;
-        int xEnd;
-        int yStart;
-        int yEnd;
-        if (model.axis() == GooeyCapsuleModel.Axis.VERTICAL) {
-            xStart = Math.max(0, (int) Math.floor(model.crossCenter() - pad));
-            xEnd = Math.min(w - 1, (int) Math.ceil(model.crossCenter() + pad));
-            yStart = Math.max(0, (int) Math.floor(model.minAxisPosition() - pad));
-            yEnd = Math.min(h - 1, (int) Math.ceil(model.maxAxisPosition() + pad));
+        double pillW;
+        double pillH;
+        double pillCx;
+        double pillCy;
+        double cornerRadius;
+
+        if (vertical) {
+            pillW = Math.max(40.0, Math.min(w - 2.0, 2.0 * (minorHalfSpan + model.radius())));
+            pillH = Math.max(30.0, Math.min(42.0, model.radius() * 1.9));
+            pillCx = SdfRefractionKernel.clamp(crossCenter, pillW * 0.5, w - pillW * 0.5);
+            pillCy = SdfRefractionKernel.clamp(centerAxis, pillH * 0.5, h - pillH * 0.5);
+            cornerRadius = 10.0;
         } else {
-            xStart = Math.max(0, (int) Math.floor(model.minAxisPosition() - pad));
-            xEnd = Math.min(w - 1, (int) Math.ceil(model.maxAxisPosition() + pad));
-            yStart = Math.max(0, (int) Math.floor(model.crossCenter() - pad));
-            yEnd = Math.min(h - 1, (int) Math.ceil(model.crossCenter() + pad));
+            pillW = Math.max(60.0, Math.min(w - 2.0, 2.0 * (majorHalfSpan + model.radius())));
+            pillH = Math.max(28.0, Math.min(h - 2.0, model.radius() * 1.9));
+            pillCx = SdfRefractionKernel.clamp(centerAxis, pillW * 0.5, w - pillW * 0.5);
+            pillCy = SdfRefractionKernel.clamp(crossCenter, pillH * 0.5, h - pillH * 0.5);
+            cornerRadius = 9.0;
         }
+
+        double left = pillCx - pillW * 0.5;
+        double top = pillCy - pillH * 0.5;
+        int xStart = Math.max(0, (int) Math.floor(left) - 2);
+        int xEnd = Math.min(w - 1, (int) Math.ceil(left + pillW) + 2);
+        int yStart = Math.max(0, (int) Math.floor(top) - 2);
+        int yEnd = Math.min(h - 1, (int) Math.ceil(top + pillH) + 2);
 
         for (int y = yStart; y <= yEnd; y++) {
             int rowOffset = y * w;
+            double py = y - top;
             for (int x = xStart; x <= xEnd; x++) {
-                double f = model.evaluateField(x, y);
-                if (f <= minField) {
+                double px = x - left;
+                double d = SdfRefractionKernel.roundedBoxSdf(px, py, pillW, pillH, cornerRadius);
+                if (d >= 0.85) {
                     continue;
                 }
-                double coverage = SdfRefractionKernel.clamp((f - minField) / (maxField - minField), 0.0, 1.0);
-                coverage = coverage * coverage * (3.0 - 2.0 * coverage);
+                double coverage = SdfRefractionKernel.clamp(0.75 - d, 0.0, 1.0);
 
-                // Molten Burnished Copper core (#D98A4E) -> Copper Highlight (#F0B07B) -> Warm Ivory rim (#F4EFE6)
-                double rimMix = SdfRefractionKernel.clamp(1.0 - Math.abs(f - t) / 0.35, 0.0, 1.0);
-                double coreMix = SdfRefractionKernel.clamp((f - t) * 0.45, 0.0, 1.0);
+                // Clean elevated dark surface (#1F1E28) with subtle border
+                double r = 31.0;
+                double g = 30.0;
+                double b = 40.0;
+                double alpha = 0.94 * coverage;
 
-                double r = 217.0 + coreMix * 23.0 + rimMix * 26.0;
-                double g = 138.0 + coreMix * 38.0 + rimMix * 62.0;
-                double b = 78.0 + coreMix * 45.0 + rimMix * 84.0;
+                if (d > -1.1) {
+                    // Crisp 1px perimeter border
+                    r = 96.0;
+                    g = 72.0;
+                    b = 54.0;
+                    alpha = 0.85 * coverage;
+                }
 
-                double alpha = coverage * (0.26 + 0.14 * rimMix);
+                if (vertical) {
+                    // Sharp 3px Burnished Copper (#D98A4E) left accent bar
+                    double accentTop = pillH * 0.22;
+                    double accentBot = pillH * 0.78;
+                    if (px >= 1.5 && px <= 4.5 && py >= accentTop && py <= accentBot) {
+                        r = 217.0;
+                        g = 138.0;
+                        b = 78.0;
+                        alpha = 1.0 * coverage;
+                    }
+                } else {
+                    // Sharp 2px Burnished Copper (#D98A4E) bottom active bar
+                    double accentLeft = pillW * 0.18;
+                    double accentRight = pillW * 0.82;
+                    if (py >= pillH - 2.6 && py <= pillH - 0.5 && px >= accentLeft && px <= accentRight) {
+                        r = 217.0;
+                        g = 138.0;
+                        b = 78.0;
+                        alpha = 1.0 * coverage;
+                    }
+                }
+
                 int aByte = clampByte(alpha * 255.0);
-                int rPre = Math.min(aByte, clampByte(Math.min(255.0, r) * alpha));
-                int gPre = Math.min(aByte, clampByte(Math.min(255.0, g) * alpha));
-                int bPre = Math.min(aByte, clampByte(Math.min(255.0, b) * alpha));
+                int rPre = Math.min(aByte, clampByte(r * alpha));
+                int gPre = Math.min(aByte, clampByte(g * alpha));
+                int bPre = Math.min(aByte, clampByte(b * alpha));
                 pixels[rowOffset + x] = (aByte << 24) | (rPre << 16) | (gPre << 8) | bPre;
             }
         }

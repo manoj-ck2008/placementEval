@@ -100,6 +100,9 @@ class UiComponentsTest {
         }
         assertEquals(0.845, card.animatedRatio(), 1e-3);
         assertEquals("84.5%", card.formattedValue());
+
+        card.setIntegerMetric(7, 18, "", "4 additional roles within reach", MetricGaugeCard.Tone.EMERALD);
+        assertEquals("7", card.formattedValue());
         card.dispose();
     }
 }

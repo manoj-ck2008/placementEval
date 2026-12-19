@@ -35,10 +35,10 @@ import javafx.scene.text.FontWeight;
  */
 public class GooeyNavRail extends RefractiveGlassPane {
 
-    private static final double RAIL_WIDTH = 260.0;
-    private static final double ITEM_HEIGHT = 44.0;
+    private static final double RAIL_WIDTH = 244.0;
+    private static final double ITEM_HEIGHT = 42.0;
     private static final double ITEM_SPACING = 6.0;
-    private static final double CAPSULE_RADIUS = 22.0;
+    private static final double CAPSULE_RADIUS = 21.0;
 
     private final GooeyMetaballLayer metaballLayer = new GooeyMetaballLayer();
     private final GooeyCapsuleModel capsuleModel;
@@ -80,6 +80,13 @@ public class GooeyNavRail extends RefractiveGlassPane {
 
         widthProperty().addListener((obs, oldV, newV) -> syncTargetToActiveItem(true));
         heightProperty().addListener((obs, oldV, newV) -> renderMetaball());
+        itemsBox.layoutBoundsProperty().addListener((obs, oldV, newV) -> {
+            if (capsuleModel.isSettled()) {
+                syncTargetToActiveItem(true);
+            } else {
+                renderMetaball();
+            }
+        });
     }
 
     private void buildLayout() {
@@ -137,14 +144,14 @@ public class GooeyNavRail extends RefractiveGlassPane {
             Node icon = VectorIcons.icon(dest.iconId(), 17.0, ObsidianCopperTokens.TEXT_STONE);
             Label text = new Label(dest.label());
             text.setFont(FontRegistry.ui(13.0, FontWeight.SEMI_BOLD));
-            text.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_STONE));
+            text.setTextFill(ObsidianCopperTokens.color("#B6AEA2"));
             text.setMinWidth(Region.USE_PREF_SIZE);
 
-            HBox row = new HBox(11, icon, text);
+            HBox row = new HBox(12, icon, text);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setMinHeight(ITEM_HEIGHT);
             row.setPrefHeight(ITEM_HEIGHT);
-            row.setPadding(new Insets(0, 12, 0, 12));
+            row.setPadding(new Insets(0, 14, 0, 16));
             row.setStyle("-fx-background-radius: " + radiusCss + "; -fx-cursor: hand;");
 
             row.setOnMouseEntered(e -> hoverDestination(dest));
@@ -297,26 +304,21 @@ public class GooeyNavRail extends RefractiveGlassPane {
             boolean active = entry.getKey() == current;
             HBox row = entry.getValue();
             Color textColor = ObsidianCopperTokens.color(
-                    active ? ObsidianCopperTokens.TEXT_IVORY : ObsidianCopperTokens.TEXT_STONE);
+                    active ? ObsidianCopperTokens.TEXT_IVORY : "#B6AEA2");
+            Color iconColor = ObsidianCopperTokens.color(
+                    active ? ObsidianCopperTokens.COPPER_HIGHLIGHT : ObsidianCopperTokens.TEXT_STONE);
 
             for (Node child : row.getChildren()) {
                 if (child instanceof Label lbl) {
                     lbl.setTextFill(textColor);
+                } else if (child instanceof javafx.scene.shape.SVGPath svg) {
+                    svg.setFill(iconColor);
                 }
             }
 
-            if (active) {
-                row.setStyle("-fx-background-color: rgba(217, 138, 78, 0.14);"
-                        + "-fx-border-color: rgba(240, 176, 123, 0.42);"
-                        + "-fx-border-width: 1px;"
-                        + "-fx-background-radius: " + radiusCss + ";"
-                        + "-fx-border-radius: " + radiusCss + ";"
-                        + "-fx-cursor: hand;");
-            } else {
-                row.setStyle("-fx-background-color: transparent;"
-                        + "-fx-background-radius: " + radiusCss + ";"
-                        + "-fx-cursor: hand;");
-            }
+            row.setStyle("-fx-background-color: transparent;"
+                    + "-fx-background-radius: " + radiusCss + ";"
+                    + "-fx-cursor: hand;");
         }
     }
 
@@ -324,7 +326,8 @@ public class GooeyNavRail extends RefractiveGlassPane {
         double w = itemsBox.getWidth() > 2.0 ? itemsBox.getWidth() : RAIL_WIDTH - 28.0;
         double h = itemsBox.getHeight() > 2.0 ? itemsBox.getHeight()
                 : Math.max(240.0, activeDestinations.size() * (ITEM_HEIGHT + ITEM_SPACING));
-        metaballLayer.render(capsuleModel, w, h);
+        double minorHalfSpan = Math.max(0.0, (w - 2.0 * CAPSULE_RADIUS) * 0.5);
+        metaballLayer.renderPill(capsuleModel, w, h, 0.0, minorHalfSpan);
     }
 
     private static Region spacer() {

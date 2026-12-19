@@ -94,6 +94,11 @@ class RefractiveGlassMathTest {
         backdrop.renderAtTime(0.0);
         int argb = backdrop.sampleNormalizedArgb(0.5, 0.5);
         assertEquals(0xFF, (argb >>> 24) & 0xFF);
+        assertEquals(com.agrelius.placementeval.ui.theme.ObsidianCopperTokens.ARGB_BG_VOID, argb);
+        assertEquals(com.agrelius.placementeval.ui.theme.ObsidianCopperTokens.ARGB_BG_VOID,
+                backdrop.sampleNormalizedArgb(0.22, 0.24));
+        assertEquals(com.agrelius.placementeval.ui.theme.ObsidianCopperTokens.ARGB_BG_VOID,
+                backdrop.sampleNormalizedArgb(0.78, 0.72));
 
         RefractiveGlassPane pane = new RefractiveGlassPane(backdrop, 16.0);
         pane.resize(120.0, 80.0);
@@ -104,7 +109,7 @@ class RefractiveGlassMathTest {
         // Outside rounded corner at (0, 0) must remain transparent
         assertEquals(0, pane.pixelAt(0, 0));
 
-        // Center pixel must have non-zero premultiplied ARGB with R, G, B <= alpha
+        // Center pixel must have non-zero premultiplied ARGB with R, G, B <= alpha and no bright spotlight glow
         int centerPixel = pane.pixelAt(60, 40);
         int centerA = (centerPixel >>> 24) & 0xFF;
         int centerR = (centerPixel >>> 16) & 0xFF;
@@ -112,6 +117,11 @@ class RefractiveGlassMathTest {
         int centerB = centerPixel & 0xFF;
         assertTrue(centerA > 180);
         assertTrue(centerR <= centerA && centerG <= centerA && centerB <= centerA);
+
+        // Bevel near pointer (60, 4) must stay calm without harsh Fresnel spotlight halo
+        int nearPointerPixel = pane.pixelAt(60, 4);
+        int nearR = (nearPointerPixel >>> 16) & 0xFF;
+        assertTrue(nearR < 45, "Expected calm minimal surface without bright Fresnel glow, got R=" + nearR);
 
         pane.setReducedMotion(true);
         assertNotNull(pane);

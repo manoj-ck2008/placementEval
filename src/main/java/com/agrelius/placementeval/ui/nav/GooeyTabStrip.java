@@ -21,6 +21,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.text.FontWeight;
 
@@ -78,6 +79,13 @@ public class GooeyTabStrip extends RefractiveGlassPane {
 
         setTabs(tabs);
         widthProperty().addListener((obs, oldV, newV) -> renderMetaball());
+        tabsBox.layoutBoundsProperty().addListener((obs, oldV, newV) -> {
+            if (capsuleModel.isSettled()) {
+                syncCapsuleTarget(true);
+            } else {
+                renderMetaball();
+            }
+        });
     }
 
     public final void setTabs(List<TabSpec> specs) {
@@ -101,8 +109,9 @@ public class GooeyTabStrip extends RefractiveGlassPane {
                 cell.getChildren().add(VectorIcons.icon(spec.iconId(), 15.0, ObsidianCopperTokens.TEXT_STONE));
             }
             Label label = new Label(spec.label());
+            label.setMinWidth(Region.USE_PREF_SIZE);
             label.setFont(FontRegistry.ui(12.5, FontWeight.SEMI_BOLD));
-            label.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_STONE));
+            label.setTextFill(ObsidianCopperTokens.color("#B6AEA2"));
             cell.getChildren().add(label);
 
             cell.setOnMouseEntered(e -> hoverTab(spec.id()));
@@ -262,21 +271,15 @@ public class GooeyTabStrip extends RefractiveGlassPane {
             for (Node child : cell.getChildren()) {
                 if (child instanceof Label lbl) {
                     lbl.setTextFill(ObsidianCopperTokens.color(
-                            active ? ObsidianCopperTokens.TEXT_IVORY : ObsidianCopperTokens.TEXT_STONE));
+                            active ? ObsidianCopperTokens.TEXT_IVORY : "#B6AEA2"));
+                } else if (child instanceof javafx.scene.shape.SVGPath svg) {
+                    svg.setFill(ObsidianCopperTokens.color(
+                            active ? ObsidianCopperTokens.COPPER_HIGHLIGHT : ObsidianCopperTokens.TEXT_STONE));
                 }
             }
-            if (active) {
-                cell.setStyle("-fx-background-color: rgba(217, 138, 78, 0.16);"
-                        + "-fx-border-color: rgba(240, 176, 123, 0.45);"
-                        + "-fx-border-width: 1px;"
-                        + "-fx-background-radius: " + radiusCss + ";"
-                        + "-fx-border-radius: " + radiusCss + ";"
-                        + "-fx-cursor: hand;");
-            } else {
-                cell.setStyle("-fx-background-color: transparent;"
-                        + "-fx-background-radius: " + radiusCss + ";"
-                        + "-fx-cursor: hand;");
-            }
+            cell.setStyle("-fx-background-color: transparent;"
+                    + "-fx-background-radius: " + radiusCss + ";"
+                    + "-fx-cursor: hand;");
         }
     }
 
@@ -284,6 +287,10 @@ public class GooeyTabStrip extends RefractiveGlassPane {
         double w = tabsBox.getWidth() > 2.0 ? tabsBox.getWidth()
                 : Math.max(120.0, tabs.size() * (TAB_WIDTH + TAB_SPACING));
         double h = tabsBox.getHeight() > 2.0 ? tabsBox.getHeight() : TAB_HEIGHT;
-        metaballLayer.render(capsuleModel, w, h);
+        String activeId = hoveredTabId != null ? hoveredTabId : selectedTabId.get();
+        HBox activeCell = activeId != null ? tabNodes.get(activeId) : null;
+        double activeWidth = activeCell != null && activeCell.getWidth() > 10.0 ? activeCell.getWidth() : TAB_WIDTH;
+        double majorHalfSpan = Math.max(0.0, (activeWidth - 2.0 * CAPSULE_RADIUS) * 0.5);
+        metaballLayer.renderPill(capsuleModel, w, h, majorHalfSpan, 0.0);
     }
 }

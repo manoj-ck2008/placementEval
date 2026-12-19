@@ -67,17 +67,19 @@ class BootstrapSmokeTest {
     void sqlMigrationsExecuteCleanlyInH2PostgresMode() throws Exception {
         String v1 = readResource("/db/migrations/V001__initial_schema.sql");
         String v2 = readResource("/db/migrations/V002__seed_catalog.sql");
+        String v3 = readResource("/db/migrations/V003__oop_syllabus_assessment.sql");
 
         String jdbcUrl = "jdbc:h2:mem:phase0_smoke;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH";
         try (Connection conn = DriverManager.getConnection(jdbcUrl, "sa", "");
              Statement st = conn.createStatement()) {
             st.execute(v1);
             st.execute(v2);
+            st.execute(v3);
 
             assertEquals(12, queryInt(st, "SELECT COUNT(*) FROM users"));
-            assertEquals(36, queryInt(st, "SELECT COUNT(*) FROM questions"));
+            assertEquals(61, queryInt(st, "SELECT COUNT(*) FROM questions"));
             assertEquals(7, queryInt(st, "SELECT COUNT(DISTINCT question_type) FROM questions"));
-            assertEquals(2, queryInt(st, "SELECT COUNT(*) FROM assessment_blueprints"));
+            assertEquals(3, queryInt(st, "SELECT COUNT(*) FROM assessment_blueprints"));
             assertEquals(10, queryInt(st, "SELECT COUNT(*) FROM companies"));
             assertEquals(18, queryInt(st, "SELECT COUNT(*) FROM company_roles"));
             assertEquals(11, queryInt(st, "SELECT COUNT(*) FROM v_batch_leaderboard"));

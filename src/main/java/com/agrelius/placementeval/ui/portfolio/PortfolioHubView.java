@@ -78,7 +78,6 @@ public final class PortfolioHubView extends VBox {
         super(16);
         this.careerService = Objects.requireNonNull(careerService, "careerService must not be null");
         setPadding(new Insets(20));
-        getStyleClass().add("obsidian-shell");
 
         Label title = new Label("Portfolio Proof-of-Work Hub");
         title.getStyleClass().add("display-title");
@@ -109,10 +108,12 @@ public final class PortfolioHubView extends VBox {
         HBox.setHgrow(listScroll, Priority.ALWAYS);
 
         VBox formCard = buildFormCard();
-        formCard.setPrefWidth(420);
-        formCard.setMinWidth(350);
+        ScrollPane formScroll = new ScrollPane(formCard);
+        formScroll.setFitToWidth(true);
+        formScroll.setPrefWidth(410);
+        formScroll.setMinWidth(330);
 
-        HBox splitBody = new HBox(16, listScroll, formCard);
+        HBox splitBody = new HBox(16, listScroll, formScroll);
         VBox.setVgrow(splitBody, Priority.ALWAYS);
 
         getChildren().addAll(title, summaryGlassPane, toastBanner, splitBody);
@@ -195,6 +196,18 @@ public final class PortfolioHubView extends VBox {
         }
     }
 
+    public void startVisuals() {
+        summaryGlassPane.start();
+    }
+
+    public void setReducedMotion(boolean reducedMotion) {
+        summaryGlassPane.setReducedMotion(reducedMotion);
+        scoreGaugeCard.setReducedMotion(reducedMotion);
+        toastBanner.setReducedMotion(reducedMotion);
+        saveButton.setReducedMotion(reducedMotion);
+        clearButton.setReducedMotion(reducedMotion);
+    }
+
     public void dispose() {
         summaryGlassPane.dispose();
         scoreGaugeCard.dispose();
@@ -253,6 +266,8 @@ public final class PortfolioHubView extends VBox {
         inlineErrorLabel.setWrapText(true);
         inlineErrorLabel.getStyleClass().add("badge-crimson");
 
+        saveButton.setMinWidth(Region.USE_PREF_SIZE);
+        clearButton.setMinWidth(Region.USE_PREF_SIZE);
         saveButton.setOnAction(e -> handleSaveAction());
         clearButton.setOnAction(e -> resetForm());
 
@@ -390,12 +405,13 @@ public final class PortfolioHubView extends VBox {
         Label titleLbl = new Label(artifact.title());
         titleLbl.setFont(FontRegistry.ui(15.0, FontWeight.BOLD));
         titleLbl.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.TEXT_IVORY));
+        titleLbl.setMinWidth(0);
+        titleLbl.setWrapText(true);
+        HBox.setHgrow(titleLbl, Priority.ALWAYS);
 
         Label typeBadge = new Label(artifact.projectType().displayName());
         typeBadge.getStyleClass().add("badge-copper");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        typeBadge.setMinWidth(Region.USE_PREF_SIZE);
 
         Label verifyBadge = new Label(artifact.verifiedByEvaluator() ? "VERIFIED" : "PENDING REVIEW");
         verifyBadge.setGraphic(VectorIcons.icon(
@@ -403,8 +419,9 @@ public final class PortfolioHubView extends VBox {
                 13.0,
                 artifact.verifiedByEvaluator() ? ObsidianCopperTokens.EMERALD_SAFE : ObsidianCopperTokens.AMBER_WARN));
         verifyBadge.getStyleClass().add(artifact.verifiedByEvaluator() ? "badge-emerald" : "badge-amber");
+        verifyBadge.setMinWidth(Region.USE_PREF_SIZE);
 
-        topRow.getChildren().addAll(titleLbl, typeBadge, spacer, verifyBadge);
+        topRow.getChildren().addAll(titleLbl, typeBadge, verifyBadge);
 
         Label summaryLbl = new Label(artifact.summary());
         summaryLbl.setWrapText(true);
@@ -423,17 +440,19 @@ public final class PortfolioHubView extends VBox {
         ));
         metaLbl.setFont(FontRegistry.mono(12.0, FontWeight.NORMAL));
         metaLbl.setTextFill(ObsidianCopperTokens.color(ObsidianCopperTokens.COPPER_HIGHLIGHT));
-
-        Region footerSpacer = new Region();
-        HBox.setHgrow(footerSpacer, Priority.ALWAYS);
+        metaLbl.setMinWidth(0);
+        metaLbl.setWrapText(true);
+        HBox.setHgrow(metaLbl, Priority.ALWAYS);
 
         TactileCopperButton editBtn = new TactileCopperButton("Edit", VectorIcons.IconId.EDIT, TactileCopperButton.Variant.SECONDARY_GLASS);
+        editBtn.setMinWidth(Region.USE_PREF_SIZE);
         editBtn.setOnAction(e -> editArtifact(artifact));
 
         TactileCopperButton delBtn = new TactileCopperButton("Delete", VectorIcons.IconId.TRASH, TactileCopperButton.Variant.DANGER);
+        delBtn.setMinWidth(Region.USE_PREF_SIZE);
         delBtn.setOnAction(e -> deleteArtifact(artifact.id()));
 
-        footer.getChildren().addAll(metaLbl, footerSpacer, editBtn, delBtn);
+        footer.getChildren().addAll(metaLbl, editBtn, delBtn);
         card.getChildren().addAll(topRow, summaryLbl, proofLbl, footer);
         return card;
     }
